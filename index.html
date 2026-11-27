@@ -166,6 +166,10 @@ dialog{border:0;border-radius:14px;padding:20px;max-width:min(94vw,560px);backgr
 .file{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:20px;color:var(--mute)}
 @media(prefers-reduced-motion:no-preference){.stage svg .laser{stroke-dasharray:.35 .2;animation:march 1.5s linear infinite}@keyframes march{to{stroke-dashoffset:-1.1}}}
+.weekly{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;grid-template-columns:1fr 1.1fr;gap:24px;align-items:center;margin-top:36px}.weekly h2{font-size:30px;margin:0 0 6px}
+.gk-signup{display:flex;flex-wrap:wrap;gap:10px}.gk-signup input[type=email]{flex:1 1 220px;min-height:48px;font-size:17px}.gk-signup button{min-height:48px}.gk-msg{flex-basis:100%;margin:0;font-size:15px;min-height:1em}.gk-msg.ok{color:#2f8f4e}.gk-msg.bad{color:var(--cut)}
+.gk-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}.gk-vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:820px){.weekly{grid-template-columns:minmax(0,1fr);padding:20px}}
 </style>
 </head>
 <body>
@@ -228,6 +232,8 @@ dialog{border:0;border-radius:14px;padding:20px;max-width:min(94vw,560px);backgr
   <div id="rows"></div>
   <h2 class="allh" id="allH">All plans</h2>
   <div class="grid" id="planGrid"></div>
+  <div class="weekly" id="weekly"><div><h2>Get one project a week</h2><p class="note" style="margin:0">A plan, a jig or a shop tip in your inbox every week, with the cut list and steps. Free, no spam, unsubscribe in one click.</p></div>
+    <form class="gk-signup" data-source="app" novalidate><label class="gk-vh" for="gkem-app">Email address</label><input id="gkem-app" type="email" required autocomplete="email" placeholder="you@example.com"><input class="gk-hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit" class="pri">Sign me up</button><p class="gk-msg" role="status" aria-live="polite"></p></form></div>
 </section>
 
 <section id="v-plan" class="view" hidden>
@@ -804,6 +810,30 @@ dialog{border:0;border-radius:14px;padding:20px;max-width:min(94vw,560px);backgr
 
   root.GKBoard = { mount, planEnd, planEdge, WOODS };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* Grain & Kerf weekly email sign-up. Any <form class="gk-signup" data-source="..."> on the page. */
+(function () {
+  var URL = 'https://rkxzfzzjzrnkiyopbdke.supabase.co/functions/v1/gk-newsletter';
+  [].forEach.call(document.querySelectorAll('form.gk-signup'), function (f) {
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var em = f.querySelector('input[type=email]'), hp = f.querySelector('input[name=company]'), b = f.querySelector('button'), m = f.querySelector('.gk-msg');
+      var say = function (t, bad) { m.textContent = t; m.className = 'gk-msg' + (bad ? ' bad' : ' ok'); };
+      if (!em.value || !em.checkValidity()) return say('Please enter a valid email address.', true);
+      b.disabled = true; var old = b.textContent; b.textContent = 'Signing you up…';
+      fetch(URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'subscribe', email: em.value, source: f.dataset.source || 'website', company: hp ? hp.value : '' }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (!x.ok) return say(x.j.error || 'Something went wrong. Please try again.', true);
+          if (x.j.already) return say("You're already on the list. Thanks!");
+          say(x.j.queued ? "Thanks! We'll email you a link to confirm your sign-up shortly." : 'Thanks! Check your inbox for a link to confirm your sign-up.');
+          em.value = '';
+        })
+        .catch(function () { say("Couldn't reach the sign-up server. Check your connection and try again.", true); })
+        .then(function () { b.disabled = false; b.textContent = old; });
+    });
+  });
+})();
 </script>
 <script>
 /*
