@@ -4188,6 +4188,7 @@ const toolsFor = p => WP.SAFETY.filter(t => (p.tools || []).some(x => t.match.te
 /* ---------- routing ---------- */
 const VIEWS = ['plans', 'plan', 'wood', 'cut', 'engrave', 'calc', 'inv', 'safety', 'library'];
 function route() { const h = location.hash.slice(1); let v = VIEWS.includes(h) ? h : 'plans';
+  if (h.startsWith('room-')) { const r = h.slice(5); if (WP.ROOMS.some(x => x[0] === r)) { S.cat = r; persist(); } }
   if (h.startsWith('plan-')) { v = 'plan'; renderPlan(h.slice(5)); }
   if (h === 'safety' || h.startsWith('safety-')) { v = 'safety'; renderSafety(h.slice(7)); }
   if (h === 'build') { v = 'plan'; $('buildForm').hidden = false; renderBuildForm(); showPlan(genPlan(S.build)); }
