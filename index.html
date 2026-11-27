@@ -2735,6 +2735,22 @@ dialog{border:0;border-radius:14px;padding:20px;max-width:min(94vw,560px);backgr
       hardware: ['Concrete or gravel for the post holes', '3" exterior screws', '4 × 3/8" × 6" carriage bolts for the headers'],
       steps: ['Cut a decorative curve on the ends of the headers and rafters.', 'Dig four holes 24" deep, set the posts plumb in concrete or packed gravel, and let them set.', 'Bolt a header across the outside of each pair of posts at the same height, then screw the rafters across both headers.', 'Screw the side rails across each side for vines to climb.'],
     },
+    {
+      id: 'juice-groove-jig', cat: 'jigs', name: 'Adjustable juice groove jig', size: 'Fits boards from 8" × 10" to 20" × 24"', level: 'Beginner', time: '1 afternoon', wood: 'mdf',
+      blurb: 'A router template that adjusts to any cutting board, so every juice groove comes out straight, evenly spaced from the edge and with matching rounded corners.',
+      tools: ['Table saw or circular saw', 'Router table or drill (for the slots)', 'Plunge router with a guide bushing', 'Jigsaw or band saw'],
+      parts: [P('Long bar', 2, 26, 3, 0.5, 'mdf'), P('Short bar', 2, 20, 3, 0.5, 'mdf'), P('Corner block', 4, 1.5, 1.5, 0.5, 'mdf'), P('Edge cleat', 2, 20, 1, 0.75, 'solid', true, 'maple')],
+      hardware: ['4 × 1/4"-20 carriage bolts with washers and star knobs', '5/8" router guide bushing', '3/8" or 1/2" core box (round-nose) bit', 'Double-sided tape or toggle clamps'],
+      steps: ['Rout a 1/4" slot down the middle of each bar, stopping 2" from the ends, so the bars can slide over each other.', 'Overlap the long bars on top of the short bars to make a rectangle and bolt them at the corners with the star knobs.', 'Glue a corner block inside each corner and cut its inside corner to a 1" radius so the groove corners come out round.', 'Glue the edge cleats under one long and one short bar. They butt against the board edges so the groove is always the same distance in.', 'Set the opening to the board size minus twice the groove offset plus the bushing offset, tape the jig down, and rout the groove in two or three shallow passes, keeping the bushing against the template.'],
+    },
+    {
+      id: 'slab-leveling-jig', cat: 'jigs', name: 'Large slab leveling jig', size: 'Flattens slabs up to 48" × 96"', level: 'Intermediate', time: '1 weekend', wood: 'pine',
+      blurb: 'A full-size router bridge for live-edge slabs and big glue-ups. The router rides across a bridge that slides along two leveled rails, so it flattens anything that fits between them.',
+      tools: ['Router (1/2" collet, 2+ hp)', 'Circular saw or track saw', 'Drill/driver', 'Level and straightedge', 'Clamps'],
+      parts: [P('Main rail', 2, 108, 5.5, 1.5, '2x6'), P('Bridge rail', 4, 60, 3.5, 0.75, 'ply'), P('Bridge end block', 2, 10, 3.5, 1.5, '2x4'), P('Carriage base', 1, 14, 10, 0.5, 'ply'), P('Carriage runner', 2, 10, 2, 0.75, 'ply')],
+      hardware: ['2"–2 1/2" spoilboard surfacing bit', 'Shims and wedges', 'Hot glue for the shims', '1 1/4" and 3" screws', 'Paste wax for the rails'],
+      steps: ['Pick the straightest 2×6s you can find, or laminate plywood strips. Set the main rails on edge either side of the slab and shim them until both are level and in the same plane: check with a long straightedge across them in several places.', 'Laminate the bridge rails in pairs and screw them to the end blocks with a gap 1/2" wider than your router bit between them.', 'Screw the carriage runners under the carriage base so they slide in the gap, then cut a hole in the base for the bit.', 'Shim the slab so it can\'t rock and hot-glue the shims. Set the bit to just touch the high spot.', 'Slide the router across the bridge and step the bridge along the rails, taking 1/16"–1/8" a pass. Flip the slab and repeat. Wear hearing and eye protection and a dust mask: this makes a lot of chips.'],
+    },
   ];
 
   const CATS = [['all', 'All'], ['furniture', 'Furniture'], ['woodworking', 'Woodworking'], ['jigs', 'Jigs'], ['workbenches', 'Benches & shop furniture']];
@@ -3135,6 +3151,12 @@ dialog{border:0;border-radius:14px;padding:20px;max-width:min(94vw,560px);backgr
         for (const x of [1, 31.5]) { const n = 16, h = 28 / n; for (let k = 0; k < n; k++) { const z = 28 - (k + 1) * h, d = k * .3; o.push(B('Leg', x, oy - 1.5 - d, z, 3.5, 1.5, h), B('Leg', x, oy + 1.5 + d, z, 3.5, 1.5, h)); }
           o.push(B('Gusset', x === 1 ? x - .75 : x + 3.5, oy - 6, 8, .75, 13.5, 8)); } } return o; },
     'lumber-rack': () => { const o = []; for (const x of [0, 32, 64]) { o.push(B('Upright', x, 16, 0, 3.5, 1.5, 72)); for (const z of [12, 30, 48, 66]) o.push(B('Arm', x + 3.5, 1.5, z, 1.5, 16, 3.5)); } return o; },
+    'juice-groove-jig': () => [B('Short bar', 0, -3, 0, 3, 20, .5), B('Short bar', 17, -3, 0, 3, 20, .5), B('Long bar', -3, -3, .5, 26, 3, .5), B('Long bar', -3, 14, .5, 26, 3, .5),
+      B('Corner block', 3, 0, 0, 1.5, 1.5, .5), B('Corner block', 15.5, 0, 0, 1.5, 1.5, .5), B('Corner block', 3, 12.5, 0, 1.5, 1.5, .5), B('Corner block', 15.5, 12.5, 0, 1.5, 1.5, .5),
+      B('Edge cleat', -3, -3, -.75, 20, 1, .75), B('Edge cleat', 0, -2, -.75, 1, 19, .75)],
+    'slab-leveling-jig': () => [B('Main rail', 0, 0, 0, 108, 1.5, 5.5), B('Main rail', 0, 52.5, 0, 108, 1.5, 5.5), B('Bridge end block', 40, -1, 5.5, 10, 3.5, 1.5), B('Bridge end block', 40, 51.5, 5.5, 10, 3.5, 1.5),
+      B('Bridge rail', 40, -3, 7, .75, 60, 3.5), B('Bridge rail', 40.75, -3, 7, .75, 60, 3.5), B('Bridge rail', 48.5, -3, 7, .75, 60, 3.5), B('Bridge rail', 49.25, -3, 7, .75, 60, 3.5),
+      B('Carriage runner', 41.5, 20, 8.5, .75, 10, 2), B('Carriage runner', 47.75, 20, 8.5, .75, 10, 2), B('Carriage base', 38, 20, 10.5, 14, 10, .5)],
   };
   for (const p of PLANS) if (ASM[p.id]) p.asm = ASM[p.id]();
 
