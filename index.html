@@ -171,6 +171,16 @@ dialog{border:0;border-radius:14px;padding:20px;max-width:min(94vw,560px);backgr
 .gk-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}.gk-vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:820px){.weekly{grid-template-columns:minmax(0,1fr);padding:20px}}
 .safemail{grid-column:1/-1;margin-top:28px;border-left:4px solid var(--cut);background:var(--panel);border-radius:0 12px 12px 0;padding:16px 20px;font-size:16px}.safemail a{color:inherit;font-weight:700}
+.mytools{grid-column:1/-1;margin-bottom:34px}.tools-wrap{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.tadd{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px}.tadd label{flex:1 1 180px}.tadd button{min-height:44px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.tcard{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.tcard .th{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}.tcard .tact{display:flex;gap:8px;align-items:center}
+ul.tparts{list-style:none;padding:0;margin:0}ul.tparts li{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line);font-size:15px}ul.tparts li:first-child{border-top:0}
+ul.tparts label{display:flex;gap:9px;align-items:flex-start;margin:0;font-weight:400;color:inherit;cursor:pointer;font-size:15px}ul.tparts input{width:18px;height:18px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--walnut)}
+a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:3px 9px;flex:none}a.rk:hover{background:var(--panel)}
+.own{white-space:nowrap;font-size:14px;color:#2f8f4e;font-weight:600;flex:none}
+.tneed{margin-top:16px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.tneed summary{cursor:pointer}
+.sugg{margin-top:14px}.sugg h4{font-size:15px;margin:10px 0 2px;color:var(--mute);font-weight:600}
 </style>
 </head>
 <body>
@@ -203,7 +213,7 @@ dialog{border:0;border-radius:14px;padding:20px;max-width:min(94vw,560px);backgr
   </nav>
 </header>
 <main>
-<div class="welcome" id="welcome" hidden><p><b>New here?</b> Tell the app about your laser and CNC once, and every setting, suggestion and download uses it.</p><div class="btns"><button class="pri" id="welcomeGo" type="button">Set up my shop</button><button id="welcomeSkip" type="button">Not now</button></div></div>
+<div class="welcome" id="welcome" hidden><p><b>New here?</b> Tell the app about your laser and CNC once, and every setting, suggestion and download uses it.</p><div class="btns"><button class="pri" id="welcomeGo" type="button">Set up my shop</button><a class="btn" href="#inv" id="welcomeTools" style="text-decoration:none">Add my tools</a><button id="welcomeSkip" type="button">Not now</button></div></div>
 
 <div id="aiBox" hidden style="margin-bottom:22px">
   <div class="readout" style="gap:10px">
@@ -445,6 +455,7 @@ dialog{border:0;border-radius:14px;padding:20px;max-width:min(94vw,560px);backgr
   </div>
 </section>
 <section id="v-inv" class="view wide" hidden>
+  <div id="myTools" class="mytools"></div>
   <div class="calcs">
     <div class="calc">
       <h2 style="font-size:30px">Add from a receipt</h2>
@@ -499,6 +510,229 @@ dialog{border:0;border-radius:14px;padding:20px;max-width:min(94vw,560px);backgr
 </form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
+<script>/* Grain & Kerf tools catalog: tool types, the blades/pads/bits each one uses, Rockler links,
+ * and suggested tools, router bits and supplies for a plan. Shared by the app and grainandkerf.com.
+ * Rockler links are searches on rockler.com (no product IDs to go stale).
+ */
+(function (root) {
+  'use strict';
+  const rockler = q => 'https://www.rockler.com/search?w=' + encodeURIComponent(q).replace(/%20/g, '+');
+  const C = (id, name, q, note) => ({ id, name, q: q || name, note: note || '' });
+
+  // Each tool type: options (the one size that decides which consumables fit) and consumables(opt, model)
+  const TYPES = [
+    { id: 'table-saw', name: 'Table saw', q: 'table saw', opt: { label: 'Blade size', values: ['10"', '8 1/4"', '12"'] }, use: /table saw/i,
+      parts: o => [C('ts-rip', `${o} 24-tooth rip blade`, `${o} rip saw blade`), C('ts-combo', `${o} 40–50-tooth combination blade`, `${o} combination saw blade`),
+        C('ts-cross', `${o} 60–80-tooth crosscut / plywood blade`, `${o} crosscut saw blade`), o === '10"' || o === '12"' ? C('ts-dado', '8" stacked dado set', '8 inch dado set') : null,
+        C('ts-zci', 'Zero-clearance insert', 'zero clearance insert'), C('ts-push', 'Push sticks and push blocks', 'push block'), C('ts-clean', 'Blade and bit cleaner', 'blade cleaner')] },
+    { id: 'miter-saw', name: 'Miter saw', q: 'miter saw', opt: { label: 'Blade size', values: ['10"', '12"', '7 1/4"', '8 1/2"'] }, use: /miter saw/i,
+      parts: o => [C('ms-fine', `${o} 60–80-tooth fine crosscut blade`, `${o} miter saw blade`), C('ms-ultra', `${o} 80–100-tooth finish / trim blade`, `${o} fine finish saw blade`), C('ms-stop', 'Stop block / miter saw stand stop', 'miter saw stop block')] },
+    { id: 'circular-saw', name: 'Circular saw', q: 'circular saw', opt: { label: 'Blade size', values: ['7 1/4"', '6 1/2"', '6 1/4"'] }, use: /circular saw/i,
+      parts: o => [C('cs-rough', `${o} 24-tooth framing blade`, `${o} circular saw blade`), C('cs-ply', `${o} 40–60-tooth plywood / finish blade`, `${o} plywood saw blade`), C('cs-guide', 'Straightedge / saw guide', 'circular saw guide')] },
+    { id: 'track-saw', name: 'Track saw', q: 'track saw', opt: { label: 'Blade size', values: ['165 mm (6 1/2")', '160 mm (6 1/4")'] }, use: /track saw/i,
+      parts: o => [C('tk-fine', `${o.split(' ')[0]} mm 48-tooth fine blade`, 'track saw blade'), C('tk-rip', `${o.split(' ')[0]} mm 28-tooth rip blade`, 'track saw rip blade'), C('tk-splinter', 'Replacement splinter guard strip', 'track saw splinter guard'), C('tk-clamp', 'Track clamps', 'track saw clamps')] },
+    { id: 'band-saw', name: 'Bandsaw', q: 'bandsaw', opt: { label: 'Wheel size', values: ['14" (93 1/2" blade)', '14" with riser (105" blade)', '17" (131 1/2" blade)', '9–10" (59 1/2"–72" blade)'] }, use: /band ?saw/i,
+      parts: o => { const L = (o.match(/\(([^ ]+(?: 1\/2)?)"/) || [])[1] || ''; return [C('bs-curve', `${L}" × 1/4" 6 TPI blade (curves)`, `${L} bandsaw blade 1/4`), C('bs-gen', `${L}" × 3/8" 4 TPI blade (general)`, `${L} bandsaw blade 3/8`), C('bs-resaw', `${L}" × 1/2"–3/4" 3 TPI resaw blade`, `${L} resaw bandsaw blade`), C('bs-guide', 'Guide blocks or bearings', 'bandsaw guide blocks'), C('bs-tire', 'Replacement wheel tires', 'bandsaw tires')]; } },
+    { id: 'jigsaw', name: 'Jigsaw', q: 'jigsaw', opt: { label: 'Blade shank', values: ['T-shank', 'U-shank'] }, use: /jig ?saw/i,
+      parts: o => [C('js-fast', `${o} fast-cut wood blades`, `${o} jigsaw blades wood`), C('js-clean', `${o} clean-cut / down-cut blades (laminate & ply)`, `${o} jigsaw blades clean cut`), C('js-scroll', `${o} scrolling blades (tight curves)`, `${o} scroll jigsaw blades`)] },
+    { id: 'scroll-saw', name: 'Scroll saw', q: 'scroll saw', opt: { label: 'Blade end', values: ['Pinless 5"', 'Pinned 5"'] }, use: /scroll saw/i,
+      parts: o => [C('ss-5', `${o} #5 reverse-tooth blades`, 'scroll saw blades #5'), C('ss-2', `${o} #2 fine blades`, 'scroll saw blades #2'), C('ss-spiral', `${o} spiral blades`, 'spiral scroll saw blades')] },
+    { id: 'router', name: 'Router', q: 'router', opt: { label: 'Collet', values: ['1/2" and 1/4"', '1/4" only', '1/2" only'] }, use: /\brouter\b(?! table| sled| flattening)/i,
+      parts: o => { const sh = /1\/2/.test(o) ? '1/2"' : '1/4"'; return [C('rt-set', `Starter router bit set (${sh} shank)`, `router bit set ${sh} shank`), C('rt-round', `1/4" roundover bit (${sh} shank)`, 'roundover router bit'), C('rt-ft', `Flush-trim bit (${sh} shank)`, 'flush trim router bit'), C('rt-straight', `1/2" straight bit (${sh} shank)`, 'straight router bit'), C('rt-spiral', '1/4" up-cut spiral bit', 'upcut spiral router bit'), C('rt-bush', 'Guide bushing set', 'router guide bushing set'), C('rt-edge', 'Edge guide', 'router edge guide'), C('rt-pad', 'Router mat / non-slip pad', 'router pad')]; } },
+    { id: 'trim-router', name: 'Trim router', q: 'trim router', opt: { label: 'Collet', values: ['1/4"'] }, use: /trim router|palm router/i,
+      parts: () => [C('tr-round', '1/8" and 1/4" roundover bits (1/4" shank)', 'roundover router bit 1/4 shank'), C('tr-cham', 'Chamfer bit (1/4" shank)', 'chamfer router bit 1/4 shank'), C('tr-ft', 'Flush-trim bit (1/4" shank)', 'flush trim router bit 1/4 shank'), C('tr-base', 'Offset / plunge base', 'trim router base')] },
+    { id: 'router-table', name: 'Router table', q: 'router table', opt: { label: 'Plate', values: ['Standard plate (9 1/4" × 11 3/4")', 'Router lift'] }, use: /router table/i,
+      parts: () => [C('rtt-ins', 'Insert rings for the plate', 'router plate insert ring'), C('rtt-feather', 'Featherboards', 'featherboard'), C('rtt-push', 'Router table push blocks', 'router table push block'), C('rtt-fence', 'Fence and dust port', 'router table fence')] },
+    { id: 'cnc', name: 'CNC router', q: 'CNC', opt: { label: 'Collet', values: ['1/4" (and 1/8")', '1/8" only', '1/2"'] }, use: /\bcnc\b/i,
+      parts: o => [C('cnc-down', '1/4" down-cut spiral end mill', 'CNC downcut spiral bit'), C('cnc-up', '1/8" up-cut spiral end mill', 'CNC 1/8 upcut bit'), C('cnc-v60', '60° V-bit (signs and lettering)', '60 degree v-bit'), C('cnc-v90', '90° V-bit', '90 degree v-bit'), C('cnc-ball', '1/8" ball-nose bit (3D carving)', 'ball nose CNC bit'), C('cnc-surf', 'Spoilboard surfacing bit', 'spoilboard surfacing bit'), C('cnc-spoil', 'MDF for the spoilboard', 'MDF'), C('cnc-clamp', 'Hold-down clamps', 'CNC hold down clamps'), C('cnc-collet', `${o.split(' ')[0]} collet (spare)`, 'router collet')] },
+    { id: 'ros', name: 'Random-orbit sander', q: 'random orbit sander', opt: { label: 'Pad', values: ['5" 8-hole', '6" 6-hole', '6" multi-hole', '5" no-hole'] }, use: /random[- ]orbit|(?<!(drum|belt|spindle|disc|detail) )\bsander\b|\bsanding\b/i,
+      parts: o => { const d = o.split(' ')[0]; return [C('ros-80', `${o} hook-and-loop discs, 80 grit`, `${d} sanding discs 80 grit`), C('ros-120', `${o} discs, 120 grit`, `${d} sanding discs 120 grit`), C('ros-150', `${o} discs, 150 grit`, `${d} sanding discs 150 grit`), C('ros-180', `${o} discs, 180 grit`, `${d} sanding discs 180 grit`), C('ros-220', `${o} discs, 220 grit`, `${d} sanding discs 220 grit`), C('ros-int', `${d} interface pad`, `${d} interface pad`), C('ros-back', `${d} replacement hook-and-loop backing pad`, `${d} sander backing pad`), C('ros-stick', 'Abrasive cleaning stick', 'abrasive cleaning stick')]; } },
+    { id: 'belt-sander', name: 'Belt sander', q: 'belt sander', opt: { label: 'Belt size', values: ['3" × 21"', '3" × 18"', '4" × 24"'] }, use: /belt sander/i,
+      parts: o => [C('bls-80', `${o} belts, 80 grit`, `${o.replace(/"/g, '')} sanding belt 80`), C('bls-120', `${o} belts, 120 grit`, `${o.replace(/"/g, '')} sanding belt 120`), C('bls-stick', 'Abrasive cleaning stick', 'abrasive cleaning stick')] },
+    { id: 'spindle-sander', name: 'Oscillating spindle sander', q: 'spindle sander', opt: { label: 'Sleeve length', values: ['4 1/2"', '6"', '9"'] }, use: /spindle sander/i,
+      parts: o => [C('sp-80', `${o} sanding sleeves, 80 grit (set of sizes)`, 'spindle sander sleeves 80'), C('sp-120', `${o} sanding sleeves, 120 grit`, 'spindle sander sleeves 120')] },
+    { id: 'drum-sander', name: 'Drum sander', q: 'drum sander', opt: { label: 'Size', values: ['16-32', '19-38', '22-44', '10-20'] }, use: /drum sander/i,
+      parts: o => [C('ds-120', `${o} drum sander wraps, 120 grit`, `${o} drum sander paper`), C('ds-80', `${o} wraps, 80 grit`, `${o} drum sander paper 80`), C('ds-stick', 'Abrasive cleaning stick', 'abrasive cleaning stick')] },
+    { id: 'multi-tool', name: 'Oscillating multi-tool', q: 'oscillating tool', opt: { label: 'Blade mount', values: ['Starlock', 'Universal (OIS)'] }, use: /multi-?tool|oscillating tool/i,
+      parts: o => [C('mt-wood', `${o} wood plunge blades`, `${o} oscillating blade wood`), C('mt-flush', `${o} flush-cut blades`, `${o} oscillating flush cut blade`), C('mt-pad', `${o} triangle sanding pad and sheets`, 'oscillating sanding pad')] },
+    { id: 'drill', name: 'Drill/driver', q: 'drill driver', opt: { label: 'Chuck', values: ['1/2" chuck', '1/4" hex impact driver'] }, use: /\bdrill\b(?! press)|drill\/driver|driver/i,
+      parts: () => [C('dr-twist', 'Twist bit set', 'drill bit set'), C('dr-brad', 'Brad-point bit set', 'brad point drill bits'), C('dr-cs', 'Countersink bit with stop collar', 'countersink bit'), C('dr-drive', 'Driver bits (#2 square, #2 Phillips, T25)', 'driver bit set'), C('dr-forst', 'Forstner bit set', 'forstner bit set'), C('dr-spade', 'Spade / auger bits', 'spade bit set')] },
+    { id: 'drill-press', name: 'Drill press', q: 'drill press', opt: { label: 'Size', values: ['Benchtop', 'Floor'] }, use: /drill press/i,
+      parts: () => [C('dp-forst', 'Forstner bit set (1/4"–2 1/8")', 'forstner bit set'), C('dp-brad', 'Brad-point bit set', 'brad point drill bits'), C('dp-plug', 'Plug cutters', 'plug cutter'), C('dp-drum', 'Sanding drum set', 'drill press sanding drum'), C('dp-vise', 'Drill press vise / hold-down', 'drill press vise'), C('dp-table', 'Drill press table with fence', 'drill press table')] },
+    { id: 'planer', name: 'Thickness planer', q: 'planer', opt: { label: 'Width', values: ['12 1/2"–13"', '15"', '10"'] }, use: /planer/i, model: true,
+      parts: (o, m) => [C('pl-knives', `Replacement knives${m ? ' for ' + m : ''}`, m ? `${m} planer knives` : 'planer knives'), C('pl-helical', 'Helical carbide head inserts (if fitted)', 'carbide insert cutters'), C('pl-wax', 'Bed wax / dry lube', 'table saw wax'), C('pl-hood', 'Dust hood and 4" hose', 'planer dust hood')] },
+    { id: 'jointer', name: 'Jointer', q: 'jointer', opt: { label: 'Width', values: ['6"', '8"', '10"–12"'] }, use: /jointer/i, model: true,
+      parts: (o, m) => [C('jt-knives', `${o} replacement knives${m ? ' for ' + m : ''}`, m ? `${m} jointer knives` : `${o} jointer knives`), C('jt-push', 'Jointer push blocks', 'jointer push block'), C('jt-wax', 'Table wax', 'table saw wax')] },
+    { id: 'laser', name: 'Laser engraver/cutter', q: 'laser engraver', opt: { label: 'Type', values: ['Diode', 'CO2'] }, use: /\blaser\b/i,
+      parts: o => [C('ls-honey', 'Honeycomb bed', 'laser honeycomb bed'), C('ls-mask', 'Laser masking tape', 'laser masking tape'), C('ls-ply', '1/8" laser-ready plywood', 'laser plywood'), C('ls-lens', o === 'CO2' ? 'Replacement lens and mirrors' : 'Replacement lens / protective window', 'laser lens')] },
+    { id: 'brad-nailer', name: 'Brad nailer (18 ga)', q: 'brad nailer', opt: { label: 'Gauge', values: ['18 ga'] }, use: /brad nailer/i,
+      parts: () => [C('bn-1', '18 ga brads, 1"', '18 gauge brad nails 1'), C('bn-125', '18 ga brads, 1 1/4"', '18 gauge brad nails 1-1/4'), C('bn-2', '18 ga brads, 2"', '18 gauge brad nails 2')] },
+    { id: 'pin-nailer', name: 'Pin nailer (23 ga)', q: 'pin nailer', opt: { label: 'Gauge', values: ['23 ga'] }, use: /pin nailer/i,
+      parts: () => [C('pn-1', '23 ga pins, 1"', '23 gauge pin nails'), C('pn-58', '23 ga pins, 5/8"', '23 gauge pin nails 5/8')] },
+    { id: 'pocket-jig', name: 'Pocket-hole jig', q: 'pocket hole jig', opt: { label: 'Type', values: ['Kreg-style'] }, use: /pocket[- ]hole/i,
+      parts: () => [C('ph-c125', '1 1/4" coarse-thread pocket screws (plywood, softwood)', 'pocket screws 1-1/4 coarse'), C('ph-f125', '1 1/4" fine-thread pocket screws (hardwood)', 'pocket screws 1-1/4 fine'), C('ph-c25', '2 1/2" coarse pocket screws (2× stock)', 'pocket screws 2-1/2'), C('ph-bit', 'Pocket-hole step bit and stop collar', 'pocket hole drill bit'), C('ph-plugs', 'Pocket-hole plugs', 'pocket hole plugs')] },
+    { id: 'domino', name: 'Domino / loose-tenon joiner', q: 'domino joiner', opt: { label: 'Model', values: ['DF 500', 'DF 700'] }, use: /domino/i,
+      parts: o => o === 'DF 700' ? [C('dm-10', '10 mm dominos', 'domino tenons 10mm'), C('dm-14', '14 mm dominos', 'domino tenons 14mm'), C('dm-c10', '10 mm cutter', 'domino cutter 10mm')] : [C('dm-5', '5 mm dominos', 'domino tenons 5mm'), C('dm-8', '8 mm dominos', 'domino tenons 8mm'), C('dm-c8', '8 mm cutter', 'domino cutter 8mm')] },
+    { id: 'biscuit', name: 'Biscuit joiner', q: 'biscuit joiner', opt: { label: 'Type', values: ['Standard'] }, use: /biscuit/i,
+      parts: () => [C('bj-20', '#20 biscuits', 'biscuits #20'), C('bj-10', '#10 biscuits', 'biscuits #10'), C('bj-0', '#0 biscuits', 'biscuits #0')] },
+    { id: 'clamps', name: 'Clamps', q: 'clamps', opt: { label: 'Kind', values: ['Bar / F-clamps', 'Parallel clamps', 'Pipe clamps'] }, use: /clamp/i,
+      parts: o => [C('cl-cauls', 'Clamping cauls', 'clamping cauls'), C('cl-pads', 'Clamp pads', 'clamp pads'), ...(o === 'Pipe clamps' ? [C('cl-pipe', '3/4" pipe clamp fixtures', 'pipe clamp')] : [])] },
+    { id: 'dust', name: 'Shop vac / dust extractor', q: 'dust extractor', opt: { label: 'Type', values: ['Shop vac', 'Dust extractor', 'Dust collector'] }, use: /shop vac|dust (extractor|collector)/i,
+      parts: o => [C('du-filter', `${o} replacement filter`, `${o} filter`), C('du-bags', `${o} bags`, `${o} bags`), C('du-sep', 'Cyclone separator', 'cyclone dust separator'), C('du-hose', 'Hose and adapters', 'dust hose adapter')] },
+    { id: 'sharpening', name: 'Chisels & hand planes', q: 'chisel set', opt: { label: 'Sharpening', values: ['Water stones', 'Diamond plates', 'Sandpaper (scary sharp)'] }, use: /chisel|hand plane|block plane/i,
+      parts: o => [C('sh-stone', o === 'Diamond plates' ? 'Diamond plates (coarse/fine)' : o === 'Water stones' ? '1000/6000 water stone' : 'PSA sandpaper 220–2000 on glass', o === 'Diamond plates' ? 'diamond sharpening plate' : o === 'Water stones' ? 'water stone' : 'sharpening sandpaper'), C('sh-guide', 'Honing guide', 'honing guide'), C('sh-strop', 'Strop and honing compound', 'leather strop')] },
+  ];
+  const TYPE = Object.fromEntries(TYPES.map(t => [t.id, t]));
+  const partsFor = t => { const ty = TYPE[t.type]; return ty ? ty.parts(t.opt || ty.opt.values[0], t.model || '').filter(Boolean) : []; };
+
+  // ---- suggestions for a plan ----
+  const BITS = [
+    [/round ?over|round(ed)? (the |all |every )?edges?|ease (the |all |every )?edges?|rounded edges/i, 'Roundover bit (1/8" or 1/4" radius)', 'roundover router bit'],
+    [/chamfer/i, '45° chamfer bit', 'chamfer router bit'],
+    [/flush[- ]trim|flush with the template|pattern bit|template/i, 'Flush-trim / pattern bit', 'flush trim router bit'],
+    [/rabbet/i, 'Rabbeting bit set', 'rabbeting router bit'],
+    [/\bdados?\b|\bgrooves?\b(?! ?(on|for) the juice)|stopped groove|slot for/i, 'Straight bit (1/4" and 1/2")', 'straight router bit'],
+    [/spiral|up-?cut|mortise/i, '1/4" up-cut spiral bit', 'upcut spiral router bit'],
+    [/juice groove/i, 'Core box (round-nose) bit, 3/8"–1/2"', 'core box router bit'],
+    [/finger grip|hand ?holds?|handholds/i, 'Finger-grip / cove bit', 'finger grip router bit'],
+    [/flatten|surfacing|router sled|spoilboard/i, 'Spoilboard surfacing bit (1"–2")', 'spoilboard surfacing bit'],
+    [/dovetail/i, 'Dovetail bit (14°)', 'dovetail router bit'],
+    [/keyhole|hang (it )?on (a |the )?(wall|screw)/i, 'Keyhole bit', 'keyhole router bit'],
+    [/\bcove\b|ogee/i, 'Cove / Roman ogee bit', 'cove router bit'],
+    [/v-?bit|v-?groove|v-?carv/i, '60° or 90° V-groove bit', 'v groove router bit'],
+    [/t-?track|t-?bolt slot|t-slot/i, 'T-slot bit', 't-slot router bit'],
+    [/guide bushing/i, 'Guide bushing set', 'router guide bushing set'],
+  ];
+  const DRILLS = [
+    [/35 ?mm|cup hinge|concealed hinge|euro hinge/i, '35 mm Forstner bit (cup hinges)', '35mm forstner bit'],
+    [/shelf[- ]pin/i, 'Shelf-pin jig and 1/4" or 5 mm bit', 'shelf pin jig'],
+    [/forstner/i, 'Forstner bit set', 'forstner bit set'],
+    [/brad-?point/i, 'Brad-point bit set', 'brad point drill bits'],
+    [/plugs?\b(?!.*pocket)|plug cutter/i, 'Plug cutter', 'plug cutter'],
+    [/countersink|counter-?bore/i, 'Countersink bit with stop collar', 'countersink bit'],
+    [/dowel/i, 'Dowel jig and dowel pins', 'dowel jig'],
+    [/pocket[- ]?(hole|screw)/i, 'Pocket-hole jig and screws', 'pocket hole jig'],
+  ];
+  const SUPPLIES = [
+    [/titebond iii|waterproof glue|exterior glue/i, 'Titebond III wood glue', 'titebond III'],
+    [/\bglue\b/i, 'Wood glue (Titebond II or III)', 'titebond wood glue'],
+    [/mineral oil|board butter|food-safe|cutting board/i, 'Cutting board oil and board butter', 'cutting board oil'],
+    [/\bsand(ing|ed)?\b|grit/i, 'Sanding discs, 80–220 grit', 'sanding discs'],
+    [/edge[- ]banding/i, 'Iron-on edge banding and trimmer', 'iron on edge banding'],
+    [/drawer slides?/i, 'Drawer slides', 'drawer slides'],
+    [/(butt|piano|cup|euro|concealed|strap|exterior) hinges?|hinges?\b/i, 'Hinges', 'cabinet hinges'],
+    [/t-?track/i, 'T-track and T-bolts', 't-track'],
+    [/toggle clamps?/i, 'Toggle clamps', 'toggle clamp'],
+    [/star knobs?|knobs?\b/i, 'Knobs (star or pull)', 'star knob'],
+    [/threaded inserts?/i, 'Threaded inserts', 'threaded inserts'],
+    [/casters?/i, 'Locking casters', 'locking casters'],
+    [/rubber feet|bumpers?|felt pads?/i, 'Rubber feet / felt pads', 'rubber feet'],
+    [/bench dogs?|dog holes?/i, 'Bench dogs', 'bench dogs'],
+    [/figure[- ]?8|tabletop fasteners?|z-?clips?/i, 'Tabletop fasteners', 'tabletop fasteners'],
+    [/pocket screws?/i, 'Pocket screws', 'pocket screws'],
+    [/shelf pins?/i, 'Shelf pins', 'shelf pins'],
+    [/stain|polyurethane|wipe-on poly|finish(ing)? oil|danish oil|exterior (oil|finish|stain)|spar varnish|lacquer|shellac/i, 'Finish (oil, wipe-on poly or exterior)', 'wood finish'],
+    [/epoxy/i, 'Epoxy', 'woodworking epoxy'],
+    [/magnets?/i, 'Rare-earth magnets', 'rare earth magnets'],
+    [/pulls?\b|handles?\b/i, 'Cabinet pulls', 'cabinet pulls'],
+    [/leg levelers?|levell?ing feet/i, 'Levelling feet', 'leveling feet'],
+    [/lazy susan|bearing/i, 'Lazy Susan bearing', 'lazy susan bearing'],
+    [/clock movement|quartz/i, 'Clock movement', 'clock movement'],
+    [/carriage bolts?|lag (screws?|bolts?)|exterior screws?|deck screws?|galvani[sz]ed/i, 'Bolts and screws', 'carriage bolts'],
+  ];
+
+  function suggest(p) {
+    const tools = p.tools || [], text = [p.name, p.blurb, ...(p.steps || []), ...(p.hardware || []), ...tools].join(' \n ');
+    const toolList = tools.map(t => { const types = TYPES.filter(ty => ty.use.test(t)).map(ty => ty.id); return { name: t, types, q: types.length ? TYPE[types[0]].q : t.replace(/\(.*?\)/g, '').trim() }; });
+    const uses = new Set(toolList.flatMap(t => t.types));
+    const bits = [], seen = new Set();
+    const routerish = uses.has('router') || uses.has('router-table') || uses.has('cnc') || uses.has('trim-router') || /\brouter\b/i.test(text);
+    if (routerish) for (const [re, name, q] of BITS) if (re.test(text) && !seen.has(name)) { seen.add(name); bits.push({ name, q }); }
+    for (const [re, name, q] of DRILLS) if (re.test(text) && !seen.has(name)) { seen.add(name); bits.push({ name, q }); }
+    const sizes = [...new Set((text.match(/\d+(?: \d\/\d+)?(?:\/\d+)?"? Forstner/gi) || []).map(s => s.replace(/"? Forstner/i, '"')))];
+    for (const s of sizes) { const name = `${s} Forstner bit`; if (!seen.has(name)) { seen.add(name); bits.push({ name, q: `${s.replace('"', '').replace(' ', '-')} inch forstner bit` }); } }
+    const sup = [], sseen = new Set(), stext = [...(p.steps || []), ...(p.hardware || [])].join(' \n ');
+    for (const [re, name, q] of SUPPLIES) if (re.test(stext) && !sseen.has(name)) { if (name.startsWith('Wood glue') && sseen.has('Titebond III wood glue')) continue; sseen.add(name); sup.push({ name, q }); }
+    return { tools: toolList, bits, supplies: sup.slice(0, 10) };
+  }
+
+  root.GKTools = { TYPES, TYPE, partsFor, suggest, rockler };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.GKTools;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* App UI for "My tools" (Inventory tab) and plan suggestions. Uses window.GKAPP (the app's state and persist) at call time. */
+(function () {
+  'use strict';
+  const T = () => window.GKTools;
+  const e = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const buy = (q, label) => `<a class="rk" href="${e(T().rockler(q))}" target="_blank" rel="noopener">${label || 'Buy at Rockler'} ↗</a>`;
+  const A = () => window.GKAPP;
+  const myTools = () => (A() && A().S.tools) || [];
+  const ownsType = id => myTools().some(t => t.type === id);
+  const save = () => { try { A().persist(); } catch (x) {} };
+
+  function toolsHTML() {
+    const G = T(); if (!G) return '';
+    const list = myTools();
+    const opts = G.TYPES.map(t => `<option value="${t.id}">${e(t.name)}</option>`).join('');
+    const cards = list.map((t, i) => {
+      const ty = G.TYPE[t.type]; if (!ty) return '';
+      const parts = G.partsFor(t), have = t.have || {};
+      const n = parts.filter(p => have[p.id]).length;
+      return `<div class="tcard" data-ti="${i}"><div class="th"><div><b>${e(ty.name)}</b> <span class="note">${e(t.opt || '')}${t.model ? ' · ' + e(t.model) : ''}</span></div>
+        <div class="tact">${buy(ty.q + (t.model ? ' ' + t.model : ''), 'Rockler')}<button type="button" class="sm" data-tdel="${i}" aria-label="Remove ${e(ty.name)}">Remove</button></div></div>
+        <p class="note" style="margin:2px 0 8px">Blades, bits and pads that fit it. Tick the ones you have. ${n} of ${parts.length} on hand.</p>
+        <ul class="tparts">${parts.map(p => `<li><label><input type="checkbox" data-tp="${e(p.id)}"${have[p.id] ? ' checked' : ''}><span>${e(p.name)}</span></label>${have[p.id] ? '' : buy(p.q)}</li>`).join('')}</ul></div>`;
+    }).join('');
+    const need = list.flatMap(t => G.partsFor(t).filter(p => !(t.have || {})[p.id]).map(p => ({ p, t })));
+    return `<div class="tools-wrap"><h2 style="font-size:30px;margin:0 0 4px">My tools</h2>
+      <p class="hint" style="margin:0 0 14px">Add the tools in your shop. Each one adds the blades, bits, sanding pads and other parts that fit it, with links to buy more at Rockler. Plans then show which suggested tools you already own.</p>
+      <form class="tadd" id="toolAdd"><label>Tool<select id="tType">${opts}</select></label><label id="tOptL">Size<select id="tOpt"></select></label><label id="tModL" hidden>Brand and model (optional)<input id="tModel" placeholder="e.g. DeWalt DW735"></label><button class="pri" type="submit">Add tool</button></form>
+      ${list.length ? `<div class="tgrid">${cards}</div>` : '<p class="note">No tools added yet. Start with the ones you use most, like a table saw, router and sander.</p>'}
+      ${need.length ? `<details class="tneed"><summary><b>Restock list</b> <span class="note">${need.length} parts you haven't ticked</span></summary><ul class="tparts">${need.map(x => `<li><span>${e(x.p.name)} <span class="note">for your ${e(G.TYPE[x.t.type].name.toLowerCase())}</span></span>${buy(x.p.q)}</li>`).join('')}</ul></details>` : ''}
+      <p class="note" style="margin-top:10px">Links open a search on rockler.com. Check sizes against your tool's manual before you buy.</p></div>`;
+  }
+
+  function fillOpts() { const G = T(), ty = G.TYPE[document.getElementById('tType').value]; if (!ty) return;
+    document.getElementById('tOpt').innerHTML = ty.opt.values.map(v => `<option>${e(v)}</option>`).join('');
+    document.getElementById('tOptL').firstChild.textContent = ty.opt.label;
+    document.getElementById('tModL').hidden = !ty.model; }
+
+  window.renderTools = function () { const el = document.getElementById('myTools'); if (!el) return; el.innerHTML = toolsHTML(); if (document.getElementById('tType')) fillOpts(); };
+
+  document.addEventListener('change', ev => {
+    const t = ev.target;
+    if (t.id === 'tType') return fillOpts();
+    const cb = t.closest && t.closest('[data-tp]'); if (!cb) return;
+    const i = +cb.closest('[data-ti]').dataset.ti, tool = myTools()[i]; if (!tool) return;
+    tool.have = tool.have || {}; if (cb.checked) tool.have[cb.dataset.tp] = 1; else delete tool.have[cb.dataset.tp];
+    save(); window.renderTools();
+  });
+  document.addEventListener('submit', ev => {
+    if (ev.target.id !== 'toolAdd') return; ev.preventDefault();
+    const type = document.getElementById('tType').value, opt = document.getElementById('tOpt').value, model = (document.getElementById('tModel').value || '').trim().slice(0, 60);
+    A().S.tools = myTools().concat([{ type, opt, model, have: {} }]); save(); window.renderTools();
+  });
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest && ev.target.closest('[data-tdel]'); if (!b) return;
+    const i = +b.dataset.tdel; A().S.tools = myTools().filter((_, j) => j !== i); save(); window.renderTools();
+  });
+
+  // Plan page: suggested tools, router bits and supplies
+  window.suggestHTML = function (p) {
+    const G = T(); if (!G || !p || p.custom) return '';
+    const s = G.suggest(p); if (!s.tools.length && !s.bits.length && !s.supplies.length) return '';
+    const router = myTools().find(t => t.type === 'router' || t.type === 'trim-router');
+    const shank = router ? (/1\/2/.test(router.opt) ? '1/2"' : '1/4"') : '';
+    const tl = s.tools.map(t => { const own = t.types.some(ownsType); return `<li><span>${e(t.name)}</span>${own ? '<span class="own">✓ In your shop</span>' : buy(t.q)}</li>`; }).join('');
+    const bl = s.bits.map(b => `<li><span>${e(b.name)}${shank && /bit/i.test(b.name) && !/forstner|brad|plug|countersink|dowel|pocket|shelf/i.test(b.name) ? ` <span class="note">(${shank} shank fits your router)</span>` : ''}</span>${buy(b.q + (shank && !/forstner|brad|plug|countersink|dowel|pocket|shelf/i.test(b.name) ? ' ' + shank.replace('"', ' inch') + ' shank' : ''))}</li>`).join('');
+    const sl = s.supplies.map(x => `<li><span>${e(x.name)}</span>${buy(x.q)}</li>`).join('');
+    return `<div class="sugg"><div class="step" style="margin-bottom:6px">Suggested tools, bits &amp; supplies</div>
+      ${tl ? `<h4>Tools</h4><ul class="tparts">${tl}</ul>` : ''}${bl ? `<h4>Router bits &amp; drill bits</h4><ul class="tparts">${bl}</ul>` : ''}${sl ? `<h4>Supplies</h4><ul class="tparts">${sl}</ul>` : ''}
+      <p class="note" style="margin:6px 0 0">${myTools().length ? '' : '<a href="#inv">Add your tools</a> to see what you already own. '}Links search rockler.com.</p></div>`;
+  };
+})();
+</script>
 <script>/* Grain & Kerf cutting board designer.
  * Shared by the app (Board designer tab) and grainandkerf.com/board-designer/.
  * GKBoard.mount(el, { load: () => state|null, save: state => void, planLink: id => url })
@@ -3647,6 +3881,7 @@ let HIST = [], lastSnap = JSON.stringify({ p: S.parts, d: S.design });
 const updUndo = () => document.querySelectorAll('.undo').forEach(b => b.disabled = !HIST.length);
 function track() { const s = JSON.stringify({ p: S.parts, d: S.design }); if (s !== lastSnap) { HIST.push(lastSnap); if (HIST.length > 60) HIST.shift(); lastSnap = s; updUndo(); } }
 let saveT; const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { track(); try { localStorage.setItem('cnclaser.state', JSON.stringify(S)); } catch (e) {} }, 350); };
+window.GKAPP = { get S() { return S; }, persist: () => persist() };
 const shopTicks = id => ((S.shopChk || {})[id] || []);
 function shopHTML(id, items) { const t = shopTicks(id), n = items.filter((_, i) => t.includes(i)).length;
   return `<div class="shopbox" data-shopplan="${esc(id)}"><div class="step" style="margin-bottom:6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap">Shopping list <span class="note shopn" style="font-weight:400">${n} of ${items.length} ticked</span>${n ? '<button class="sm" type="button" data-shopclear>Clear ticks</button>' : ''}</div>
@@ -4062,6 +4297,7 @@ function showPlan(p) { if (!CUR || CUR.id !== p.id) $('explode').value = 0; CUR 
     <div class="facts"><div><span>Finished size</span><b>${esc(p.size)}</b></div><div><span>Time</span><b>${esc(p.time)}</b></div><div><span>Wood</span><b>${esc(spName(p.wood))}</b></div><div><span>Parts</span><b>${p.parts.reduce((a, x) => a + x.qty, 0)}</b></div><div><span>Est. wood cost</span><b>~$${planCost(p).t}</b><span>${planCost(p).mine ? 'uses your receipt prices' : 'typical store prices, wood only'}</span></div></div>
     <div class="btns"><button class="pri" id="pBuildMode" type="button">▶ Start build mode</button>${p.custom ? '' : `<button type="button" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" class="favbtn">♥ Favourite</button>`}</div>
     ${shopHTML(p.id, shopLines.concat((p.hardware || []).map(h => esc(h) + haveTag(hwN(h)))))}
+    ${window.suggestHTML ? suggestHTML(p) : ''}
     <div class="btns">${p.parts.some(x => isSheet(x.m)) ? '<button class="pri" id="pToCnc" type="button">Cut the sheet parts on the CNC</button>' : ''}${p.engrave ? '<button class="pri" id="pToEng" type="button">Design the engraving</button>' : ''}${p.dogGrid ? '<button id="pDog" type="button">Download ' + (p.dogGrid.name ? 'hole' : 'dog-hole') + ' grid</button>' : ''}<button id="pPdf" type="button">Printable PDF</button><button id="pSave" type="button">Save to my projects</button><button id="pCopy" type="button">Copy cut list</button><button id="pBuilt" type="button">I built this: update inventory</button></div>`;
   drawArt(p);
   const rows = p.parts.map(x => `<tr><td data-l="Part">${esc(x.name)}</td><td class="r" data-l="Qty">${x.qty}</td><td class="r" data-l="Length">${esc(fmtL(x.L))}</td><td class="r" data-l="Width">${esc(fmtL(x.W))}</td><td class="r" data-l="Thick">${esc(fmtL(x.T))}</td><td data-l="Material">${esc(isSheet(x.m) ? (x.m === 'ply' ? 'Plywood' : x.m === 'mdf' ? 'MDF' : 'Hardboard') : isDim(x.m) ? x.m.replace('x', '×') : spName(x.sp || p.wood))}</td><td data-l="Grain">${x.grain ? 'Lengthwise' : ''}</td></tr>`).join('');
@@ -4590,6 +4826,7 @@ function route() { const h = location.hash.slice(1); let v = VIEWS.includes(h) ?
   $('aiBox').hidden = !(v === 'cut' || v === 'engrave');
   if (v === 'plans') renderPlans();
   for (const x of VIEWS) $('v-' + x).hidden = x !== v;
+  if (v === 'inv' && window.renderTools) renderTools();
   if (v === 'board') { if (!BD && window.GKBoard) BD = GKBoard.mount($('boardMount'), { load: () => S.board, save: x => { S.board = x; persist(); }, planLink: id => '#plan-' + id }); else if (BD) BD.redraw(); }
   const vv = h === 'build' ? 'build' : v;
   for (const a of $('nav').querySelectorAll('a')) { if (a.dataset.v.split(' ').includes(vv)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
