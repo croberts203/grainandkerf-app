@@ -54,6 +54,7 @@ nav .sh{display:none}@media(max-width:700px){nav .lg{display:none}nav .sh{displa
 .crumb{font-size:15px;color:var(--mute);text-decoration:none}.crumb:hover{color:var(--ink)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.facts div{border-top:2px solid var(--line);padding-top:6px}.facts span{display:block;font-size:13px;color:var(--mute)}.facts b{font-size:17px}
 .shop li{margin:4px 0}.shop{margin:0;padding-left:20px}
+.shop.tick{list-style:none;padding-left:0;display:block}.shop.tick label{display:flex;flex-direction:row;gap:10px;align-items:flex-start;cursor:pointer;padding:4px 0;margin:0;font-weight:400;font-size:inherit;color:var(--ink)}.shop.tick input{width:20px;height:20px;min-height:0;min-width:0;margin:1px 0 0;padding:0;flex:none;accent-color:var(--walnut)}.shop.tick li{margin:0}.shop.tick input:checked+span{text-decoration:line-through;color:var(--mute)}
 .checks{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:st}
 .checks li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:12px}
 .checks input{width:24px;height:24px;min-height:0;margin-top:2px}.checks li.done{opacity:.6}.checks li.done span{text-decoration:line-through}
@@ -3295,6 +3296,16 @@ let HIST = [], lastSnap = JSON.stringify({ p: S.parts, d: S.design });
 const updUndo = () => document.querySelectorAll('.undo').forEach(b => b.disabled = !HIST.length);
 function track() { const s = JSON.stringify({ p: S.parts, d: S.design }); if (s !== lastSnap) { HIST.push(lastSnap); if (HIST.length > 60) HIST.shift(); lastSnap = s; updUndo(); } }
 let saveT; const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { track(); try { localStorage.setItem('cnclaser.state', JSON.stringify(S)); } catch (e) {} }, 350); };
+const shopTicks = id => ((S.shopChk || {})[id] || []);
+function shopHTML(id, items) { const t = shopTicks(id), n = items.filter((_, i) => t.includes(i)).length;
+  return `<div class="shopbox" data-shopplan="${esc(id)}"><div class="step" style="margin-bottom:6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap">Shopping list <span class="note shopn" style="font-weight:400">${n} of ${items.length} ticked</span>${n ? '<button class="sm" type="button" data-shopclear>Clear ticks</button>' : ''}</div>
+  <ul class="shop tick">${items.map((l, i) => `<li><label><input type="checkbox" data-shopi="${i}"${t.includes(i) ? ' checked' : ''}><span>${l}</span></label></li>`).join('')}</ul></div>`; }
+document.addEventListener('change', e => { const c = e.target.closest('[data-shopi]'); if (!c) return; const box = c.closest('[data-shopplan]'), id = box.dataset.shopplan, i = +c.dataset.shopi;
+  S.shopChk = S.shopChk || {}; const t = new Set(S.shopChk[id] || []); c.checked ? t.add(i) : t.delete(i); S.shopChk[id] = [...t].sort((a, b) => a - b); if (!S.shopChk[id].length) delete S.shopChk[id]; persist();
+  const all = box.querySelectorAll('[data-shopi]'), n = [...all].filter(x => x.checked).length; box.querySelector('.shopn').textContent = `${n} of ${all.length} ticked`;
+  let b = box.querySelector('[data-shopclear]'); if (n && !b) { b = document.createElement('button'); b.className = 'sm'; b.type = 'button'; b.dataset.shopclear = ''; b.textContent = 'Clear ticks'; box.querySelector('.shopn').after(b); } else if (!n && b) b.remove(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-shopclear]'); if (!b) return; const box = b.closest('[data-shopplan]'); if (S.shopChk) delete S.shopChk[box.dataset.shopplan]; persist();
+  box.querySelectorAll('[data-shopi]').forEach(x => { x.checked = false; }); box.querySelector('.shopn').textContent = `0 of ${box.querySelectorAll('[data-shopi]').length} ticked`; b.remove(); });
 function undo() { clearTimeout(saveT); track(); if (!HIST.length) return; const s = HIST.pop(), o = JSON.parse(s); S.parts = o.p; S.design = o.d; lastSnap = s; updUndo(); syncCutInputs(); syncDesignInputs(); try { localStorage.setItem('cnclaser.state', JSON.stringify(S)); } catch (e) {} toast('Undone'); }
 
 const spOpts = CL.SPECIES.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
@@ -3699,7 +3710,7 @@ function showPlan(p) { if (!CUR || CUR.id !== p.id) $('explode').value = 0; CUR 
     <p style="margin:0">${esc(p.blurb)}</p>
     <div class="facts"><div><span>Finished size</span><b>${esc(p.size)}</b></div><div><span>Time</span><b>${esc(p.time)}</b></div><div><span>Wood</span><b>${esc(spName(p.wood))}</b></div><div><span>Parts</span><b>${p.parts.reduce((a, x) => a + x.qty, 0)}</b></div><div><span>Est. wood cost</span><b>~$${planCost(p).t}</b><span>${planCost(p).mine ? 'uses your receipt prices' : 'typical store prices, wood only'}</span></div></div>
     <div class="btns"><button class="pri" id="pBuildMode" type="button">▶ Start build mode</button>${p.custom ? '' : `<button type="button" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" class="favbtn">♥ Favourite</button>`}</div>
-    <div><div class="step" style="margin-bottom:6px">Shopping list</div><ul class="shop">${shopLines.map(l => `<li>${l}</li>`).join('')}${(p.hardware || []).map(h => `<li>${esc(h)}${haveTag(hwN(h))}</li>`).join('')}</ul></div>
+    ${shopHTML(p.id, shopLines.concat((p.hardware || []).map(h => esc(h) + haveTag(hwN(h)))))}
     <div class="btns">${p.parts.some(x => isSheet(x.m)) ? '<button class="pri" id="pToCnc" type="button">Cut the sheet parts on the CNC</button>' : ''}${p.engrave ? '<button class="pri" id="pToEng" type="button">Design the engraving</button>' : ''}${p.dogGrid ? '<button id="pDog" type="button">Download ' + (p.dogGrid.name ? 'hole' : 'dog-hole') + ' grid</button>' : ''}<button id="pPdf" type="button">Printable PDF</button><button id="pSave" type="button">Save to my projects</button><button id="pCopy" type="button">Copy cut list</button><button id="pBuilt" type="button">I built this: update inventory</button></div>`;
   drawArt(p);
   const rows = p.parts.map(x => `<tr><td data-l="Part">${esc(x.name)}</td><td class="r" data-l="Qty">${x.qty}</td><td class="r" data-l="Length">${esc(fmtL(x.L))}</td><td class="r" data-l="Width">${esc(fmtL(x.W))}</td><td class="r" data-l="Thick">${esc(fmtL(x.T))}</td><td data-l="Material">${esc(isSheet(x.m) ? (x.m === 'ply' ? 'Plywood' : x.m === 'mdf' ? 'MDF' : 'Hardboard') : isDim(x.m) ? x.m.replace('x', '×') : spName(x.sp || p.wood))}</td><td data-l="Grain">${x.grain ? 'Lengthwise' : ''}</td></tr>`).join('');
