@@ -1,0 +1,77 @@
+{
+ "id": "/",
+ "name": "Woodworking Plans by Grain & Kerf",
+ "short_name": "Woodworking Plans",
+ "description": "Woodworking plans with cut lists and 3D views, wood ID, CNC and laser files, shop inventory and tool safety guides.",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#2a1d15",
+ "theme_color": "#2a1d15",
+ "lang": "en-US",
+ "dir": "ltr",
+ "categories": [
+  "lifestyle",
+  "productivity",
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Ask Knotty",
+   "url": "/#plans",
+   "icons": [
+    {
+     "src": "/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Inventory",
+   "url": "/#inv",
+   "icons": [
+    {
+     "src": "/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Tool safety",
+   "url": "/#safety",
+   "icons": [
+    {
+     "src": "/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}
