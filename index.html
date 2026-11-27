@@ -3124,6 +3124,17 @@ dialog{border:0;border-radius:14px;padding:20px;max-width:min(94vw,560px);backgr
     'garden-arbor': () => { const o = []; for (const x of [0, 44.5]) for (const y of [0, 20.5]) o.push(B('Post', x, y, 0, 3.5, 3.5, 84));
       o.push(B('Header', -12, -1.5, 78.5, 72, 1.5, 5.5), B('Header', -12, 24, 78.5, 72, 1.5, 5.5)); for (let i = 0; i < 7; i++) o.push(B('Rafter', -9 + i * 10.5, -3, 84, 1.5, 30, 3.5));
       for (const z of [30, 48, 66]) o.push(B('Side rail', -1.5, 0, z, 1.5, 24, 3.5), B('Side rail', 48, 0, z, 1.5, 24, 3.5)); return o; },
+    'tapering-jig': () => [B('Base', 0, 0, 0, 30, 8, .75), B('Hinged arm', 0, 0, .75, 30, 3, .75), B('Stop block', 0, 0, 1.5, 2, 3, .75), B('Adjuster bar', 22, .5, 1.5, 1.5, 7, .75)],
+    'spline-jig': () => { const o = [B('Fence rider', 0, 10, 0, 12, .75, 5), B('Fence rider', 0, 12.5, 0, 12, .75, 5), B('Rider cap', 0, 10, 5, 12, 3.25, .75)], n = 10, st = 4.25 / n;
+      for (let i = 0; i < n; i++) { const z = 1 + i * st; o.push(B('Cradle side', .75, 5 - (i + 1) * st - .3, z, 10.5, st + .3, .75), B('Cradle side', .75, 5 + i * st, z, 10.5, st + .3, .75)); }
+      for (const x of [0, 11.25]) { o.push(B('Triangle support', x, .4, 0, .75, 9.2, 1)); for (let i = 0; i < n; i++) { const z = 1 + i * st, w = (i + 1) * st; o.push(B('Triangle support', x, 5 - w - .6, z, .75, .6, st), B('Triangle support', x, 5 + w, z, .75, .6, st)); } }
+      return o; },
+    'table-saw-safety': () => { const o = []; for (const y of [0, 6]) o.push(B('Push block', 0, y, 0, 12, 4, .75), B('Push block heel', 12, y, 0, .25, 4, 1));
+      for (const y of [12, 16]) o.push(B('Push stick', 0, y, 0, 14, 3, .5)); for (const y of [21, 26]) o.push(B('Featherboard', 0, y, 0, 10, 3.5, .75)); return o; },
+    'sawhorses': () => { const o = []; for (const oy of [0, 30]) { o.push(B('Beam', 0, oy, 24.5, 36, 1.5, 3.5));
+        for (const x of [1, 31.5]) { const n = 16, h = 28 / n; for (let k = 0; k < n; k++) { const z = 28 - (k + 1) * h, d = k * .3; o.push(B('Leg', x, oy - 1.5 - d, z, 3.5, 1.5, h), B('Leg', x, oy + 1.5 + d, z, 3.5, 1.5, h)); }
+          o.push(B('Gusset', x === 1 ? x - .75 : x + 3.5, oy - 6, 8, .75, 13.5, 8)); } } return o; },
+    'lumber-rack': () => { const o = []; for (const x of [0, 32, 64]) { o.push(B('Upright', x, 16, 0, 3.5, 1.5, 72)); for (const z of [12, 30, 48, 66]) o.push(B('Arm', x + 3.5, 1.5, z, 1.5, 16, 3.5)); } return o; },
   };
   for (const p of PLANS) if (ASM[p.id]) p.asm = ASM[p.id]();
 
