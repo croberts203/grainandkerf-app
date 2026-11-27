@@ -1,5 +1,5 @@
 // Grain & Kerf Woodworking Plans: offline app shell. Knotty (AI) requests always go to the network.
-const C = 'gk-plans-v2', SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/favicon.png', '/privacy.html'];
+const C = 'gk-plans-a85cfb74b9', SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/favicon.png', '/privacy.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
