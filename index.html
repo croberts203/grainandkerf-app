@@ -177,6 +177,9 @@ dialog{border:0;border-radius:14px;padding:20px;max-width:min(94vw,560px);backgr
 .tcard{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.tcard .th{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}.tcard .tact{display:flex;gap:8px;align-items:center}
 ul.tparts{list-style:none;padding:0;margin:0}ul.tparts li{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line);font-size:15px}ul.tparts li:first-child{border-top:0}
 ul.tparts label{display:flex;gap:9px;align-items:flex-start;margin:0;font-weight:400;color:inherit;cursor:pointer;font-size:15px}ul.tparts input{width:18px;height:18px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--walnut)}
+.tquick{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}.tquick label.tbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;background:var(--panel);margin:0;color:inherit;font-size:15px}.tquick input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.tid{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 16px}.tid .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.tid .row:first-of-type{border-top:0}.tid label{display:flex;gap:8px;align-items:center;margin:0;color:inherit;font-size:16px;font-weight:400}.tid input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--walnut)}.tid select,.tid input:not([type]){flex:1 1 140px;width:auto;min-height:40px}.ttask .why{background:none!important;padding:0!important}.tid img,.tid canvas{width:120px;height:90px;object-fit:cover;border-radius:8px;background:#fff}
+.ttask{margin:10px 0 0;padding:10px 12px;background:var(--panel);border-radius:10px}.ttask select{width:100%;margin:4px 0 8px}.ttask .why{font-size:13.5px;color:var(--mute);display:block}.ttask .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:3px 9px;flex:none}a.rk:hover{background:var(--panel)}
 .own{white-space:nowrap;font-size:14px;color:#2f8f4e;font-weight:600;flex:none}
 .tneed{margin-top:16px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.tneed summary{cursor:pointer}
@@ -585,6 +588,96 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
   const TYPE = Object.fromEntries(TYPES.map(t => [t.id, t]));
   const partsFor = t => { const ty = TYPE[t.type]; return ty ? ty.parts(t.opt || ty.opt.values[0], t.model || '').filter(Boolean) : []; };
 
+
+  // ---- "What are you doing with it?": the right blade, bit or grit for the job, with a how-to video and the safety guide ----
+  const R = (name, q, why) => ({ name, q: q || name, why: why || '' });
+  const YT = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q).replace(/%20/g, '+');
+  const SAFE = { 'table-saw': 'table-saw', 'miter-saw': 'miter-saw', 'circular-saw': 'circular-saw', 'track-saw': 'track-saw', 'band-saw': 'bandsaw', jigsaw: 'jigsaw', 'scroll-saw': 'scroll-saw', router: 'router', 'trim-router': 'router', 'router-table': 'router-table', cnc: 'cnc', ros: 'sander', 'belt-sander': 'sander', 'spindle-sander': 'sander', 'drum-sander': 'drum-sander', 'multi-tool': 'multi-tool', 'drill-press': 'drill-press', planer: 'planer', jointer: 'jointer', laser: 'laser', 'brad-nailer': 'nailer', 'pin-nailer': 'nailer', domino: 'joiner', biscuit: 'joiner', sharpening: 'chisels', dust: 'dust' };
+  const TASKS = {
+    'table-saw': o => [
+      { id: 'rip-hard', label: 'Ripping thick hardwood', rec: [R(`${o} 24-tooth flat-top rip blade`, `${o} rip saw blade`, 'Few big teeth clear chips fast and burn less in thick stock.')], video: 'how to rip hardwood on a table saw safely' },
+      { id: 'cross', label: 'Crosscutting with a sled', rec: [R(`${o} 60–80-tooth crosscut blade`, `${o} crosscut saw blade`, 'More teeth and an ATB grind leave a clean, splinter-free end.'), R('Crosscut sled', 'crosscut sled')], video: 'table saw crosscut sled how to use' },
+      { id: 'ply', label: 'Plywood and melamine', rec: [R(`${o} 80-tooth plywood / melamine blade (Hi-ATB)`, `${o} plywood saw blade`, 'High-angle teeth stop the veneer chipping.'), R('Zero-clearance insert', 'zero clearance insert', 'Backs up the fibres so the bottom face stays clean.')], video: 'cut plywood on table saw without tear out' },
+      { id: 'general', label: 'A bit of everything', rec: [R(`${o} 40–50-tooth combination blade`, `${o} combination saw blade`, 'One blade that rips and crosscuts well enough for most work.')], video: 'combination vs rip vs crosscut blade' },
+      { id: 'dado', label: 'Dados and grooves', rec: [R('8" stacked dado set', '8 inch dado set', 'Cuts flat-bottomed dados up to 13/16" in one pass (check your saw takes a dado stack).'), R('Dado throat plate', 'dado insert')], video: 'how to set up a dado stack table saw' },
+      { id: 'board', label: 'Cutting board strips', rec: [R(`${o} 24-tooth glue-line rip blade`, `${o} glue line rip blade`, 'Leaves an edge smooth enough to glue straight off the saw.'), R('Push blocks', 'push block', 'Strips are thin: keep hands well back.')], video: 'cutting board strips table saw glue line rip' } ],
+    'miter-saw': o => [
+      { id: 'trim', label: 'Trim and moulding', rec: [R(`${o} 80–100-tooth finish blade`, `${o} fine finish saw blade`, 'Many small teeth for a glass-smooth mitre.')], video: 'miter saw cutting crown and trim tips' },
+      { id: 'frame', label: '2×4s and framing', rec: [R(`${o} 40–60-tooth general blade`, `${o} miter saw blade`, 'Cuts fast through construction lumber.')], video: 'miter saw basics cutting 2x4' },
+      { id: 'hard', label: 'Hardwood furniture parts', rec: [R(`${o} 60–80-tooth crosscut blade`, `${o} crosscut saw blade`, 'Clean ends that need little sanding.'), R('Stop block', 'miter saw stop block', 'Identical lengths every time.')], video: 'miter saw stop block repeat cuts' } ],
+    'circular-saw': o => [
+      { id: 'ply', label: 'Breaking down plywood', rec: [R(`${o} 40–60-tooth plywood blade`, `${o} plywood saw blade`, 'Less splintering on the top veneer (cut good face down).'), R('Straightedge guide', 'circular saw guide')], video: 'break down plywood with a circular saw straight cuts' },
+      { id: 'frame', label: 'Framing and rough cuts', rec: [R(`${o} 24-tooth framing blade`, `${o} circular saw blade`, 'Fast, and fine for rough work.')], video: 'circular saw basics for beginners' } ],
+    'track-saw': o => [
+      { id: 'ply', label: 'Sheet goods, splinter-free', rec: [R('48-tooth fine blade', 'track saw blade', 'Clean both faces with the splinter strip.'), R('Track clamps', 'track saw clamps')], video: 'track saw breaking down plywood' },
+      { id: 'rip', label: 'Straight-lining rough boards', rec: [R('28-tooth rip blade', 'track saw rip blade', 'Faster in thick solid wood.')], video: 'track saw straight line rip rough lumber' } ],
+    'band-saw': o => { const L = (o.match(/\(([^ ]+(?: 1\/2)?)"/) || [])[1] || ''; return [
+      { id: 'curve', label: 'Tight curves', rec: [R(`${L}" × 1/4" 6 TPI blade`, `${L} bandsaw blade 1/4`, 'Turns about a 5/8" radius.')], video: 'bandsaw cutting curves tips' },
+      { id: 'resaw', label: 'Resawing boards into thin stock', rec: [R(`${L}" × 1/2"–3/4" 3 TPI resaw blade`, `${L} resaw bandsaw blade`, 'Wide blade tracks straight; few teeth clear sawdust.'), R('Tall resaw fence', 'resaw fence')], video: 'how to resaw on a bandsaw' },
+      { id: 'gen', label: 'General shapes', rec: [R(`${L}" × 3/8" 4 TPI blade`, `${L} bandsaw blade 3/8`, 'Good middle ground.')], video: 'bandsaw blade selection guide' } ]; },
+    jigsaw: o => [
+      { id: 'curve', label: 'Curves in solid wood', rec: [R(`${o} scrolling blades`, `${o} scroll jigsaw blades`, 'Narrow blade follows tight lines.')], video: 'jigsaw cutting curves tips' },
+      { id: 'ply', label: 'Clean cuts in plywood or laminate', rec: [R(`${o} down-cut / reverse-tooth blades`, `${o} jigsaw blades clean cut`, 'Teeth cut on the down stroke so the top face stays clean.')], video: 'jigsaw clean cut plywood no splinters' },
+      { id: 'rough', label: 'Fast rough cuts', rec: [R(`${o} fast-cut wood blades (6 TPI)`, `${o} jigsaw blades wood`)], video: 'jigsaw basics for beginners' } ],
+    'scroll-saw': o => [
+      { id: 'fret', label: 'Fretwork and fine detail', rec: [R(`${o} #2 blades`, 'scroll saw blades #2', 'Thin and fine for tight inside corners.')], video: 'scroll saw fretwork beginner' },
+      { id: 'thick', label: '3/4" stock and intarsia', rec: [R(`${o} #5–#7 reverse-tooth blades`, 'scroll saw blades #5', 'Reverse teeth leave a clean bottom edge.')], video: 'scroll saw thick wood tips' } ],
+    router: o => { const sh = /1\/2/.test(o) ? '1/2"' : '1/4"'; return [
+      { id: 'edge', label: 'Rounding over edges', rec: [R(`1/4" roundover bit (${sh} shank)`, 'roundover router bit', 'Feed left to right on outside edges.')], video: 'router roundover edge tips' },
+      { id: 'template', label: 'Copying a template', rec: [R(`Flush-trim / pattern bit (${sh} shank)`, 'flush trim router bit', 'The bearing follows your template.'), R('Double-sided tape', 'double sided tape woodworking')], video: 'router template flush trim tutorial' },
+      { id: 'dado', label: 'Dados and grooves', rec: [R(`1/2" straight bit (${sh} shank)`, 'straight router bit'), R('Edge guide', 'router edge guide')], video: 'router dado with edge guide' },
+      { id: 'groove', label: 'Juice grooves on boards', rec: [R(`3/8"–1/2" core box bit (${sh} shank)`, 'core box router bit', 'Round-bottom groove that is easy to clean.'), R('Guide bushing set', 'router guide bushing set')], video: 'juice groove jig router' },
+      { id: 'flatten', label: 'Flattening slabs', rec: [R(`Spoilboard surfacing bit (${sh} shank)`, 'spoilboard surfacing bit', 'Wide flat bit, take 1/16"–1/8" a pass.')], video: 'router sled slab flattening' } ]; },
+    'trim-router': () => [
+      { id: 'edge', label: 'Easing edges', rec: [R('1/8" roundover bit', 'roundover router bit 1/4 shank')], video: 'trim router edge rounding' },
+      { id: 'lam', label: 'Trimming veneer and banding', rec: [R('Flush-trim bit', 'flush trim router bit 1/4 shank')], video: 'trim router flush trim edge banding' } ],
+    'router-table': () => [
+      { id: 'profile', label: 'Edge profiles on small parts', rec: [R('Featherboards', 'featherboard', 'Hold the work tight to fence and table.'), R('Push blocks', 'router table push block')], video: 'router table basics safety' },
+      { id: 'joinery', label: 'Rail-and-stile doors', rec: [R('Rail and stile bit set (1/2" shank)', 'rail and stile router bit'), R('Coping sled', 'coping sled')], video: 'router table cabinet doors rail and stile' } ],
+    cnc: () => [
+      { id: 'cutout', label: 'Cutting parts out of plywood', rec: [R('1/4" down-cut spiral bit', 'CNC downcut spiral bit', 'Clean top face; use tabs to hold parts.'), R('Compression bit (for 3/4" ply)', 'compression router bit')], video: 'cnc plywood cut out tabs downcut compression' },
+      { id: 'sign', label: 'Signs and V-carving', rec: [R('60° V-bit', '60 degree v-bit'), R('90° V-bit', '90 degree v-bit')], video: 'cnc v carving signs beginner' },
+      { id: '3d', label: '3D carving', rec: [R('1/8" ball-nose bit', 'ball nose CNC bit'), R('1/4" ball-nose for roughing', 'ball nose router bit 1/4')], video: 'cnc 3d carving ball nose roughing finishing' },
+      { id: 'surface', label: 'Surfacing the spoilboard', rec: [R('Spoilboard surfacing bit', 'spoilboard surfacing bit')], video: 'cnc spoilboard surfacing' } ],
+    ros: o => { const d = o.split(' ')[0]; return [
+      { id: 'flatten', label: 'Removing saw marks and glue', rec: [R(`${o} discs, 80 grit`, `${d} sanding discs 80 grit`, 'Start here only if there are marks; then step up.'), R(`${o} discs, 120 grit`, `${d} sanding discs 120 grit`)], video: 'random orbit sander technique grit progression' },
+      { id: 'stain', label: 'Getting ready to stain', rec: [R(`${o} discs, 120 grit`, `${d} sanding discs 120 grit`), R(`${o} discs, 150 grit`, `${d} sanding discs 150 grit`, 'Stop at 150: finer grits make stain blotchy and light.')], video: 'how to sand before staining wood' },
+      { id: 'oil', label: 'Before oil or clear finish', rec: [R(`${o} discs, 180 grit`, `${d} sanding discs 180 grit`), R(`${o} discs, 220 grit`, `${d} sanding discs 220 grit`, 'Finish at 180–220 for a smooth clear coat.')], video: 'sanding before oil finish' },
+      { id: 'board', label: 'End-grain cutting boards', rec: [R(`${o} discs, 80 grit`, `${d} sanding discs 80 grit`), R(`${o} discs, 120–180–220 grit`, `${d} sanding discs assortment`, 'Raise the grain with water before the last grit.')], video: 'sanding end grain cutting board' },
+      { id: 'coats', label: 'Between finish coats', rec: [R('320–400 grit foam sanding pads', 'foam sanding pads', 'By hand, just to knock down dust nibs.'), R(`${d} interface pad`, `${d} interface pad`)], video: 'sanding between coats of polyurethane' } ]; },
+    'belt-sander': o => [
+      { id: 'flatten', label: 'Flattening glue-ups and tops', rec: [R(`${o} belts, 80 grit`, `${o.replace(/"/g, '')} sanding belt 80`), R(`${o} belts, 120 grit`, `${o.replace(/"/g, '')} sanding belt 120`)], video: 'belt sander flatten table top' },
+      { id: 'strip', label: 'Stripping old finish', rec: [R(`${o} belts, 60 grit`, `${o.replace(/"/g, '')} sanding belt 60`)], video: 'belt sander remove old finish' } ],
+    'drum-sander': o => [
+      { id: 'board', label: 'Flattening end-grain boards', rec: [R(`${o} wraps, 80 grit`, `${o} drum sander paper 80`, 'Light passes on end grain.'), R(`${o} wraps, 120 grit`, `${o} drum sander paper`)], video: 'drum sander end grain cutting board' },
+      { id: 'thin', label: 'Thin stock and veneer', rec: [R(`${o} wraps, 120–150 grit`, `${o} drum sander paper`)], video: 'drum sander thin stock' } ],
+    'spindle-sander': o => [ { id: 'curve', label: 'Smoothing curves', rec: [R(`${o} sleeves, 80 grit`, 'spindle sander sleeves 80'), R(`${o} sleeves, 120 grit`, 'spindle sander sleeves 120')], video: 'spindle sander curves' } ],
+    'multi-tool': o => [
+      { id: 'flush', label: 'Flush-cutting plugs and trim', rec: [R(`${o} flush-cut blades`, `${o} oscillating flush cut blade`)], video: 'oscillating tool flush cut' },
+      { id: 'nail', label: 'Cutting through nails in wood', rec: [R(`${o} bi-metal wood/metal blades`, `${o} oscillating blade bi metal`)], video: 'oscillating tool cut nails bi metal blade' },
+      { id: 'sand', label: 'Detail sanding', rec: [R(`${o} triangle pad and sheets`, 'oscillating sanding pad')], video: 'oscillating tool detail sanding' } ],
+    drill: () => [
+      { id: 'pilot', label: 'Pilot holes and countersinks', rec: [R('Countersink bit with stop collar', 'countersink bit')], video: 'how to drill pilot holes and countersink' },
+      { id: 'big', label: 'Clean, flat-bottom holes', rec: [R('Forstner bit set', 'forstner bit set')], video: 'forstner bit tips drill' },
+      { id: 'hard', label: 'Accurate holes in hardwood', rec: [R('Brad-point bit set', 'brad point drill bits')], video: 'brad point bits drilling hardwood' } ],
+    'drill-press': () => [
+      { id: 'hinge', label: 'Cup hinges', rec: [R('35 mm Forstner bit', '35mm forstner bit'), R('Drill press fence', 'drill press table')], video: 'drill press 35mm cup hinge holes' },
+      { id: 'plugs', label: 'Plugs and dowels', rec: [R('Plug cutter set', 'plug cutter')], video: 'plug cutter drill press' },
+      { id: 'sand', label: 'Sanding curves', rec: [R('Sanding drum set', 'drill press sanding drum')], video: 'drill press sanding drum' } ],
+    planer: (o, m) => [
+      { id: 'mill', label: 'Milling rough lumber', rec: [R(m ? `Knives for ${m}` : 'Replacement planer knives', m ? `${m} planer knives` : 'planer knives', 'Sharp knives mean less tear-out.'), R('Dust hood and 4" hose', 'planer dust hood')], video: 'how to mill rough lumber jointer planer' },
+      { id: 'snipe', label: 'Stopping snipe', rec: [R('Bed wax / dry lube', 'table saw wax'), R('Infeed/outfeed roller stands', 'roller stand')], video: 'how to prevent planer snipe' } ],
+    jointer: (o, m) => [ { id: 'flat', label: 'Flattening a face and squaring an edge', rec: [R('Jointer push blocks', 'jointer push block'), R(m ? `Knives for ${m}` : `${o} jointer knives`, m ? `${m} jointer knives` : `${o} jointer knives`)], video: 'how to use a jointer face and edge' } ],
+    laser: o => [
+      { id: 'engrave', label: 'Engraving wood', rec: [R('Laser masking tape', 'laser masking tape', 'Stops smoke staining around the engraving.')], video: 'laser engraving wood settings masking' },
+      { id: 'cut', label: 'Cutting 1/8" plywood', rec: [R('1/8" laser-ready plywood', 'laser plywood'), R('Honeycomb bed', 'laser honeycomb bed')], video: 'laser cutting plywood settings air assist' } ],
+    'brad-nailer': () => [ { id: 'trim', label: 'Trim and face frames', rec: [R('18 ga brads, 1 1/4"', '18 gauge brad nails 1-1/4')], video: 'brad nailer trim tips' }, { id: 'glue', label: 'Holding glue-ups', rec: [R('18 ga brads, 1"', '18 gauge brad nails 1')], video: 'brad nailer glue up' } ],
+    'pocket-jig': () => [ { id: 'soft', label: 'Plywood and softwood', rec: [R('1 1/4" coarse-thread pocket screws', 'pocket screws 1-1/4 coarse')], video: 'pocket hole joinery beginner' }, { id: 'hard', label: 'Hardwood', rec: [R('1 1/4" fine-thread pocket screws', 'pocket screws 1-1/4 fine')], video: 'pocket screws hardwood fine thread' }, { id: 'frame', label: '2× lumber', rec: [R('2 1/2" coarse pocket screws', 'pocket screws 2-1/2')], video: 'pocket holes 2x4 projects' } ],
+    sharpening: o => [ { id: 'chisel', label: 'Sharpening chisels and plane irons', rec: [R('Honing guide', 'honing guide'), R(o === 'Diamond plates' ? 'Diamond plates (coarse/fine)' : o === 'Water stones' ? '1000/6000 water stone' : 'PSA sandpaper 220–2000', o === 'Diamond plates' ? 'diamond sharpening plate' : o === 'Water stones' ? 'water stone' : 'sharpening sandpaper')], video: 'how to sharpen a chisel honing guide' } ],
+  };
+  const tasksFor = t => { const f = TASKS[t.type], ty = TYPE[t.type]; return f && ty ? f(t.opt || ty.opt.values[0], t.model || '') : []; };
+  const safetyUrl = type => SAFE[type] ? `https://grainandkerf.com/safety/${SAFE[type]}/` : '';
+
   // ---- suggestions for a plan ----
   const BITS = [
     [/round ?over|round(ed)? (the |all |every )?edges?|ease (the |all |every )?edges?|rounded edges/i, 'Roundover bit (1/8" or 1/4" radius)', 'roundover router bit'],
@@ -656,7 +749,7 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
     return { tools: toolList, bits, supplies: sup.slice(0, 10) };
   }
 
-  root.GKTools = { TYPES, TYPE, partsFor, suggest, rockler };
+  root.GKTools = { TYPES, TYPE, partsFor, suggest, rockler, tasksFor, TASKS, safetyUrl, YT, SAFE };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.GKTools;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
@@ -681,16 +774,144 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
       const n = parts.filter(p => have[p.id]).length;
       return `<div class="tcard" data-ti="${i}"><div class="th"><div><b>${e(ty.name)}</b> <span class="note">${e(t.opt || '')}${t.model ? ' · ' + e(t.model) : ''}</span></div>
         <div class="tact">${buy(ty.q + (t.model ? ' ' + t.model : ''), 'Rockler')}<button type="button" class="sm" data-tdel="${i}" aria-label="Remove ${e(ty.name)}">Remove</button></div></div>
-        <p class="note" style="margin:2px 0 8px">Blades, bits and pads that fit it. Tick the ones you have. ${n} of ${parts.length} on hand.</p>
+        ${taskHTML(t, i)}
+        <p class="note" style="margin:10px 0 8px">Blades, bits and pads that fit it. Tick the ones you have. ${n} of ${parts.length} on hand.</p>
         <ul class="tparts">${parts.map(p => `<li><label><input type="checkbox" data-tp="${e(p.id)}"${have[p.id] ? ' checked' : ''}><span>${e(p.name)}</span></label>${have[p.id] ? '' : buy(p.q)}</li>`).join('')}</ul></div>`;
     }).join('');
     const need = list.flatMap(t => G.partsFor(t).filter(p => !(t.have || {})[p.id]).map(p => ({ p, t })));
     return `<div class="tools-wrap"><h2 style="font-size:30px;margin:0 0 4px">My tools</h2>
       <p class="hint" style="margin:0 0 14px">Add the tools in your shop. Each one adds the blades, bits, sanding pads and other parts that fit it, with links to buy more at Rockler. Plans then show which suggested tools you already own.</p>
+      <div class="tquick"><label class="tbtn">📷 Add from a photo<input type="file" id="tPhoto" accept="image/*" capture="environment" multiple></label><label class="tbtn">🧊 Add from a 3D scan<input type="file" id="tScan" accept=".glb,.obj,.stl,.ply,.usdz,model/*"></label></div>
+      <div id="tIdOut">${idHTML()}</div>
       <form class="tadd" id="toolAdd"><label>Tool<select id="tType">${opts}</select></label><label id="tOptL">Size<select id="tOpt"></select></label><label id="tModL" hidden>Brand and model (optional)<input id="tModel" placeholder="e.g. DeWalt DW735"></label><button class="pri" type="submit">Add tool</button></form>
       ${list.length ? `<div class="tgrid">${cards}</div>` : '<p class="note">No tools added yet. Start with the ones you use most, like a table saw, router and sander.</p>'}
       ${need.length ? `<details class="tneed"><summary><b>Restock list</b> <span class="note">${need.length} parts you haven't ticked</span></summary><ul class="tparts">${need.map(x => `<li><span>${e(x.p.name)} <span class="note">for your ${e(G.TYPE[x.t.type].name.toLowerCase())}</span></span>${buy(x.p.q)}</li>`).join('')}</ul></details>` : ''}
       <p class="note" style="margin-top:10px">Links open a search on rockler.com. Check sizes against your tool's manual before you buy.</p></div>`;
+  }
+
+
+  // ---- What are you doing with it? ----
+  function taskHTML(t, i) {
+    const G = T(), ts = G.tasksFor ? G.tasksFor(t) : []; if (!ts.length) return '';
+    const cur = ts.find(x => x.id === t.task);
+    const sel = `<label class="note" for="tk${i}" style="display:block;font-weight:600;color:inherit">What are you doing with it?</label><select id="tk${i}" data-tk="${i}"><option value="">Pick a job…</option>${ts.map(x => `<option value="${e(x.id)}"${x.id === t.task ? ' selected' : ''}>${e(x.label)}</option>`).join('')}</select>`;
+    if (!cur) return `<div class="ttask">${sel}</div>`;
+    const su = G.safetyUrl(t.type);
+    return `<div class="ttask">${sel}<ul class="tparts">${cur.rec.map(r => `<li><span>${e(r.name)}${r.why ? `<span class="why">${e(r.why)}</span>` : ''}</span>${buy(r.q)}</li>`).join('')}</ul>
+      <div class="links"><a class="rk" href="${e(G.YT(cur.video))}" target="_blank" rel="noopener">▶ Watch how</a>${su ? `<a class="rk" href="${e(su)}" target="_blank" rel="noopener">⚠ Safety guide</a>` : ''}<a class="rk" href="https://www.youtube.com/@grainandkerf" target="_blank" rel="noopener">Grain &amp; Kerf videos</a></div></div>`;
+  }
+
+  // ---- Add tools from photos or 3D scans (identified by Knotty, the app's AI) ----
+  let ID = null; // { busy, msg, items:[{type,opt,model,why,conf,img}] }
+  function idHTML() {
+    if (!ID) return '';
+    const G = T();
+    if (ID.busy) return `<div class="tid"><p class="note" style="margin:0">${e(ID.msg || 'Looking at your photo…')}</p></div>`;
+    if (ID.err) return `<div class="tid"><p class="warn" style="margin:0 0 8px">${e(ID.err)}</p><button type="button" class="sm" data-idx="close">OK</button></div>`;
+    const rows = ID.items.map((x, k) => { const ty = G.TYPE[x.type];
+      return `<div class="row">${x.img ? `<img src="${x.img}" alt="">` : ''}<div style="flex:1 1 220px"><label><input type="checkbox" data-idk="${k}"${x.on ? ' checked' : ''}> <b>${e(ty ? ty.name : x.type)}</b></label>
+        <div class="note">${e(x.why || '')}${x.conf ? ` · ${x.conf}% sure` : ''}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><select data-idt="${k}">${G.TYPES.map(t => `<option value="${t.id}"${t.id === x.type ? ' selected' : ''}>${e(t.name)}</option>`).join('')}</select>
+        <select data-ido="${k}">${(ty ? ty.opt.values : []).map(v => `<option${v === x.opt ? ' selected' : ''}>${e(v)}</option>`).join('')}</select>
+        <input data-idm="${k}" value="${e(x.model || '')}" placeholder="Brand and model" style="flex:1 1 140px"></div></div></div>`; }).join('');
+    return `<div class="tid"><b>${ID.items.length ? 'Found in your ' + (ID.src || 'photo') : 'No tools found'}</b>${ID.dims ? `<p class="note" style="margin:4px 0 0">Scan size: ${e(ID.dims)}</p>` : ''}${rows}
+      <div style="display:flex;gap:10px;margin-top:10px">${ID.items.length ? '<button type="button" class="pri" data-idx="add">Add ticked tools</button>' : ''}<button type="button" class="sm" data-idx="close">Cancel</button></div>
+      <p class="note" style="margin:8px 0 0">A photo ID is a best guess. Check the type and size before adding.</p></div>`;
+  }
+  function showId() { const el = document.getElementById('tIdOut'); if (el) el.innerHTML = idHTML(); }
+  function idPrompt(extra) {
+    const G = T();
+    const list = G.TYPES.map(t => `${t.id}: ${t.name} (${t.opt.label}: ${t.opt.values.join(' | ')})`).join('\n');
+    return `You identify woodworking tools for a shop inventory app. Look at the image${extra ? ' (' + extra + ')' : ''} and list every woodworking power tool or hand-tool set you can see.
+Tool types the app knows (id: name (size option: allowed values)):
+${list}
+For each tool, pick the closest type id, the closest allowed size value, and read the brand and model from labels if visible (else ""). Give your confidence 0-100.
+Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","model":"<brand model or empty>","confidence":<0-100>,"why":"<a few words: what you saw>"}]}. If there are no woodworking tools, reply {"tools":[]}.`;
+  }
+  async function identify(blob, extra, thumb, src, dims) {
+    const K = A() && A().K, G = T();
+    if (!K) { ID = { err: 'Photo ID needs an internet connection. Add the tool with the form below instead.' }; return showId(); }
+    ID = { busy: true, msg: src === '3D scan' ? 'Reading your 3D scan…' : 'Looking at your photo… this can take up to a minute.' }; showId();
+    try {
+      const r = await K.json(idPrompt(extra), { images: [blob] });
+      const items = (r && Array.isArray(r.tools) ? r.tools : []).filter(x => G.TYPE[x.type]).slice(0, 8).map(x => { const ty = G.TYPE[x.type];
+        return { type: x.type, opt: ty.opt.values.includes(x.opt) ? x.opt : ty.opt.values[0], model: String(x.model || '').slice(0, 60), conf: Math.max(0, Math.min(100, Math.round(+x.confidence || 0))), why: String(x.why || '').slice(0, 120), img: thumb, on: true }; });
+      const prev = ID && ID.items && !ID.busy ? ID.items : [];
+      ID = { items: items, src, dims };
+    } catch (x) {
+      ID = { err: x && x.code === 'rate_limited' ? 'Too many photos for now. Try again in a little while, or add the tool with the form below.' : x && x.code === 'image_rejected' ? 'That photo couldn\'t be read. Try a JPEG or PNG.' : 'Couldn\'t identify that one. Add the tool with the form below instead.' };
+    }
+    showId();
+  }
+  const thumbOf = blob => new Promise(ok => { const u = URL.createObjectURL(blob), im = new Image(); im.onload = () => { const c = document.createElement('canvas'), k = 240 / Math.max(im.width, im.height); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.7)); }; im.onerror = () => ok(''); im.src = u; });
+
+  // 3D scans: read STL, OBJ, PLY or GLB, render three views, and measure the size
+  async function readMesh(file) {
+    const name = file.name.toLowerCase(), buf = await file.arrayBuffer(), P = [];
+    const dv = new DataView(buf), txt = () => new TextDecoder().decode(buf);
+    if (name.endsWith('.stl')) {
+      const n = buf.byteLength > 84 ? dv.getUint32(80, true) : 0;
+      if (n && 84 + n * 50 === buf.byteLength) { for (let i = 0; i < n; i++) { const o = 84 + i * 50 + 12; for (let v = 0; v < 9; v++) P.push(dv.getFloat32(o + v * 4, true)); } }
+      else { const m = txt().match(/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g) || []; for (const l of m) { const a = l.split(/\s+/); P.push(+a[1], +a[2], +a[3]); } }
+      return { P, unit: 'mm' };
+    }
+    if (name.endsWith('.obj')) {
+      const V = []; for (const l of txt().split('\n')) { if (l.startsWith('v ')) { const a = l.trim().split(/\s+/); V.push([+a[1], +a[2], +a[3]]); } else if (l.startsWith('f ')) { const f = l.trim().split(/\s+/).slice(1).map(x => { const i = parseInt(x, 10); return i < 0 ? V.length + i : i - 1; }); for (let k = 1; k < f.length - 1; k++) for (const j of [f[0], f[k], f[k + 1]]) { const p = V[j]; if (p) P.push(p[0], p[1], p[2]); } } }
+      return { P, unit: 'm' };
+    }
+    if (name.endsWith('.ply')) {
+      const head = new TextDecoder().decode(buf.slice(0, Math.min(4096, buf.byteLength))), end = head.indexOf('end_header') + 11;
+      const nv = +(head.match(/element vertex (\d+)/) || [])[1] || 0, nf = +(head.match(/element face (\d+)/) || [])[1] || 0;
+      const props = []; let inV = false; for (const l of head.split('\n')) { if (l.startsWith('element')) inV = l.startsWith('element vertex'); else if (inV && l.startsWith('property')) props.push(l.split(/\s+/)[1]); }
+      const SZ = { float: 4, float32: 4, double: 8, uchar: 1, uint8: 1, char: 1, int: 4, int32: 4, uint: 4, uint32: 4, short: 2, ushort: 2 };
+      const V = [];
+      if (/format ascii/.test(head)) { const L = txt().slice(end).trim().split('\n'); for (let i = 0; i < nv; i++) { const a = L[i].trim().split(/\s+/); V.push([+a[0], +a[1], +a[2]]); } for (let i = 0; i < nf; i++) { const a = L[nv + i].trim().split(/\s+/).map(Number); for (let k = 2; k < a[0]; k++) for (const j of [a[1], a[k], a[k + 1]]) { const p = V[j]; if (p) P.push(...p); } } }
+      else { const stride = props.reduce((s, p) => s + (SZ[p] || 4), 0); let o = end; for (let i = 0; i < nv; i++, o += stride) V.push([dv.getFloat32(o, true), dv.getFloat32(o + 4, true), dv.getFloat32(o + 8, true)]);
+        for (let i = 0; i < nf && o < buf.byteLength; i++) { const c = dv.getUint8(o); o += 1; const ix = []; for (let k = 0; k < c; k++, o += 4) ix.push(dv.getInt32(o, true)); for (let k = 1; k < c - 1; k++) for (const j of [ix[0], ix[k], ix[k + 1]]) { const p = V[j]; if (p) P.push(...p); } }
+        if (!nf) for (const p of V) P.push(...p); }
+      return { P, unit: 'm' };
+    }
+    if (name.endsWith('.glb')) {
+      const jl = dv.getUint32(12, true), J = JSON.parse(new TextDecoder().decode(buf.slice(20, 20 + jl))), bin = 20 + jl + 8;
+      const acc = i => { const a = J.accessors[i], bv = J.bufferViews[a.bufferView], o = bin + (bv.byteOffset || 0) + (a.byteOffset || 0); return { a, bv, o }; };
+      for (const m of J.meshes || []) for (const pr of m.primitives || []) {
+        const { a, bv, o } = acc(pr.attributes.POSITION), st = bv.byteStride || 12, pos = i => [dv.getFloat32(o + i * st, true), dv.getFloat32(o + i * st + 4, true), dv.getFloat32(o + i * st + 8, true)];
+        if (pr.indices != null) { const x = acc(pr.indices), sz = { 5121: 1, 5123: 2, 5125: 4 }[x.a.componentType]; for (let i = 0; i < x.a.count; i++) { const j = sz === 1 ? dv.getUint8(x.o + i) : sz === 2 ? dv.getUint16(x.o + i * 2, true) : dv.getUint32(x.o + i * 4, true); P.push(...pos(j)); } }
+        else for (let i = 0; i < a.count; i++) P.push(...pos(i));
+      }
+      return { P, unit: 'm' };
+    }
+    throw { code: 'format' };
+  }
+  function renderScan(P) {
+    const n = P.length / 3; let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const v = P[i * 3 + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
+    const c = [0, 1, 2].map(k => (mn[k] + mx[k]) / 2), size = Math.max(...[0, 1, 2].map(k => mx[k] - mn[k])) || 1;
+    const W = 1200, H = 400, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, W, H);
+    const step = Math.max(1, Math.floor(n / 3 / 60000));
+    const views = [[0.6, 0.5], [2.2, 0.35], [-1.0, 1.1]];
+    views.forEach(([yaw, pitch], vi) => {
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), s = 360 / size, ox = vi * 400 + 200, oy = 200, T3 = [];
+      const pr = i => { const x = P[i] - c[0], y = P[i + 1] - c[1], z = P[i + 2] - c[2]; const X = x * cy + z * sy, Z = -x * sy + z * cy; const Y = y * cp - Z * sp, D = y * sp + Z * cp; return [ox + X * s, oy - Y * s, D, X, Y, D]; };
+      for (let t = 0; t < n / 3; t += step) { const a = pr(t * 9), b = pr(t * 9 + 3), d = pr(t * 9 + 6);
+        const ux = b[3] - a[3], uy = b[4] - a[4], uz = b[5] - a[5], vx = d[3] - a[3], vy = d[4] - a[4], vz = d[5] - a[5];
+        let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const L = Math.hypot(nx, ny, nz) || 1; nz /= L; ny /= L;
+        T3.push([(a[2] + b[2] + d[2]) / 3, a, b, d, Math.abs(nz) * 0.7 + Math.max(0, ny) * 0.3]); }
+      T3.sort((p, q) => q[0] - p[0]);
+      for (const [, a, b, d, l] of T3) { const v = Math.round(60 + 170 * l); g.fillStyle = g.strokeStyle = `rgb(${v},${v - 8},${v - 18})`; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fill(); g.stroke(); }
+    });
+    return { cv, dims: [0, 1, 2].map(k => mx[k] - mn[k]) };
+  }
+  async function scanFile(file) {
+    if (/\.usdz$/i.test(file.name)) { ID = { err: 'USDZ scans can\'t be read here yet. Export the scan as GLB, OBJ, STL or PLY from your scanning app, or add a photo instead.' }; return showId(); }
+    ID = { busy: true, msg: 'Reading your 3D scan…' }; showId();
+    try {
+      const m = await readMesh(file); if (m.P.length < 9) throw { code: 'empty' };
+      const r = renderScan(m.P), toIn = m.unit === 'mm' ? 1 / 25.4 : 39.3701, d = r.dims.map(x => x * toIn).sort((a, b) => b - a);
+      const dims = d.map(x => x >= 10 ? Math.round(x) + '"' : x.toFixed(1) + '"').join(' × ') + ` (assuming ${m.unit === 'mm' ? 'millimetres' : 'metres'})`;
+      const blob = await new Promise(ok => r.cv.toBlob(ok, 'image/jpeg', 0.88));
+      await identify(blob, `three grey renders of a 3D scan from different angles; the object measures about ${dims}`, r.cv.toDataURL('image/jpeg', 0.6), '3D scan', dims);
+    } catch (x) { ID = { err: x && x.code === 'format' ? 'That file type isn\'t supported. Use GLB, OBJ, STL or PLY.' : 'Couldn\'t read that scan. Try exporting it again, or add a photo instead.' }; showId(); }
   }
 
   function fillOpts() { const G = T(), ty = G.TYPE[document.getElementById('tType').value]; if (!ty) return;
@@ -703,6 +924,15 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
   document.addEventListener('change', ev => {
     const t = ev.target;
     if (t.id === 'tType') return fillOpts();
+    if (t.id === 'tPhoto' && t.files && t.files.length) { const fs = [...t.files].slice(0, 4); t.value = '';
+      (async () => { const all = []; for (const f of fs) { await identify(f, '', await thumbOf(f), fs.length > 1 ? 'photos' : 'photo'); if (ID && ID.items) all.push(...ID.items); } if (fs.length > 1) { ID = { items: all, src: 'photos' }; showId(); } })(); return; }
+    if (t.id === 'tScan' && t.files && t.files[0]) { const f = t.files[0]; t.value = ''; scanFile(f); return; }
+    if (t.dataset && t.dataset.tk != null) { const tool = myTools()[+t.dataset.tk]; if (tool) { tool.task = t.value || undefined; save(); window.renderTools(); } return; }
+    if (ID && ID.items) { const d = t.dataset || {};
+      if (d.idk != null) { ID.items[+d.idk].on = t.checked; return; }
+      if (d.idt != null) { const x = ID.items[+d.idt]; x.type = t.value; x.opt = T().TYPE[t.value].opt.values[0]; showId(); return; }
+      if (d.ido != null) { ID.items[+d.ido].opt = t.value; return; }
+      if (d.idm != null) { ID.items[+d.idm].model = t.value.trim().slice(0, 60); return; } }
     const cb = t.closest && t.closest('[data-tp]'); if (!cb) return;
     const i = +cb.closest('[data-ti]').dataset.ti, tool = myTools()[i]; if (!tool) return;
     tool.have = tool.have || {}; if (cb.checked) tool.have[cb.dataset.tp] = 1; else delete tool.have[cb.dataset.tp];
@@ -714,6 +944,9 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
     A().S.tools = myTools().concat([{ type, opt, model, have: {} }]); save(); window.renderTools();
   });
   document.addEventListener('click', ev => {
+    const x = ev.target.closest && ev.target.closest('[data-idx]');
+    if (x) { if (x.dataset.idx === 'add' && ID && ID.items) { document.querySelectorAll('[data-idm]').forEach(i => { ID.items[+i.dataset.idm].model = i.value.trim().slice(0, 60); }); A().S.tools = myTools().concat(ID.items.filter(i => i.on).map(i => ({ type: i.type, opt: i.opt, model: i.model, have: {} }))); save(); }
+      ID = null; window.renderTools(); return; }
     const b = ev.target.closest && ev.target.closest('[data-tdel]'); if (!b) return;
     const i = +b.dataset.tdel; A().S.tools = myTools().filter((_, j) => j !== i); save(); window.renderTools();
   });
@@ -3833,6 +4066,36 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
       before: ['Material test on a scrap', 'Air assist on', 'A fire extinguisher within reach'],
       during: ['Never leave it running unattended', 'Watch for flare-ups when cutting'],
       never: ['Never cut PVC, vinyl, faux leather or anything with chlorine: it releases toxic gas', 'Never look at the beam without the right glasses'] },
+    { id: 'drum-sander', name: 'Drum sander', match: /drum sander/i, risk: 'Kickback of short or thin stock, and pinched fingers at the infeed.',
+      ppe: ['Safety glasses', 'Hearing protection', 'Dust mask or respirator, plus dust collection', 'No gloves, loose sleeves or jewellery'],
+      before: ['Dust collector on and the hood connected', 'Height set so the first pass takes off only a little (about a quarter turn)', 'Abrasive wrapped tight with no tears', 'Stock at least as long as the machine says (often 2 1/4"+) and flat on one face'],
+      during: ['Stand to the side of the infeed, not in line with the board', 'Feed one board at a time and let the conveyor carry it', 'Take light passes, especially on end grain', 'Catch long boards at the outfeed so they don\'t tip'],
+      never: ['Never put your hands near the drum or reach over the conveyor while it runs', 'Never sand pieces shorter than the minimum length', 'Never force a board in at an angle'] },
+    { id: 'multi-tool', name: 'Oscillating multi-tool', match: /multi-?tool|oscillating tool/i, risk: 'Cuts from the blade and hand strain. Blades get very hot.',
+      ppe: ['Safety glasses', 'Hearing protection', 'Dust mask when sanding or cutting MDF'],
+      before: ['Unplug or remove the battery before changing blades', 'Blade locked in fully and the right type for the material (wood, nail-embedded or metal)', 'Check for hidden pipes and wires before plunge cuts in walls'],
+      during: ['Hold the tool with both hands and start the cut slowly', 'Let the blade do the work; pushing hard makes it bounce', 'Keep your other hand out of line with the blade'],
+      never: ['Never touch the blade right after cutting: it is hot', 'Never plunge into a wall or floor without checking what is behind it'] },
+    { id: 'joiner', name: 'Biscuit & Domino joiners', match: /biscuit|domino/i, risk: 'The cutter is hidden: fingers near the fence face can be cut.',
+      ppe: ['Safety glasses', 'Hearing protection', 'Dust collection or a dust mask'],
+      before: ['Unplug before changing the cutter or setting depth', 'Clamp small parts down; don\'t hold them in your hand', 'Check the anti-slip pins or rubber are clean so the tool doesn\'t walk'],
+      during: ['Keep both hands on the tool handles while plunging', 'Let the motor reach full speed before you plunge', 'Let the cutter stop before you lift the tool off the work'],
+      never: ['Never hold a small workpiece in front of the fence with your fingers', 'Never cut with the dust bag or port blocked: chips build up around the cutter'] },
+    { id: 'chisels', name: 'Chisels & hand tools', match: /chisel|hand plane|block plane|marking knife|card scraper/i, risk: 'Deep cuts from a slipping edge. A dull chisel is the most dangerous kind.',
+      ppe: ['Safety glasses when chopping or using a mallet', 'A cut-resistant glove on the holding hand when carving is OK'],
+      before: ['Sharpen and hone: sharp tools need less force and slip less', 'Clamp the work to the bench so both hands are free', 'Use a mallet, never a steel hammer, on wooden-handled chisels'],
+      during: ['Keep both hands behind the cutting edge', 'Cut away from your body and your other hand', 'Take light cuts and let the bevel guide the chisel'],
+      never: ['Never hold the work in one hand and cut toward it with the other', 'Never try to catch a falling chisel', 'Never leave chisels edge-up on the bench'] },
+    { id: 'dust', name: 'Dust & air quality', match: /\bmdf\b|dust (collector|extractor)|shop vac/i, risk: 'Fine wood dust harms your lungs over time, and some exotic woods cause allergies. It is also a fire risk.',
+      ppe: ['An N95 mask at least, or a respirator with P100 filters for sanding and MDF', 'A powered air respirator for long sessions or if you have a beard'],
+      before: ['Connect dust collection or a shop vac to every tool that has a port', 'Run an air filter or open doors and use a fan to push air out', 'Look up the wood you are using: some (cocobolo, padauk, wenge) cause skin and lung reactions'],
+      during: ['Keep the mask on until the air clears, about 20 minutes after sanding stops', 'Sand with a vacuum-connected sander', 'Clean up with a vacuum, not a broom or compressed air'],
+      never: ['Never blow dust off with compressed air: it puts the finest dust back in the air', 'Never let fine dust build up on lights, motors or heaters', 'Never rely on a paper dust mask for MDF or exotic woods'] },
+    { id: 'finishes', name: 'Finishes & oily rags', match: /spray|stain|finish/i, risk: 'Rags with oil finish on them can catch fire on their own, and solvent fumes are harmful.',
+      ppe: ['Nitrile gloves', 'Safety glasses', 'A respirator with organic-vapour cartridges for solvent finishes and spraying', 'Good ventilation'],
+      before: ['Read the can: drying time, ventilation and how to dispose of rags', 'Put out pilot lights and keep sparks and heaters away from solvent fumes', 'Have a metal can with water, or a place to lay rags flat outside'],
+      during: ['Work with fresh air moving through the shop', 'Keep lids on cans when you are not pouring', 'Take breaks outside if you feel dizzy or get a headache'],
+      never: ['Never ball up or pile oily rags (linseed, tung, Danish oil): lay them flat outside to dry or seal them in a metal can with water', 'Never use solvents near a flame or running motor', 'Never pour finishes or solvents down a drain'] },
   ];
 
   const data = { PLANS, CATS, ROOMS, WOODS, EXTRA, KEYQ, SAFETY };
@@ -3881,7 +4144,7 @@ let HIST = [], lastSnap = JSON.stringify({ p: S.parts, d: S.design });
 const updUndo = () => document.querySelectorAll('.undo').forEach(b => b.disabled = !HIST.length);
 function track() { const s = JSON.stringify({ p: S.parts, d: S.design }); if (s !== lastSnap) { HIST.push(lastSnap); if (HIST.length > 60) HIST.shift(); lastSnap = s; updUndo(); } }
 let saveT; const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { track(); try { localStorage.setItem('cnclaser.state', JSON.stringify(S)); } catch (e) {} }, 350); };
-window.GKAPP = { get S() { return S; }, persist: () => persist() };
+window.GKAPP = { get S() { return S; }, persist: () => persist(), get K() { try { return KNOTTY; } catch (e) { return null; } } };
 const shopTicks = id => ((S.shopChk || {})[id] || []);
 function shopHTML(id, items) { const t = shopTicks(id), n = items.filter((_, i) => t.includes(i)).length;
   return `<div class="shopbox" data-shopplan="${esc(id)}"><div class="step" style="margin-bottom:6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap">Shopping list <span class="note shopn" style="font-weight:400">${n} of ${items.length} ticked</span>${n ? '<button class="sm" type="button" data-shopclear>Clear ticks</button>' : ''}</div>
