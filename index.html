@@ -5069,13 +5069,14 @@ $('themeBtn').onclick = () => { const t = THEMES.includes(S.theme) ? S.theme : '
 applyTheme();
 /* ---------- Tool safety ---------- */
 const CHANNEL = 'https://www.youtube.com/@grainandkerf';
-const SAFETY_VIDEOS = {};   // tool id -> YouTube link, filled in as the videos are published
+const SAFETY_VIDEOS = {"router-table": {"id": "P5LECmflyBU", "at": "2027-02-09T14:00:00Z"}, "planer": {"id": "08wa3aoxOZg", "at": "2027-02-02T14:00:00Z"}, "jointer": {"id": "OO8VsLrxXnU", "at": "2027-01-26T14:00:00Z"}, "bandsaw": {"id": "_mJa8eJZsXc", "at": "2027-01-19T14:00:00Z"}, "finishes": {"id": "orA3rIW4_6E", "at": "2027-01-12T14:00:00Z"}, "circular-saw": {"id": "Ec1_0YiRg1Q", "at": "2027-01-05T14:00:00Z"}, "miter-saw": {"id": "E10M9LCZTU8", "at": "2026-12-29T14:00:00Z"}, "router": {"id": "mptLFQkz_cs", "at": "2026-12-22T14:00:00Z"}, "dust": {"id": "fiI6ZXvxGAo", "at": "2026-12-15T14:00:00Z"}, "table-saw": {"id": "afyuqYy3C-w", "at": "2026-12-08T14:00:00Z"}};   // tool id -> YouTube video and the time it goes public
+const vidLine = t => { const v = SAFETY_VIDEOS[t.id]; if (!v) return `<span class="note">Video coming soon on <a href="${CHANNEL}" target="_blank" rel="noopener">Grain &amp; Kerf</a>.</span>`; const at = new Date(v.at); if (Date.now() >= at) return `<a class="vid" href="https://youtu.be/${v.id}" target="_blank" rel="noopener">▶ Watch the ${esc(t.name.toLowerCase())} safety video</a>`; return `<span class="note">▶ Video premieres ${at.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} on <a href="${CHANNEL}" target="_blank" rel="noopener">Grain &amp; Kerf</a>.</span>`; };
 function renderSafety(focus) {
   $('safeChips').innerHTML = WP.SAFETY.map(t => `<a class="sm" href="#safety-${t.id}" style="display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:99px;text-decoration:none;color:var(--ink);background:var(--bg);font-weight:600;font-size:14px">${esc(t.name)}</a>`).join('');
   const L = (h, a, cls) => `<h4>${h}</h4><ul${cls ? ` class="${cls}"` : ''}>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
   $('safeList').innerHTML = WP.SAFETY.map(t => `<article class="sguide" id="sg-${t.id}"><h3>${esc(t.name)}</h3><p class="risk">${esc(t.risk)}</p>
     ${L('Wear', t.ppe)}${L('Before you switch on', t.before)}${L('While cutting', t.during)}${L('Never', t.never, 'never')}
-    <p style="margin:4px 0 0">${SAFETY_VIDEOS[t.id] ? `<a class="vid" href="${SAFETY_VIDEOS[t.id]}" target="_blank" rel="noopener">▶ Watch the ${esc(t.name.toLowerCase())} safety video</a>` : `<span class="note">Video coming soon on <a href="${CHANNEL}" target="_blank" rel="noopener">Grain &amp; Kerf</a>.</span>`}</p></article>`).join('');
+    <p style="margin:4px 0 0">${vidLine(t)}</p></article>`).join('');
   if (focus) { const el = $('sg-' + focus); if (el) { setTimeout(() => { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800); }, 60); } }
 }
 const toolsFor = p => WP.SAFETY.filter(t => (p.tools || []).some(x => t.match.test(x)) || (t.id === 'cnc' && p.parts.some(x => isSheet(x.m)) && (p.tools || []).some(x => /cnc/i.test(x))));
