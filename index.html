@@ -3,10 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Woodworking Plans by Grain &amp; Kerf</title>
-<meta name="description" content="Woodworking plans with cut lists, 3D views and shopping lists, wood ID, CNC and laser files for VCarve and LightBurn, shop inventory and tool safety guides. By Grain & Kerf.">
-<meta name="theme-color" content="#2a1d15"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:title" content="Woodworking Plans by Grain &amp; Kerf"><meta property="og:image" content="/icon-512.png">
+<title>Woodworking Plans</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -4556,7 +4553,7 @@ function showPlan(p) { if (!CUR || CUR.id !== p.id) $('explode').value = 0; CUR 
   $('planInfo').innerHTML = `${p.custom ? '' : '<a class="crumb" href="#plans">← All plans</a>'}
     <div class="meta"><span>${esc(p.rooms.map(r => ROOMN[r]).join(' · '))}</span>${p.rooms.some(r => ROOMN[r] === CATN[p.cat]) ? '' : `<span>${esc(CATN[p.cat])}</span>`}<span class="lvl">${esc(p.level)}</span></div>
     <h2 style="font-size:clamp(32px,4.5vw,46px)">${esc(p.name)}</h2>
-    <p style="margin:0">${esc(p.blurb)}</p>
+    <p style="margin:0">${esc(p.blurb)}</p>${buildVid(p)}
     <div class="facts"><div><span>Finished size</span><b>${esc(p.size)}</b></div><div><span>Time</span><b>${esc(p.time)}</b></div><div><span>Wood</span><b>${esc(spName(p.wood))}</b></div><div><span>Parts</span><b>${p.parts.reduce((a, x) => a + x.qty, 0)}</b></div><div><span>Est. wood cost</span><b>~$${planCost(p).t}</b><span>${planCost(p).mine ? 'uses your receipt prices' : 'typical store prices, wood only'}</span></div></div>
     <div class="btns"><button class="pri" id="pBuildMode" type="button">▶ Start build mode</button>${p.custom ? '' : `<button type="button" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" class="favbtn">♥ Favourite</button>`}</div>
     ${shopHTML(p.id, shopLines.concat((p.hardware || []).map(h => esc(h) + haveTag(hwN(h)))))}
@@ -5069,7 +5066,9 @@ $('themeBtn').onclick = () => { const t = THEMES.includes(S.theme) ? S.theme : '
 applyTheme();
 /* ---------- Tool safety ---------- */
 const CHANNEL = 'https://www.youtube.com/@grainandkerf';
-const SAFETY_VIDEOS = {"router-table": {"id": "P5LECmflyBU", "at": "2027-02-09T14:00:00Z"}, "planer": {"id": "08wa3aoxOZg", "at": "2027-02-02T14:00:00Z"}, "jointer": {"id": "OO8VsLrxXnU", "at": "2027-01-26T14:00:00Z"}, "bandsaw": {"id": "_mJa8eJZsXc", "at": "2027-01-19T14:00:00Z"}, "finishes": {"id": "orA3rIW4_6E", "at": "2027-01-12T14:00:00Z"}, "circular-saw": {"id": "Ec1_0YiRg1Q", "at": "2027-01-05T14:00:00Z"}, "miter-saw": {"id": "E10M9LCZTU8", "at": "2026-12-29T14:00:00Z"}, "router": {"id": "mptLFQkz_cs", "at": "2026-12-22T14:00:00Z"}, "dust": {"id": "fiI6ZXvxGAo", "at": "2026-12-15T14:00:00Z"}, "table-saw": {"id": "afyuqYy3C-w", "at": "2026-12-08T14:00:00Z"}};   // tool id -> YouTube video and the time it goes public
+const SAFETY_VIDEOS = {"table-saw": {"id": "afyuqYy3C-w", "at": "2026-12-08T14:00:00Z"}, "dust": {"id": "fiI6ZXvxGAo", "at": "2026-12-15T14:00:00Z"}, "router": {"id": "mptLFQkz_cs", "at": "2026-12-22T14:00:00Z"}, "miter-saw": {"id": "E10M9LCZTU8", "at": "2026-12-29T14:00:00Z"}, "circular-saw": {"id": "Ec1_0YiRg1Q", "at": "2027-01-05T14:00:00Z"}, "finishes": {"id": "orA3rIW4_6E", "at": "2027-01-12T14:00:00Z"}, "bandsaw": {"id": "_mJa8eJZsXc", "at": "2027-01-19T14:00:00Z"}, "jointer": {"id": "OO8VsLrxXnU", "at": "2027-01-26T14:00:00Z"}, "planer": {"id": "08wa3aoxOZg", "at": "2027-02-02T14:00:00Z"}, "router-table": {"id": "P5LECmflyBU", "at": "2027-02-09T14:00:00Z"}, "drill-press": {"id": "-AArp67LTt8", "at": "2027-02-16T14:00:00Z"}, "chisels": {"id": "BLAZNPEiltI", "at": "2027-02-23T14:00:00Z"}, "sander": {"id": "op0TiNh6Rg4", "at": "2027-03-02T14:00:00Z"}, "track-saw": {"id": "0WxK5HK-H6w", "at": "2027-03-09T14:00:00Z"}, "jigsaw": {"id": "Ka0oTro1Pfo", "at": "2027-03-16T13:00:00Z"}, "nailer": {"id": "Cm9sIxXii1c", "at": "2027-03-23T13:00:00Z"}, "multi-tool": {"id": "GNJgoCxTez4", "at": "2027-03-30T13:00:00Z"}, "joiner": {"id": "VKC2teGeJnM", "at": "2027-04-06T13:00:00Z"}, "drum-sander": {"id": "vLTasa51abI", "at": "2027-04-13T13:00:00Z"}, "scroll-saw": {"id": "z-Y8WO9YAOk", "at": "2027-04-20T13:00:00Z"}, "lathe": {"id": "MlS_cH9J3Og", "at": "2027-04-27T13:00:00Z"}, "cnc": {"id": "j6kAbnlyQpA", "at": "2027-05-04T13:00:00Z"}, "laser": {"id": "lsw4uAnqEBc", "at": "2027-05-11T13:00:00Z"}};   // tool id -> YouTube video and the time it goes public
+const BUILD_VIDEOS = {"rolling-work-table": {"id": "3yQy1KAJHYw", "at": "2026-12-04T14:00:00Z"}, "slab-leveling-jig": {"id": "veEOZXdFagw", "at": "2026-12-11T14:00:00Z"}, "juice-groove-jig": {"id": "wUf2Rm68ubQ", "at": "2026-12-18T14:00:00Z"}, "folding-wall-table": {"id": "ypUrS2SUtdg", "at": "2026-12-25T14:00:00Z"}, "torsion-box-table": {"id": "icAccIrAfk8", "at": "2027-01-01T14:00:00Z"}, "storage-island": {"id": "-SnYxQfvOMU", "at": "2027-01-08T14:00:00Z"}, "adirondack-chair": {"id": "oBpmSM9Q1SM", "at": "2027-01-15T14:00:00Z"}, "picnic-table": {"id": "AWlM0LglOlw", "at": "2027-01-22T14:00:00Z"}, "planter-bench": {"id": "mVcHXl8qTV0", "at": "2027-01-29T14:00:00Z"}, "garden-arbor": {"id": "Vv2OMJwdteM", "at": "2027-02-05T14:00:00Z"}};   // plan id -> build-along video and when it goes public
+const buildVid = p => { const v = BUILD_VIDEOS[p.id]; if (!v) return ''; const at = new Date(v.at); return Date.now() >= at ? `<p style="margin:6px 0 0"><a class="vid" href="https://youtu.be/${v.id}" target="_blank" rel="noopener">▶ Watch the build-along video</a></p>` : `<p class="note" style="margin:6px 0 0">▶ Build-along video premieres ${at.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} on <a href="${CHANNEL}" target="_blank" rel="noopener">Grain &amp; Kerf</a>.</p>`; };
 const vidLine = t => { const v = SAFETY_VIDEOS[t.id]; if (!v) return `<span class="note">Video coming soon on <a href="${CHANNEL}" target="_blank" rel="noopener">Grain &amp; Kerf</a>.</span>`; const at = new Date(v.at); if (Date.now() >= at) return `<a class="vid" href="https://youtu.be/${v.id}" target="_blank" rel="noopener">▶ Watch the ${esc(t.name.toLowerCase())} safety video</a>`; return `<span class="note">▶ Video premieres ${at.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} on <a href="${CHANNEL}" target="_blank" rel="noopener">Grain &amp; Kerf</a>.</span>`; };
 function renderSafety(focus) {
   $('safeChips').innerHTML = WP.SAFETY.map(t => `<a class="sm" href="#safety-${t.id}" style="display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:99px;text-decoration:none;color:var(--ink);background:var(--bg);font-weight:600;font-size:14px">${esc(t.name)}</a>`).join('');
@@ -5135,6 +5134,5 @@ syncCutInputs(); syncDesignInputs(); syncCalcInputs(); renderLib(); renderKey();
 })();
 }
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script>
 </body>
 </html>
