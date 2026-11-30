@@ -98,6 +98,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font
 td{padding:3px 4px}td input{min-height:38px;padding:6px 8px}td.n input{text-align:right}
 .parts td:first-child{min-width:130px}.parts td.n{width:84px}.parts td.q{width:58px}
 .note{font-size:14px;color:var(--mute);margin:0}
+.cplan{display:grid;gap:12px}.cplan .yield{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--line);border-left:4px solid #3c8a4a;border-radius:12px;background:var(--panel)}.cplan .yield b{font-size:28px;font-family:'Barlow Semi Condensed',Barlow,sans-serif}.cplan details{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.cplan summary{cursor:pointer;font-weight:600}.cplan summary .note{font-weight:400}.cboard{margin:12px 0 4px}.cboard .note{margin-bottom:4px}.cboard svg{display:block}.ckey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:4px 0}.ckey span b{display:inline-block;min-width:1.4em}#tplDlg{width:min(640px,94vw)}#tplDlg input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:0;padding:0}.cplan .yield span{flex:1;min-width:240px}.tplList{display:grid;gap:6px;margin:10px 0;max-height:50vh;overflow:auto}.tplList label{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.tplList label .note{margin-left:auto;white-space:nowrap}
+@media print{.cplan details{break-inside:avoid}}
 th.r,td.r{text-align:right}.plan-cl td{padding:8px 6px;border-bottom:1px solid var(--line)}
 .warn{font-size:14px;color:var(--cut);margin:0}
 .big{font:700 clamp(44px,7vw,68px)/1 "Barlow Semi Condensed",sans-serif;white-space:nowrap}.big small{font-size:.38em;color:var(--mute);margin-left:6px}
@@ -499,6 +501,7 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
   <div class="bm-step"><div class="bm-n" id="bmN"></div><p id="bmText"></p><div id="bmParts" class="bm-parts"></div></div>
   <div class="bm-nav"><button id="bmPrev" type="button">← Back</button><button id="bmNext" type="button">Skip →</button><button class="pri" id="bmDone" type="button">Done, next step →</button></div></dialog>
 <dialog id="useDlg"><h2 style="font-size:24px" id="useT"></h2><p class="note">Change any amount, or set it to 0 to leave that item alone. You can put it all back from the Inventory tab.</p><div id="useList" class="lib" style="margin:10px 0"></div><div class="btns"><button class="pri" id="useGo" type="button">Take these out</button><button id="useX" type="button">Cancel</button></div></dialog>
+<dialog id="tplDlg" aria-labelledby="tplT"><h2 style="font-size:24px" id="tplT">Print cutting plan &amp; templates</h2><p class="note">Templates print at full size on Letter paper. In the print dialog choose <b>Actual size</b> or <b>100%</b> (not "Fit to page"), then check the 3-inch ruler on the first page.</p><label style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" id="tplCut" checked> <b>Cutting plan</b><span class="note">boards to buy and where every part comes from</span></label><h3 style="margin:14px 0 0;font-size:18px">Full-size templates</h3><div class="tplList" id="tplList"></div><p class="note" id="tplSum"></p><div class="btns" style="margin-top:12px"><button class="pri" id="tplPrint" type="button">🖨 Print</button><button id="tplDl" type="button">Download PDF</button><button id="tplX" type="button">Close</button></div></dialog>
 <dialog id="dlg"><h2 style="font-size:24px" id="dlgT"></h2><p class="note" id="dlgP"></p><ol class="steps" id="dlgSteps"></ol><div id="dlgFiles"></div><div class="btns" style="margin-top:12px"><button id="dlgX">Close</button></div></dialog>
 <dialog id="shopDlg"><form id="shopForm" method="dialog" style="display:grid;gap:14px">
   <h2 style="font-size:26px">My shop</h2>
@@ -1682,6 +1685,326 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = CL; else root.CL = CL;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/*
+ * cutplan.js — optimized cutting plans and full-size printable templates for Grain & Kerf plans.
+ * Pure JavaScript, no DOM. Needs CL (cnclaser-core.js) for CL.pdf, CL.wrap, CL.textW, CL.SPECIES.
+ * Units: inches. Boards are drawn with their length along x and width along y.
+ *
+ *   CP.plan(plan)                      -> optimized cutting plan (groups of boards / sticks / sheets)
+ *   CP.templates(plan, {maxPages})     -> which parts get full-size templates and their page counts
+ *   CP.pdf(plan, {cut, templates, ...}) -> Uint8Array PDF (cutting plan and/or full-size templates)
+ *   CP.svg(board, opts)                -> SVG string of one board / sheet layout for the page
+ */
+(function (root) {
+  'use strict';
+  const CL = root.CL || (typeof require !== 'undefined' ? require('./cnclaser-core.js') : null);
+  const CP = {};
+  const EPS = 1e-6, KERF = 0.125;
+
+  /* ---------- formatting ---------- */
+  const frac = v => { if (!isFinite(v)) return ''; let w = Math.floor(v + 1e-9), n = Math.round((v - w) * 16); if (n === 16) { w++; n = 0; } if (!n) return w + '"'; let d = 16; while (n % 2 === 0) { n /= 2; d /= 2; } return (w ? w + ' ' : '') + n + '/' + d + '"'; };
+  const ft = L => (L % 12 === 0 ? L / 12 + ' ft' : frac(L));
+  CP.frac = frac;
+  const spName = id => ((CL && CL.SPECIES || []).find(s => s.id === id) || {}).name || id;
+  const MAT = { ply: 'plywood', mdf: 'MDF', hardboard: 'hardboard' };
+
+  /* ---------- stock catalogue ---------- */
+  // Surfaced (S4S) hardwood and pine as sold at home centres and lumberyards: nominal 1x2 .. 1x12.
+  const S4S = [[1.5, '1x2'], [2.5, '1x3'], [3.5, '1x4'], [5.5, '1x6'], [7.25, '1x8'], [9.25, '1x10'], [11.25, '1x12']];
+  const THICK = [
+    [0.26, 0.25, '1/4"', [1.5, 2.5, 3.5, 5.5, 7.25], [24, 36, 48]],
+    [0.51, 0.5, '1/2"', [1.5, 2.5, 3.5, 5.5, 7.25], [24, 36, 48]],
+    [0.8, 0.75, '3/4"', [1.5, 2.5, 3.5, 5.5, 7.25, 9.25, 11.25], [24, 36, 48, 72, 96]],
+    [1.05, 1, '1" (5/4)', [3.5, 5.5, 7.25, 9.25], [24, 36, 48, 72, 96]],
+    [1.55, 1.5, '1 1/2" (8/4)', [1.5, 2.5, 3.5, 5.5, 7.25], [24, 36, 48, 72, 96]]
+  ];
+  const thickFor = t => THICK.find(r => t <= r[0]);
+  const nomName = (T, W) => T >= 0.74 && T <= 0.76 ? (S4S.find(s => s[0] === W) || [0, frac(W) + ' wide'])[1] : frac(T) + ' × ' + frac(W);
+  const DIM_W = { '1x2': 1.5, '1x3': 2.5, '1x4': 3.5, '1x6': 5.5, '1x8': 7.25, '1x10': 9.25, '1x12': 11.25, '2x2': 1.5, '2x3': 2.5, '2x4': 3.5, '2x6': 5.5, '2x8': 7.25, '2x10': 9.25, '2x12': 11.25, '4x4': 3.5, '4x6': 5.5, '6x6': 5.5 };
+  const SHEETS = [[12, 12, '12 × 12 in craft sheet'], [12, 24, '12 × 24 in craft panel'], [24, 24, '2 × 2 ft project panel'], [24, 48, '2 × 4 ft project panel'], [48, 48, '4 × 4 ft half sheet'], [48, 96, '4 × 8 ft sheet']];
+  const BF = (T, W, L) => T * W * L / 144;
+
+  /* ---------- two-stage guillotine packer (rip lanes, then crosscuts, with stacking) ----------
+   * Everything it lays out can be cut on a table saw or with a track saw: rip a lane to width along the board,
+   * crosscut it into blocks, then rip a block into the pieces stacked in it.
+   * pieces: [{key, name, L, W, rot}]   rot: may turn 90° (sheet goods with no grain).  SL x SW: usable stock size.
+   */
+  function pack(pieces, SL, SW, k) {
+    const list = pieces.map(p => {
+      let L = p.L, W = p.W, rot = false;
+      const fitsA = L <= SL + EPS && W <= SW + EPS, fitsB = p.rot && W <= SL + EPS && L <= SW + EPS;
+      if (!fitsA && fitsB) { [L, W] = [W, L]; rot = true; }
+      else if (fitsA && fitsB && W > L) { [L, W] = [W, L]; rot = true; } // narrow side across the board
+      return Object.assign({}, p, { L, W, rot, fits: fitsA || fitsB });
+    });
+    if (list.some(p => !p.fits)) return null;
+    list.sort((a, b) => b.W - a.W || b.L - a.L);
+    const boards = [];
+    for (const p of list) {
+      let best = null, score = Infinity;
+      for (const b of boards) for (const ln of b.lanes) {
+        if (ln.w < p.W - EPS) continue;
+        for (const sg of ln.segs) if (p.L <= sg.l + EPS && sg.usedW + k + p.W <= ln.w + EPS) { const s = (sg.l - p.L) * p.W; if (s < score) { score = s; best = { t: 'stack', b, ln, sg }; } }
+        if (ln.usedL + (ln.segs.length ? k : 0) + p.L <= SL + EPS) { const s = (ln.w - p.W) * p.L + 0.01; if (s < score) { score = s; best = { t: 'seg', b, ln }; } }
+      }
+      if (!best) for (const b of boards) if (b.usedW + (b.lanes.length ? k : 0) + p.W <= SW + EPS) { best = { t: 'lane', b }; break; }
+      if (!best) { const b = { lanes: [], usedW: 0, items: [] }; boards.push(b); best = { t: 'lane', b }; }
+      const b = best.b;
+      if (best.t === 'lane') { const y = b.usedW + (b.lanes.length ? k : 0); const ln = { y, w: p.W, segs: [], usedL: 0 }; b.lanes.push(ln); b.usedW = y + p.W; best = { t: 'seg', b, ln: ln }; }
+      if (best.t === 'seg') { const ln = best.ln, x = ln.usedL + (ln.segs.length ? k : 0); const sg = { x, l: p.L, usedW: p.W, items: [] }; ln.segs.push(sg); ln.usedL = x + p.L; b.items.push(Object.assign({}, p, { x, y: ln.y })); }
+      else { const { ln, sg } = best, y = ln.y + sg.usedW + k; sg.usedW += k + p.W; b.items.push(Object.assign({}, p, { x: sg.x, y })); }
+    }
+    return boards.map(b => ({ items: b.items.map(({ key, name, L, W, rot, x, y, note }) => ({ key, name, L, W, rot, x, y, note })), needL: Math.max(...b.lanes.map(l => l.usedL)), needW: b.usedW }));
+  }
+  // Pack pieces with one stock size, then give each board the smallest stock option its pieces fit on.
+  function packBest(pieces, opts, k, trim, sheetTol) {
+    let best = null;
+    for (const o of opts) {
+      const tol = sheetTol ? k : 0, r = pack(pieces, o.L - trim + tol, o.W + tol, k); if (!r) continue;
+      const boards = r.map(b => { const items = b.items; for (const s of opts.slice().sort((a, c) => a.L * a.W - c.L * c.W)) { if (s.L * s.W > o.L * o.W) break; const one = pack(items, s.L - trim + tol, s.W + tol, k); if (one && one.length === 1) return Object.assign({}, one[0], { stock: s }); } return Object.assign({}, b, { stock: o }); });
+      const area = boards.reduce((a, b) => a + b.stock.L * b.stock.W, 0);
+      const score = area + boards.length * 6; // a little against extra boards (more handling, more end trim)
+      if (!best || score < best.score) best = { score, boards, area };
+    }
+    return best;
+  }
+
+  /* ---------- the cutting plan ---------- */
+  CP.plan = function (plan, o) {
+    o = Object.assign({ kerf: KERF, trim: 0.5 }, o || {});
+    const k = o.kerf, groups = {}, notes = [], oversize = [];
+    const letters = {}; let li = 0;
+    const keyOf = q => { if (!letters[q.name]) letters[q.name] = String.fromCharCode(65 + (li++ % 26)) + (li > 26 ? Math.ceil(li / 26) : ''); return letters[q.name]; };
+    const g = (id, base) => (groups[id] = groups[id] || Object.assign({ id, pieces: [] }, base));
+    for (const q0 of plan.parts) {
+      const q = Object.assign({}, q0), n = Math.max(0, Math.round(+q.qty || 0)); if (!n) continue;
+      let sp = q.sp || plan.wood; const key = keyOf(q);
+      if (q.m === 'solid' && /^(birchply|mdf)$/.test(sp)) { q.m = sp === 'mdf' ? 'mdf' : 'ply'; }
+      const push = (grp, extra, cnt) => { for (let i = 0; i < (cnt || 1) * n; i++) grp.pieces.push(Object.assign({ key, name: q.name, L: +q.L, W: +q.W, T: +q.T, rot: false }, extra)); };
+      if (/^(ply|mdf|hardboard)$/.test(q.m)) {
+        push(g('sheet|' + q.m + '|' + q.T, { kind: 'sheet', m: q.m, T: +q.T, label: frac(+q.T) + ' ' + MAT[q.m] }), { rot: !q.grain });
+      } else if (/^\d+x\d+$/.test(q.m)) {
+        const aw = DIM_W[q.m] || q.W;
+        push(g('dim|' + q.m + '|' + (q.sp || ''), { kind: 'dim', m: q.m, sp: q.sp, label: q.m.replace('x', '×') + (q.sp ? ' ' + spName(q.sp).toLowerCase() : ''), aw }), { W: Math.min(+q.W, aw), note: +q.W < aw - 0.05 ? 'rip to ' + frac(+q.W) : '' });
+      } else {
+        let T = +q.T, layers = 1, L = +q.L, W = +q.W, note = '';
+        if (T > 1.55) { if (T <= 2.05) { layers = 2; T = 1; } else { layers = Math.ceil(T / 1.5); T = 1.5; } L += 1; W += 0.25; note = `glue up ${layers} layers, then plane to ${frac(+q.T)}`; notes.push(`${q.name}: laminate ${layers} layers of ${frac(T)} stock, then plane to ${frac(+q.T)} thick.`); }
+        let th = thickFor(T);
+        if (L > th[4][th[4].length - 1] - o.trim) { const up = THICK.find(r => r[1] >= th[1] && L <= r[4][r[4].length - 1] - o.trim); if (up && up !== th) { note = (note ? note + '; ' : '') + `plane to ${frac(T)} thick`; th = up; } }
+        const widest = th[3][th[3].length - 1];
+        let strips = 1;
+        if (W > widest + EPS) {
+          let bestW = null;
+          for (const sw of th[3].filter(w => w >= 3.5 && w <= 7.25)) { const m = Math.ceil(W / sw - 0.01); const waste = m * sw - W; if (!bestW || waste < bestW.waste - 0.01 || (Math.abs(waste - bestW.waste) < 0.01 && m < bestW.m)) bestW = { m, waste }; }
+          strips = bestW.m; W = W / strips; L += 1; note = `${strips} strips: edge-glue, then cut the panel to ${frac(+q.L)} × ${frac(+q.W)}`;
+          notes.push(`${q.name}: edge-glue ${strips} boards ${frac(Math.ceil(W * 16) / 16)} wide into a panel, then trim it to ${frac(+q.L)} × ${frac(+q.W)}. Alternate the growth rings and keep the best face up.`);
+        }
+        const grp = g('solid|' + sp + '|' + th[1], { kind: 'solid', sp, T: th[1], th, label: th[2] + ' ' + spName(sp) });
+        if (L > th[4][th[4].length - 1] - o.trim) { oversize.push(q.name); continue; }
+        push(grp, { L, W, T: th[1], note }, layers * strips);
+      }
+    }
+    const out = [];
+    for (const grp of Object.values(groups).filter(g => g.pieces.length)) {
+      let res;
+      if (grp.kind === 'solid') {
+        const opts = []; for (const w of grp.th[3]) for (const L of grp.th[4]) opts.push({ W: w, L, label: nomName(grp.T, w) + ' × ' + ft(L) });
+        res = packBest(grp.pieces, opts, k, o.trim);
+      } else if (grp.kind === 'dim') {
+        const opts = [96, 120, 144].map(L => ({ W: grp.aw, L, label: grp.m.replace('x', '×') + ' × ' + ft(L) }));
+        const long = grp.pieces.filter(p => p.L > 144 - o.trim); long.forEach(p => oversize.push(p.name));
+        res = packBest(grp.pieces.filter(p => p.L <= 144 - o.trim).map(p => Object.assign({}, p, { W: grp.aw })), opts, k, o.trim);
+        if (res) res.boards.forEach(b => b.items.forEach(it => { const src = grp.pieces.find(p => p.name === it.name); it.cutW = src ? src.W : it.W; }));
+      } else {
+        const opts = SHEETS.map(([W, L, label]) => ({ W, L, label }));
+        res = packBest(grp.pieces, opts, k, 0, true); // a 48" sheet ripped in two gives 23 15/16" parts: allow the last kerf
+      }
+      if (!res) { grp.pieces.forEach(p => oversize.push(p.name)); continue; }
+      if (grp.kind === 'sheet') res.boards.forEach(b => b.items.forEach(it => { // parts that split a sheet exactly come out a saw kerf under
+        const oL = it.x + it.L - b.stock.L, oW = it.y + it.W - b.stock.W;
+        if (oL > EPS) { it.L -= oL; it.note = (it.note ? it.note + '; ' : '') + `${frac(it.L)} after the saw kerf`; }
+        if (oW > EPS) { it.W -= oW; it.note = (it.note ? it.note + '; ' : '') + `${frac(it.W)} wide after the saw kerf`; }
+      }));
+      const boards = res.boards.map((b, i) => {
+        const area = b.items.reduce((a, it) => a + it.L * it.W, 0);
+        return { n: i + 1, stock: b.stock, label: b.stock.label, L: b.stock.L, W: b.stock.W, items: b.items, yield: area / (b.stock.L * b.stock.W) };
+      });
+      const partArea = grp.pieces.reduce((a, p) => a + p.L * p.W, 0), stockArea = boards.reduce((a, b) => a + b.L * b.W, 0);
+      const counts = {}; boards.forEach(b => counts[b.label] = (counts[b.label] || 0) + 1);
+      const buy = Object.entries(counts).map(([l, c]) => `${c} × ${l}`);
+      const r = { kind: grp.kind, label: grp.label, sp: grp.sp, m: grp.m, T: grp.T, boards, buy, yield: partArea / stockArea, stockArea, offcut: partArea <= 144 && partArea / stockArea < 0.35 };
+      if (grp.kind === 'solid') { r.bf = boards.reduce((a, b) => a + BF(grp.T, b.W, b.L), 0); r.partBf = grp.pieces.reduce((a, p) => a + BF(grp.T, p.W, p.L), 0); }
+      if (grp.kind === 'dim') r.feet = boards.reduce((a, b) => a + b.L, 0) / 12;
+      out.push(r);
+    }
+    const order = { solid: 0, dim: 1, sheet: 2 };
+    out.sort((a, b) => order[a.kind] - order[b.kind] || b.stockArea - a.stockArea);
+    const pa = out.reduce((a, g) => a + g.yield * g.stockArea, 0), sa = out.reduce((a, g) => a + g.stockArea, 0);
+    return { groups: out, notes, oversize: [...new Set(oversize)], yield: sa ? pa / sa : 1, legend: Object.entries(letters).map(([name, key]) => ({ key, name })) };
+  };
+
+  /* ---------- SVG of one board / sheet (for the page) ---------- */
+  CP.svg = function (b, opt) {
+    opt = Object.assign({ px: 7, color: () => '#d9bf8f', ink: '#2a1f18' }, opt);
+    const s = opt.px, sy = Math.max(s, 26 / b.W), W = b.L * s, H = b.W * sy, e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    let g = `<rect x="0" y="0" width="${W}" height="${H}" fill="#f3ede3" stroke="#8c7a66" stroke-width="1"/>`;
+    // waste hatch is the background; pieces on top
+    for (const it of b.items) {
+      const x = it.x * s, y = it.y * sy, w = it.L * s, h = it.W * sy, c = opt.color(it), lab = `${it.key}  ${frac(it.L)} × ${frac(it.cutW || it.W)}`;
+      g += `<g><title>${e(it.name)}: ${frac(it.L)} × ${frac(it.cutW || it.W)}${it.note ? ' (' + e(it.note) + ')' : ''}</title><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="#5c4a3a" stroke-width="0.8"/>`;
+      const fs = Math.min(12, h * 0.62);
+      if (fs >= 6) g += `<text x="${x + w / 2}" y="${y + h / 2 + fs * 0.36}" font-size="${fs}" text-anchor="middle" fill="${opt.ink}" font-family="Barlow,system-ui,sans-serif" font-weight="600">${e(w > lab.length * fs * 0.52 ? lab : w > fs * 1.6 ? it.key : '')}</text>`;
+      g += '</g>';
+    }
+    return `<svg viewBox="-1 -1 ${W + 2} ${H + 2}" width="${W + 2}" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${e(b.label)} cutting layout"><defs><pattern id="wh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#d8cfc1" stroke-width="2"/></pattern></defs><rect x="0" y="0" width="${W}" height="${H}" fill="url(#wh)"/>${g}</svg>`;
+  };
+
+  /* ---------- full-size templates ---------- */
+  const PG = { W: 612, H: 792, m: 36 }, TW = 7.5, TH = 10, OV = 0.5, PAD = 0.5;
+  const tiles = (L, W) => { const c = v => v <= TW + EPS ? 1 : Math.ceil((v - TW) / (TW - OV) - EPS) + 1, r = v => v <= TH + EPS ? 1 : Math.ceil((v - TH) / (TH - OV) - EPS) + 1; const a = { rot: false, cols: c(L + 2 * PAD), rows: r(W + 2 * PAD) }, b = { rot: true, cols: c(W + 2 * PAD), rows: r(L + 2 * PAD) }; return a.cols * a.rows <= b.cols * b.rows ? a : b; };
+  CP.templates = function (plan, o) {
+    o = Object.assign({ maxPages: 6 }, o || {});
+    const seen = new Set(), out = [];
+    for (const q of plan.parts) {
+      if (seen.has(q.name)) continue; seen.add(q.name);
+      const t = tiles(+q.L, +q.W);
+      out.push({ name: q.name, qty: q.qty, L: +q.L, W: +q.W, T: +q.T, grain: !!q.grain, m: q.m, sp: q.sp || plan.wood, pages: t.cols * t.rows, tile: t, on: t.cols * t.rows <= o.maxPages });
+    }
+    return out;
+  };
+
+  function clipSeg(x1, y1, x2, y2, r) { // axis-aligned segment clipped to rect r {x0,y0,x1,y1}
+    if (y1 === y2) { if (y1 < r.y0 || y1 > r.y1) return null; const a = Math.max(Math.min(x1, x2), r.x0), b = Math.min(Math.max(x1, x2), r.x1); return a < b ? [a, y1, b, y2] : null; }
+    if (x1 < r.x0 || x1 > r.x1) return null; const a = Math.max(Math.min(y1, y2), r.y0), b = Math.min(Math.max(y1, y2), r.y1); return a < b ? [x1, a, x2, b] : null;
+  }
+
+  CP.pdf = function (plan, o) {
+    o = Object.assign({ cut: true, templates: null, color: () => [0.85, 0.75, 0.56], site: 'grainandkerf.com', units: 'in' }, o || {});
+    const pages = []; let ops, y;
+    const M = 40, PW = PG.W, PH = PG.H;
+    const ink = [0.12, 0.09, 0.07], mute = [0.42, 0.38, 0.34], line = [0.82, 0.78, 0.72], red = [0.88, 0.19, 0.12], paper = [0.95, 0.93, 0.89];
+    const page = (foot) => { ops = []; pages.push(ops); y = M; if (foot !== false) ops.push({ t: 'text', x: M, y: PH - 20, size: 8, s: `Grain & Kerf · ${plan.name} · ${o.site}`, color: mute }); };
+    const need = h => { if (y + h > PH - 40) page(); };
+    const text = (s, size, opt = {}) => { for (const l of CL.wrap(s, size, opt.w || PW - 2 * M - (opt.x || 0), opt.bold)) { need(size * 1.35); ops.push({ t: 'text', x: M + (opt.x || 0), y: y + size, size, s: l, bold: opt.bold, color: opt.color || ink }); y += size * 1.35; } };
+    const head = s => { y += 8; need(34); text(s, 13, { bold: true }); ops.push({ t: 'line', x1: M, y1: y + 2, x2: PW - M, y2: y + 2, color: line }); y += 8; };
+
+    if (o.cut) {
+      const cp = o.cutPlan || CP.plan(plan);
+      page(); ops.push({ t: 'rect', x: 0, y: 0, w: PW, h: 6, fill: red });
+      text('Cutting plan', 11, { bold: true, color: red }); text(plan.name, 22, { bold: true }); y += 2;
+      text(`Optimized layout: ${Math.round(cp.yield * 100)}% of the wood you buy ends up in the project. Every layout is table-saw friendly: rip the strip, crosscut it, then rip any stacked pieces. 1/8" saw kerf and 1/2" end trim allowed.`, 9.5, { color: mute });
+      head('What to buy');
+      for (const g of cp.groups) text(`•  ${g.label}: ${g.buy.join(', ')}` + (g.bf ? `  (${g.bf.toFixed(1)} bd ft)` : '') + `  ·  ${Math.round(g.yield * 100)}% used`, 10, { x: 4 });
+      if (cp.oversize.length) text('•  Cut from longer stock (over the usual lengths): ' + cp.oversize.join(', '), 10, { x: 4 });
+      if (cp.notes.length) { head('Glue-ups'); cp.notes.forEach(n => text('•  ' + n, 9.5, { x: 4 })); }
+      head('Parts key');
+      const leg = cp.legend.map(l => { const q = plan.parts.find(p => p.name === l.name); return `${l.key}  ${l.name} ×${q.qty}  ${frac(q.L)} × ${frac(q.W)} × ${frac(q.T)}`; });
+      const colW = (PW - 2 * M) / 2; for (let i = 0; i < leg.length; i += 2) { need(14); ops.push({ t: 'text', x: M, y: y + 10, size: 9, s: CL.wrap(leg[i], 9, colW - 8)[0], color: ink }); if (leg[i + 1]) ops.push({ t: 'text', x: M + colW, y: y + 10, size: 9, s: CL.wrap(leg[i + 1], 9, colW - 8)[0], color: ink }); y += 13; }
+      for (const g of cp.groups) {
+        head(g.label);
+        const maxL = Math.max(...g.boards.map(b => b.L)), sc = (PW - 2 * M) / maxL;
+        for (const b of g.boards) {
+          const sy = Math.max(sc, 18 / b.W), h = b.W * sy; need(h + 34);
+          text(`Board ${b.n}: ${b.label}  ·  ${Math.round(b.yield * 100)}% used`, 9.5, { bold: true });
+          y += 3; const y0 = y;
+          ops.push({ t: 'rect', x: M, y: y0, w: b.L * sc, h, fill: paper, stroke: [0.55, 0.48, 0.4], lw: 0.6 });
+          for (const it of b.items) {
+            const x = M + it.x * sc, yy = y0 + it.y * sy, w = it.L * sc, hh = it.W * sy;
+            ops.push({ t: 'rect', x, y: yy, w, h: hh, fill: o.color(it, g), stroke: [0.36, 0.29, 0.23], lw: 0.5 });
+            const lab = `${it.key} ${frac(it.L)} × ${frac(it.cutW || it.W)}`, fs = Math.min(8, hh * 0.6);
+            if (fs >= 4.5) { const s = CL.textW(lab, fs, true) + 4 < w ? lab : CL.textW(it.key, fs, true) + 2 < w ? it.key : ''; if (s) ops.push({ t: 'text', x: x + 2, y: yy + hh / 2 + fs * 0.36, size: fs, s, bold: true, color: ink }); }
+          }
+          y = y0 + h + 4;
+          const notes = [...new Set(b.items.filter(i => i.note).map(i => `${i.key}: ${i.note}`))]; if (notes.length) text(notes.join('  ·  '), 8, { color: mute });
+          y += 6;
+        }
+      }
+      y += 4; text('Check every size against your own boards before cutting: real stock varies. Cut the longest and widest parts first, and mark each piece with its letter as you go.', 8.5, { color: mute });
+    }
+
+    const T = (o.templates || []).filter(t => t.on);
+    if (T.length) {
+      // instructions page
+      page(); ops.push({ t: 'rect', x: 0, y: 0, w: PW, h: 6, fill: red });
+      text('Full-size templates', 11, { bold: true, color: red }); text(plan.name, 22, { bold: true }); y += 4;
+      ['Print at 100% / "Actual size". Turn off "Fit to page" or "Shrink to fit", or the templates will come out small.',
+        'Check the 3-inch ruler at the bottom of each page with a tape measure before you cut anything.',
+        'Templates that span several pages: trim each page along its dashed trim line, line up the + marks with the next page, and tape the pages together.',
+        'Stick the template to the wood with spray adhesive or double-sided tape, with the grain arrow along the grain of the board.',
+        'Cut just outside the line, then sand or plane to the line. Peel the paper off before glue-up and finishing.'].forEach((s, i) => text(`${i + 1}.  ${s}`, 10.5));
+      head('Templates in this printout');
+      T.forEach(t => text(`•  ${t.name}: ${frac(t.L)} × ${frac(t.W)}, make ${t.qty}  (${t.pages} page${t.pages > 1 ? 's' : ''})`, 10, { x: 4 }));
+      const skip = (o.templates || []).filter(t => !t.on);
+      if (skip.length) { y += 4; text('Not printed (mark these out with a tape measure and square): ' + skip.map(t => `${t.name} ${frac(t.L)} × ${frac(t.W)}`).join(', '), 9, { color: mute }); }
+      ruler();
+      const P = 72; // points per inch: the template is drawn at exactly this scale
+      for (const t of T) {
+        const { rot, cols, rows } = t.tile, PL = rot ? t.W : t.L, PWd = rot ? t.L : t.W; // drawn length along x, width along y
+        const R = [PAD, PAD, PAD + PL, PAD + PWd]; // part rect in template inches
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          page(false);
+          const tx = c * (TW - OV), ty = r * (TH - OV), rect = { x0: tx, y0: ty, x1: tx + TW, y1: ty + TH };
+          const X = v => PG.m + (v - tx) * P, Y = v => PG.m + (v - ty) * P;
+          const L = (x1, y1, x2, y2, lw, color) => { const s = clipSeg(x1, y1, x2, y2, rect); if (s) ops.push({ t: 'line', x1: X(s[0]), y1: Y(s[1]), x2: X(s[2]), y2: Y(s[3]), lw, color }); };
+          const dash = (x1, y1, x2, y2, lw, color, on, off) => { const len = Math.hypot(x2 - x1, y2 - y1), dx = (x2 - x1) / len, dy = (y2 - y1) / len; for (let d = 0; d < len; d += on + off) { const e = Math.min(len, d + on); L(x1 + dx * d, y1 + dy * d, x1 + dx * e, y1 + dy * e, lw, color); } };
+          // overlap areas (tape here) and trim lines
+          if (c < cols - 1) { ops.push({ t: 'rect', x: X(tx + TW - OV), y: Y(ty), w: OV * P, h: TH * P, fill: [0.93, 0.93, 0.93] }); }
+          if (r < rows - 1) { ops.push({ t: 'rect', x: X(tx), y: Y(ty + TH - OV), w: TW * P, h: OV * P, fill: [0.93, 0.93, 0.93] }); }
+          if (c > 0) dash(tx, ty, tx, ty + TH, 0.5, [0.5, 0.5, 0.5], 0.15, 0.1);
+          if (r > 0) dash(tx, ty, tx + TW, ty, 0.5, [0.5, 0.5, 0.5], 0.15, 0.1);
+          // registration marks in every overlap strip, at fixed template positions, so neighbouring pages line up
+          const mark = (mx, my) => { if (mx < rect.x0 || mx > rect.x1 || my < rect.y0 || my > rect.y1) return; L(mx - 0.15, my, mx + 0.15, my, 0.6, [0.2, 0.2, 0.2]); L(mx, my - 0.15, mx, my + 0.15, 0.6, [0.2, 0.2, 0.2]); };
+          for (let cc = 1; cc < cols; cc++) { const mx = cc * (TW - OV) + OV / 2; for (let my = 1; my < rows * TH; my += 3) mark(mx, my); }
+          for (let rr = 1; rr < rows; rr++) { const my = rr * (TH - OV) + OV / 2; for (let mx = 1; mx < cols * TW; mx += 3) mark(mx, my); }
+          // part outline (cut line) and centre lines
+          L(R[0], R[1], R[2], R[1], 1.4, ink); L(R[2], R[1], R[2], R[3], 1.4, ink); L(R[2], R[3], R[0], R[3], 1.4, ink); L(R[0], R[3], R[0], R[1], 1.4, ink);
+          const cx = (R[0] + R[2]) / 2, cy = (R[1] + R[3]) / 2;
+          dash(R[0], cy, R[2], cy, 0.4, [0.55, 0.55, 0.55], 0.3, 0.12); dash(cx, R[1], cx, R[3], 0.4, [0.55, 0.55, 0.55], 0.3, 0.12);
+          // grain arrow (along the board's length)
+          if (t.grain) {
+            const along = !rot, gx0 = along ? R[0] + PL * 0.2 : cx + Math.min(0.6, PL * 0.25), gy0 = along ? cy + Math.min(0.6, PWd * 0.25) : R[1] + PWd * 0.2, gx1 = along ? R[2] - PL * 0.2 : gx0, gy1 = along ? gy0 : R[3] - PWd * 0.2;
+            L(gx0, gy0, gx1, gy1, 0.9, red);
+            const ah = Math.min(0.25, (along ? PL : PWd) * 0.08);
+            if (along) { L(gx1 - ah, gy1 - ah * 0.6, gx1, gy1, 0.9, red); L(gx1 - ah, gy1 + ah * 0.6, gx1, gy1, 0.9, red); L(gx0 + ah, gy0 - ah * 0.6, gx0, gy0, 0.9, red); L(gx0 + ah, gy0 + ah * 0.6, gx0, gy0, 0.9, red); }
+            else { L(gx1 - ah * 0.6, gy1 - ah, gx1, gy1, 0.9, red); L(gx1 + ah * 0.6, gy1 - ah, gx1, gy1, 0.9, red); L(gx0 - ah * 0.6, gy0 + ah, gx0, gy0, 0.9, red); L(gx0 + ah * 0.6, gy0 + ah, gx0, gy0, 0.9, red); }
+            const gl = { x: (gx0 + gx1) / 2, y: (gy0 + gy1) / 2 }; if (gl.x > rect.x0 && gl.x < rect.x1 - 0.6 && gl.y > rect.y0 + 0.2 && gl.y < rect.y1) ops.push({ t: 'text', x: X(gl.x) + 3, y: Y(gl.y) - 3, size: 7, s: 'GRAIN', bold: true, color: red });
+          }
+          // label on the page that holds the part's top-left area (and repeated small on others)
+          const lines = [t.name, `${frac(t.L)} × ${frac(t.W)} × ${frac(t.T)}  ·  make ${t.qty}`, `${t.m === 'solid' ? spName(t.sp) : /^\d+x\d+$/.test(t.m) ? t.m.replace('x', '×') : frac(t.T) + ' ' + MAT[t.m]}  ·  ${plan.name}`];
+          const lx = R[0] + Math.min(0.3, PL * 0.05), ly = R[1] + Math.min(0.35, PWd * 0.12);
+          const fs = Math.max(6, Math.min(11, PWd * 72 * 0.11, PL * 72 / (CL.textW(lines[0], 1, true) * 1.15)));
+          if (lx >= rect.x0 && lx < rect.x1 - 0.5 && ly >= rect.y0 && ly < rect.y1 - 0.3) {
+            ops.push({ t: 'text', x: X(lx), y: Y(ly) + fs, size: fs, s: lines[0], bold: true, color: ink });
+            if (PWd * 72 > fs * 4.2) { ops.push({ t: 'text', x: X(lx), y: Y(ly) + fs * 2.3, size: fs * 0.78, s: lines[1], color: ink }); ops.push({ t: 'text', x: X(lx), y: Y(ly) + fs * 3.4, size: fs * 0.72, s: lines[2], color: mute }); }
+          } else if (cols * rows > 1) {
+            // a small reminder on pages that only show part of the outline
+            const ix = Math.max(R[0], rect.x0) + 0.25, iy = Math.max(R[1], rect.y0) + 0.35;
+            if (ix < Math.min(R[2], rect.x1) - 1 && iy < Math.min(R[3], rect.y1) - 0.1) ops.push({ t: 'text', x: X(ix), y: Y(iy), size: 7, s: t.name, color: mute });
+          }
+          // page frame and footer
+          ops.push({ t: 'rect', x: PG.m, y: PG.m, w: TW * P, h: TH * P, stroke: [0.85, 0.85, 0.85], lw: 0.4 });
+          const tag = cols * rows > 1 ? `  ·  sheet ${String.fromCharCode(65 + r)}${c + 1} (${r * cols + c + 1} of ${rows * cols})` : '';
+          ops.push({ t: 'text', x: PG.m, y: PH - 20, size: 8, s: `FULL SIZE · print at 100% · ${t.name}${tag}`, bold: true, color: ink });
+          ops.push({ t: 'text', x: PG.m, y: PH - 10, size: 7, s: `Grain & Kerf · ${plan.name} · ${o.site}`, color: mute });
+          rulerAt(PW - PG.m - 3 * P, PH - 26);
+        }
+      }
+    }
+    function rulerAt(x, yb) { // 3-inch check ruler, ticks every 1/4"
+      const P = 72; ops.push({ t: 'line', x1: x, y1: yb, x2: x + 3 * P, y2: yb, lw: 0.8, color: ink });
+      for (let i = 0; i <= 12; i++) { const h = i % 4 === 0 ? 8 : i % 2 === 0 ? 5 : 3; ops.push({ t: 'line', x1: x + i * P / 4, y1: yb, x2: x + i * P / 4, y2: yb - h, lw: 0.6, color: ink }); }
+      ops.push({ t: 'text', x: x - 62, y: yb, size: 7, s: 'Check: 3 inches', color: mute });
+    }
+    function ruler() { rulerAt(PW - PG.m - 3 * 72, PH - 26); }
+    if (!pages.length) page();
+    return CL.pdf(pages, { title: plan.name + (o.cut ? ' - cutting plan' : '') + (T.length ? ' and templates' : '') });
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = CP; else root.CP = CP;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
@@ -4659,10 +4982,11 @@ $('explode').oninput = () => { if (V3) V3.ex = +$('explode').value / 100; };
 function showPlan(p) { if (!CUR || CUR.id !== p.id) $('explode').value = 0; CUR = p;
   const shop = CL.shopping(p.parts, p.wood), prog = S.progress[p.id] || [], done = prog.filter(Boolean).length, NE = planNeeds(p);
   const nf = (c, i) => NE.filter(n => n.cat === c)[i], hwN = h => NE.find(n => n.cat === 'hw' && n.label === h);
+  const cp = cutPlanFor(p), cpG = (k, f) => cp.groups.filter(g => g.kind === k && f(g));
   const shopLines = [
-    ...shop.sheets.map((x, i) => `${x.count} sheet${x.count > 1 ? 's' : ''} of ${esc(dimTxt(x.T))} ${x.m === 'ply' ? 'plywood' : x.m === 'mdf' ? 'MDF' : 'hardboard'} (4×8)` + haveTag(nf('sheet', i))),
-    ...shop.lumber.map((x, i) => `${x.bf.toFixed(1)} bd ft ${esc(spName(x.sp))} <span class="note">(includes 20% waste)</span>` + haveTag(nf('lumber', i))),
-    ...shop.sticks.map((x, i) => `${x.count} × 8 ft ${esc(x.m.replace('x', '×'))}` + haveTag(nf('dim', i)))];
+    ...shop.sheets.map((x, i) => { const g = cpG('sheet', g => g.m === x.m && Math.abs(g.T - x.T) < 1e-6); return (g.length ? esc(g.flatMap(g => g.buy).join(' + ')) + ` of ${esc(dimTxt(x.T))} ${x.m === 'ply' ? 'plywood' : x.m === 'mdf' ? 'MDF' : 'hardboard'}` : `${x.count} sheet${x.count > 1 ? 's' : ''} of ${esc(dimTxt(x.T))} ${x.m === 'ply' ? 'plywood' : x.m === 'mdf' ? 'MDF' : 'hardboard'} (4×8)`) + haveTag(nf('sheet', i)); }),
+    ...shop.lumber.map((x, i) => { const g = cpG('solid', g => g.sp === x.sp); return g.length ? `${g.reduce((a, g) => a + g.bf, 0).toFixed(1)} bd ft ${esc(spName(x.sp))} <span class="note">(${esc(g.map(g => g.buy.join(', ') + (g.T !== 0.75 ? ' at ' + CP.frac(g.T) : '')).join('; '))})</span>` + haveTag(nf('lumber', i)) : `${x.bf.toFixed(1)} bd ft ${esc(spName(x.sp))} <span class="note">(includes 20% waste)</span>` + haveTag(nf('lumber', i)); }),
+    ...shop.sticks.map((x, i) => { const g = cpG('dim', g => g.m === x.m); return (g.length ? esc(g.flatMap(g => g.buy).join(', ')) : `${x.count} × 8 ft ${esc(x.m.replace('x', '×'))}`) + haveTag(nf('dim', i)); })];
   $('planInfo').innerHTML = `${p.custom ? '' : '<a class="crumb" href="#plans">← All plans</a>'}
     <div class="meta"><span>${esc(p.rooms.map(r => ROOMN[r] + ((((WP.SUBS || {})[r] || []).find(x => x[2].includes(p.id)) || [])[1] ? ' › ' + ((WP.SUBS || {})[r].find(x => x[2].includes(p.id)))[1] : '')).join(' · '))}</span>${p.rooms.some(r => ROOMN[r] === CATN[p.cat]) ? '' : `<span>${esc(CATN[p.cat])}</span>`}<span class="lvl">${esc(p.level)}</span></div>
     <h2 style="font-size:clamp(32px,4.5vw,46px)">${esc(p.name)}</h2>
@@ -4672,12 +4996,13 @@ function showPlan(p) { if (!CUR || CUR.id !== p.id) $('explode').value = 0; CUR 
     ${shopHTML(p.id, shopLines.concat((p.hardware || []).map(h => esc(h) + haveTag(hwN(h)))))}
     ${window.suggestHTML ? suggestHTML(p) : ''}
     ${finHTML(p)}
-    <div class="btns">${p.parts.some(x => isSheet(x.m)) ? '<button class="pri" id="pToCnc" type="button">Cut the sheet parts on the CNC</button>' : ''}${p.engrave ? '<button class="pri" id="pToEng" type="button">Design the engraving</button>' : ''}${p.dogGrid ? '<button id="pDog" type="button">Download ' + (p.dogGrid.name ? 'hole' : 'dog-hole') + ' grid</button>' : ''}<button id="pPdf" type="button">Printable PDF</button><button id="pSave" type="button">Save to my projects</button><button id="pCopy" type="button">Copy cut list</button><button id="pBuilt" type="button">I built this: update inventory</button></div>`;
+    <div class="btns">${p.parts.some(x => isSheet(x.m)) ? '<button class="pri" id="pToCnc" type="button">Cut the sheet parts on the CNC</button>' : ''}${p.engrave ? '<button class="pri" id="pToEng" type="button">Design the engraving</button>' : ''}${p.dogGrid ? '<button id="pDog" type="button">Download ' + (p.dogGrid.name ? 'hole' : 'dog-hole') + ' grid</button>' : ''}<button id="pPdf" type="button">Printable PDF</button><button id="pTpl" type="button">🖨 Cutting plan &amp; full-size templates</button><button id="pSave" type="button">Save to my projects</button><button id="pCopy" type="button">Copy cut list</button><button id="pBuilt" type="button">I built this: update inventory</button></div>`;
   drawArt(p);
   const rows = p.parts.map(x => `<tr><td data-l="Part">${esc(x.name)}</td><td class="r" data-l="Qty">${x.qty}</td><td class="r" data-l="Length">${esc(fmtL(x.L))}</td><td class="r" data-l="Width">${esc(fmtL(x.W))}</td><td class="r" data-l="Thick">${esc(fmtL(x.T))}</td><td data-l="Material">${esc(isSheet(x.m) ? (x.m === 'ply' ? 'Plywood' : x.m === 'mdf' ? 'MDF' : 'Hardboard') : isDim(x.m) ? x.m.replace('x', '×') : spName(x.sp || p.wood))}</td><td data-l="Grain">${x.grain ? 'Lengthwise' : ''}</td></tr>`).join('');
   $('planBody').innerHTML = `<div><h2 style="font-size:28px;margin-bottom:8px">Cut list <span class="note" style="font-size:16px;font-weight:400">(${U() ? 'mm' : 'inches'}, finished sizes)</span></h2>
     <div class="scroll"><table class="stack plan-cl"><thead><tr><th>Part</th><th class="r">Qty</th><th class="r">Length</th><th class="r">Width</th><th class="r">Thick</th><th>Material</th><th>Grain</th></tr></thead><tbody>${rows}</tbody></table></div>
-    ${shop.sticks.map(x => `<p class="note">${esc(x.m)} cutting plan: ${x.plan.map((c, i) => `stick ${i + 1}: ${c.map(v => fmtL(v)).join(' + ')}`).join(' · ')}</p>`).join('')}</div>
+    </div>
+    ${cutPlanHTML(p, cp)}
     <div><h2 style="font-size:28px;margin-bottom:8px">Tools</h2><p style="margin:0">${p.tools.map(esc).join(' · ')}</p></div>
     ${toolsFor(p).length ? `<div class="before"><b>Before you start: read the safety guide for each power tool in this build</b><div class="chips">${toolsFor(p).map(t => `<a href="#safety-${t.id}">⚠ ${esc(t.name)}</a>`).join('')}</div><span class="note" style="color:inherit">Safety glasses and hearing protection for every powered step. Dust protection when sanding or routing.</span></div>` : ''}
     <div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="font-size:28px">Steps</h2><button type="button" class="sm" onclick="document.getElementById('pBuildMode').click()">▶ Build mode</button></div>
@@ -4685,6 +5010,7 @@ function showPlan(p) { if (!CUR || CUR.id !== p.id) $('explode').value = 0; CUR 
     <ol class="checks">${p.steps.map((t, i) => `<li class="${prog[i] ? 'done' : ''}"><input type="checkbox" data-st="${i}" ${prog[i] ? 'checked' : ''} aria-label="Step ${i + 1} done"><span><b>${i + 1}.</b> ${esc(t)}</span></li>`).join('')}</ol></div>`;
   $('planBody').querySelector('.checks').onchange = e => { const i = +e.target.dataset.st; const a = S.progress[p.id] = (S.progress[p.id] || []).slice(); a[i] = e.target.checked; persist(); showPlan(p); };
   $('pBuilt').onclick = () => openUse(p); $('pBuildMode').onclick = () => openBM(p);
+  $('pTpl').onclick = () => openTpl(p); $('planBody').querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => openTpl(p));
   $('pPdf').onclick = () => { const b = planPDF(p), n = slug(p.name) + '-plan.pdf'; deliver(n, b, [], ['Open the PDF and print it on Letter paper. Tick the boxes as you work.']); };
   if ($('pToCnc')) $('pToCnc').onclick = () => { S.parts = sheetParts(p); S.plan = PLANS[p.id] ? p.id : 'custom'; S.jobName = p.name; S.sheet = 0; syncCutInputs(); persist(); location.hash = 'cut'; toast('Sheet parts loaded'); };
   if ($('pToEng')) $('pToEng').onclick = () => { S.design = Object.assign({ preset: p.engrave }, JSON.parse(JSON.stringify(PRESETS[p.engrave]))); syncDesignInputs(); persist(); location.hash = 'engrave'; };
@@ -4889,6 +5215,43 @@ function planPDF(p) {
   return CL.pdf(pages, { title: p.name });
 }
 
+
+/* ---------- optimized cutting plan + full-size templates ---------- */
+const CPC = new Map();
+function cutPlanFor(p) { const k = p.custom ? JSON.stringify(p.parts) + p.wood : p.id; if (!CPC.has(k)) { let r; try { r = CP.plan(p); } catch (e) { console.warn('cutting plan', e); r = { groups: [], notes: [], oversize: [], legend: [], yield: 1 }; } CPC.set(k, r); } return CPC.get(k); }
+const cpCol = p => it => partCol(p.parts.find(x => x.name === it.name) || p.parts[0], p);
+function cutPlanHTML(p, cp) {
+  if (!cp.groups.length) return '';
+  const pct = Math.round(cp.yield * 100), col = cpCol(p);
+  const key = cp.legend.map(l => { const q = p.parts.find(x => x.name === l.name); return `<span><b>${esc(l.key)}</b> ${esc(l.name)} ×${q.qty}</span>`; }).join('');
+  const grp = g => `<details ${g.boards.length <= 4 ? 'open' : ''}><summary>${esc(g.label)}: ${esc(g.buy.join(', '))} <span class="note">· ${Math.round(g.yield * 100)}% used${g.bf ? ' · ' + g.bf.toFixed(1) + ' bd ft' : ''}${g.offcut ? ' · small parts: cut them from an offcut if you have one' : ''}</span></summary>
+    ${g.boards.map(b => { const px = Math.min(9, 860 / Math.max(...g.boards.map(x => x.L))), notes = [...new Set(b.items.filter(i => i.note).map(i => i.key + ': ' + i.note))];
+      return `<div class="cboard"><p class="note"><b>Board ${b.n}</b> · ${esc(b.label)} · ${Math.round(b.yield * 100)}% used</p>${CP.svg(b, { px, color: col })}${notes.length ? `<p class="note">${esc(notes.join(' · '))}</p>` : ''}</div>`; }).join('')}</details>`;
+  return `<div class="cplan"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="font-size:28px">Cutting plan</h2><button type="button" class="sm" data-tpl="1">🖨 Print plan &amp; full-size templates</button></div>
+    <div class="yield"><b>${pct}%</b><span>of the wood you buy ends up in the project. Layouts are table-saw friendly: rip the strip, crosscut it, then rip any stacked pieces. Allows a 1/8" saw kerf and 1/2" end trim.</span></div>
+    <div class="ckey">${key}</div>
+    ${cp.groups.map(grp).join('')}
+    ${cp.notes.length ? `<p class="note"><b>Glue-ups:</b> ${esc(cp.notes.join(' '))}</p>` : ''}
+    ${cp.oversize.length ? `<p class="note">Cut from longer stock: ${esc(cp.oversize.join(', '))}</p>` : ''}
+    <p class="note">Hover or tap a part for its name and size. Check sizes against your own boards before cutting.</p></div>`;
+}
+let TPLP = null, TPLS = [];
+function openTpl(p) { TPLP = p; TPLS = CP.templates(p);
+  $('tplList').innerHTML = TPLS.map((t, i) => `<label><input type="checkbox" data-ti="${i}" ${t.on ? 'checked' : ''}> <span><b>${esc(t.name)}</b> ${esc(CP.frac(t.L))} × ${esc(CP.frac(t.W))}, make ${t.qty}</span><span class="note">${t.pages} page${t.pages > 1 ? 's' : ''}${t.pages > 6 ? ' · big: easier with a tape' : ''}</span></label>`).join('');
+  const sum = () => { TPLS.forEach((t, i) => t.on = $('tplList').querySelector(`[data-ti="${i}"]`).checked); const n = TPLS.filter(t => t.on).reduce((a, t) => a + t.pages, 0); $('tplSum').textContent = n ? `${n} template page${n > 1 ? 's' : ''}${$('tplCut').checked ? ' plus the cutting plan' : ''}.` : $('tplCut').checked ? 'Just the cutting plan.' : 'Pick something to print.'; };
+  $('tplList').onchange = sum; $('tplCut').onchange = sum; sum(); $('tplDlg').showModal(); }
+const tplPDF = () => CP.pdf(TPLP, { cut: $('tplCut').checked, cutPlan: cutPlanFor(TPLP), templates: TPLS, color: (it) => hexRgb(cpCol(TPLP)(it)).map(v => v / 255), site: 'grainandkerf.com' });
+function printPDF(bytes, name) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  let f = $('printFrame'); if (f) f.remove();
+  f = document.createElement('iframe'); f.id = 'printFrame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0'; f.src = url;
+  let done = false; const fallback = () => { if (done) return; done = true; const w = window.open(url, '_blank'); if (!w) deliver(name, bytes, [], ['Open the PDF and print it at 100% ("Actual size").', 'Check the 3-inch ruler on the first page before cutting.']); else toast('Opened the PDF: print it at 100% (Actual size)'); };
+  f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); done = true; } catch (e) { fallback(); } };
+  document.body.appendChild(f); setTimeout(() => { if (!done && !(f.contentDocument || {}).body) fallback(); }, 2500);
+}
+$('tplX').onclick = () => $('tplDlg').close();
+$('tplPrint').onclick = () => { if (!$('tplCut').checked && !TPLS.some(t => t.on)) return toast('Pick something to print'); const b = tplPDF(); $('tplDlg').close(); printPDF(b, slug(TPLP.name) + '-templates.pdf'); };
+$('tplDl').onclick = () => { if (!$('tplCut').checked && !TPLS.some(t => t.on)) return toast('Pick something to print'); const b = tplPDF(); $('tplDlg').close(); deliver(slug(TPLP.name) + '-cutting-plan-and-templates.pdf', b, [], ['Print it on Letter paper at 100% ("Actual size"), not "Fit to page".', 'Check the 3-inch ruler at the bottom of the first template page with a tape measure.', 'Trim along the dashed lines, line up the + marks and tape multi-page templates together.', 'Stick each template to the wood with the grain arrow along the grain, cut just outside the line and sand to it.']); };
 /* ---------- build your own plan ---------- */
 const BDEF = { tpl: 'cabinet', name: 'My bookcase', W: 30, H: 48, D: 12, shelves: 3, kick: true, back: true, doors: 0, wood: 'birchply', room: 'living', leg: 1.75, apronH: 4, topT: 1, over: 1.5, twood: 'whiteoak' };
 S.build = Object.assign({}, BDEF, S.build || {});
