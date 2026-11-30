@@ -98,6 +98,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font
 td{padding:3px 4px}td input{min-height:38px;padding:6px 8px}td.n input{text-align:right}
 .parts td:first-child{min-width:130px}.parts td.n{width:84px}.parts td.q{width:58px}
 .note{font-size:14px;color:var(--mute);margin:0}
+.cnccard{display:grid;gap:12px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--panel)}.cnccard .row{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.rcp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.rcp div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.rcp span{display:block;font-size:13px;color:var(--mute)}.rcp b{font-size:20px;font-family:'Barlow Semi Condensed',Barlow,sans-serif}.rcpl{margin:0;padding-left:18px;font-size:15px}.cncwarn{border-left:4px solid var(--cut);padding:6px 10px;font-size:15px;background:var(--bg);border-radius:8px}#cncDlg{width:min(680px,94vw)}#cncDlg form{display:grid;gap:12px}#cncDlg .row{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 .cplan{display:grid;gap:12px}.cplan .yield{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--line);border-left:4px solid #3c8a4a;border-radius:12px;background:var(--panel)}.cplan .yield b{font-size:28px;font-family:'Barlow Semi Condensed',Barlow,sans-serif}.cplan details{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.cplan summary{cursor:pointer;font-weight:600}.cplan summary .note{font-weight:400}.cboard{margin:12px 0 4px}.cboard .note{margin-bottom:4px}.cboard svg{display:block}.ckey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:4px 0}.ckey span b{display:inline-block;min-width:1.4em}#tplDlg{width:min(640px,94vw)}#tplDlg input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:0;padding:0}.cplan .yield span{flex:1;min-width:240px}.tplList{display:grid;gap:6px;margin:10px 0;max-height:50vh;overflow:auto}.tplList label{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.tplList label .note{margin-left:auto;white-space:nowrap}
 @media print{.cplan details{break-inside:avoid}}
 th.r,td.r{text-align:right}.plan-cl td{padding:8px 6px;border-bottom:1px solid var(--line)}
@@ -395,6 +396,12 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
       <div class="readout" id="bfOut" aria-live="polite"></div>
     </div>
     <div class="calc">
+      <h2 style="font-size:30px">CNC recipes</h2>
+      <p class="note">Pick your machine, bit, wood and job. Settings come from your machine's router, max feed and bit.</p>
+      <div class="row" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><label>Machine<select id="rMach"></select></label><label>Bit<select id="rBit"></select></label><label>Wood or sheet<select id="rMat"></select></label><label>Job<select id="rOp"></select></label><label>Thickness<select id="rT"><option value="0.25">1/4"</option><option value="0.5">1/2"</option><option value="0.75" selected>3/4"</option><option value="1">1"</option><option value="1.5">1 1/2"</option></select></label></div>
+      <div id="rOut" aria-live="polite"></div>
+    </div>
+    <div class="calc">
       <h2 style="font-size:30px">Feeds &amp; speeds for VCarve</h2>
       <div class="row">
         <label>Wood<select id="fSpecies"></select></label>
@@ -501,6 +508,14 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
   <div class="bm-step"><div class="bm-n" id="bmN"></div><p id="bmText"></p><div id="bmParts" class="bm-parts"></div></div>
   <div class="bm-nav"><button id="bmPrev" type="button">← Back</button><button id="bmNext" type="button">Skip →</button><button class="pri" id="bmDone" type="button">Done, next step →</button></div></dialog>
 <dialog id="useDlg"><h2 style="font-size:24px" id="useT"></h2><p class="note">Change any amount, or set it to 0 to leave that item alone. You can put it all back from the Inventory tab.</p><div id="useList" class="lib" style="margin:10px 0"></div><div class="btns"><button class="pri" id="useGo" type="button">Take these out</button><button id="useX" type="button">Cancel</button></div></dialog>
+<dialog id="cncDlg" aria-labelledby="cncT"><form method="dialog" id="cncForm"><h2 style="font-size:24px" id="cncT">Your CNC machine</h2><p class="note" id="cncIntro">Pick your machine from the lists. Every plan's CNC files and cutting recipes will be set up for it. Club members can share one link so everyone gets the club machine.</p>
+<div class="row"><label>Name<input id="cnName" maxlength="60" placeholder="My Shapeoko, Club ShopBot…"></label><label>Whose machine<select id="cnKind"><option value="mine">My own</option><option value="club">Club or makerspace</option></select></label></div>
+<div class="row"><label>Machine<select id="cnMachine"></select></label><label>Cut area X (in)<input id="cnX" inputmode="decimal"></label><label>Cut area Y (in)<input id="cnY" inputmode="decimal"></label></div>
+<div class="row"><label>Software<select id="cnSw"></select></label><label>Router or spindle<select id="cnSp"></select></label><label>Speed<select id="cnRpm"></select></label></div>
+<div class="row"><label>Max feed (in/min)<select id="cnMax"></select></label><label>Usual bit<select id="cnBit"></select></label><label>Hold-down<select id="cnHold"></select></label></div>
+<div class="row"><label>Post-processor (optional)<input id="cnPost" maxlength="80" placeholder="as named in your software"></label></div>
+<label>Notes for the people using it (optional)<textarea id="cnNotes" rows="2" maxlength="400" placeholder="Booking rules, which bits live in the drawer, spoil board thickness…"></textarea></label>
+<div class="btns"><button class="pri" id="cnSave" type="button">Save machine</button><button id="cnShare" type="button">Copy share link</button><button id="cnDel" type="button" class="red">Remove</button><button id="cnX2" type="button">Cancel</button></div><p class="note" id="cnMsg" aria-live="polite"></p></form></dialog>
 <dialog id="tplDlg" aria-labelledby="tplT"><h2 style="font-size:24px" id="tplT">Print cutting plan &amp; templates</h2><p class="note">Templates print at full size on Letter paper. In the print dialog choose <b>Actual size</b> or <b>100%</b> (not "Fit to page"), then check the 3-inch ruler on the first page.</p><label style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" id="tplCut" checked> <b>Cutting plan</b><span class="note">boards to buy and where every part comes from</span></label><h3 style="margin:14px 0 0;font-size:18px">Full-size templates</h3><div class="tplList" id="tplList"></div><p class="note" id="tplSum"></p><div class="btns" style="margin-top:12px"><button class="pri" id="tplPrint" type="button">🖨 Print</button><button id="tplDl" type="button">Download PDF</button><button id="tplCnc" type="button">CNC files (DXF + SVG)</button><button id="tplX" type="button">Close</button></div></dialog>
 <dialog id="dlg"><h2 style="font-size:24px" id="dlgT"></h2><p class="note" id="dlgP"></p><ol class="steps" id="dlgSteps"></ol><div id="dlgFiles"></div><div class="btns" style="margin-top:12px"><button id="dlgX">Close</button></div></dialog>
 <dialog id="shopDlg"><form id="shopForm" method="dialog" style="display:grid;gap:14px">
@@ -1816,6 +1831,161 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
 </script>
 <script>
 /*
+ * cncprofiles.js — CNC machines, bits, spindles and cutting "recipes" for Grain & Kerf.
+ * Shared by the app and the website. Needs CL (cnclaser-core.js) for CL.feeds and CL.SPECIES.
+ *
+ *   GKCNC.MACHINES / BITS / SPINDLES / SOFTWARE / MATERIALS   catalogs for the drop-down menus
+ *   GKCNC.recipe(profile, {bit, material, op, T})             feeds, speeds, passes and tabs for one job
+ *   GKCNC.encode(profile) / decode(str)                        share a machine as a link (personal or club)
+ *   GKCNC.readme(profile, plan, recipes)                       software-specific instructions for the CNC download
+ */
+(function (root) {
+  'use strict';
+  const CL = root.CL || (typeof require !== 'undefined' ? require('./cnclaser-core.js') : null);
+  const G = {};
+  const frac = v => { if (!isFinite(v)) return ''; let w = Math.floor(v + 1e-9), n = Math.round((v - w) * 16); if (n === 16) { w++; n = 0; } if (!n) return w + '"'; let d = 16; while (n % 2 === 0) { n /= 2; d /= 2; } return (w ? w + ' ' : '') + n + '/' + d + '"'; };
+
+  // cut areas in inches (X × Y) as published; "set" means the size varies, so people type their own
+  G.MACHINES = [
+    ['shapeoko-std', 'Shapeoko 4 / Pro Standard', 17.5, 17.5, 'Carbide Motion (grbl)', 'cc'],
+    ['shapeoko-xl', 'Shapeoko 4 / Pro XL', 33, 17.5, 'Carbide Motion (grbl)', 'cc'],
+    ['shapeoko-xxl', 'Shapeoko 4 / Pro XXL', 33, 33, 'Carbide Motion (grbl)', 'cc'],
+    ['shapeoko5-2x2', 'Shapeoko 5 Pro 2×2', 24.5, 24.5, 'Carbide Motion (grbl)', 'cc'],
+    ['shapeoko5-4x4', 'Shapeoko 5 Pro 4×4', 48.7, 48.7, 'Carbide Motion (grbl)', 'cc'],
+    ['onefinity-ww', 'Onefinity Woodworker', 32, 32, 'Onefinity controller', 'vcarve'],
+    ['onefinity-jm', 'Onefinity Journeyman', 48, 32, 'Onefinity controller', 'vcarve'],
+    ['onefinity-fm', 'Onefinity Foreman', 48, 48, 'Onefinity controller', 'vcarve'],
+    ['longmill-30', 'Sienci LongMill MK2 30×30', 30, 30, 'gSender (grbl)', 'vcarve'],
+    ['longmill-48', 'Sienci LongMill MK2 48×30', 48, 30, 'gSender (grbl)', 'vcarve'],
+    ['longmill3-30', 'Sienci LongMill MK3 30×30', 32, 32, 'gSender (grbl)', 'vcarve'],
+    ['longmill3-48', 'Sienci LongMill MK3 48×30', 49, 32, 'gSender (grbl)', 'vcarve'],
+    ['xcarve', 'Inventables X-Carve (set your size)', 30, 30, 'Easel', 'easel'],
+    ['xcarve-pro', 'Inventables X-Carve Pro (set your size)', 48, 24, 'Easel', 'easel'],
+    ['genmitsu-3018', 'Genmitsu 3018 (set your size)', 11.8, 7, 'Candle / UGS (grbl)', 'vcarve'],
+    ['genmitsu-4040', 'Genmitsu 4040 (set your size)', 15.7, 15.7, 'Candle / UGS (grbl)', 'vcarve'],
+    ['shopbot-desktop', 'ShopBot Desktop (set your size)', 24, 18, 'ShopBot Control', 'vcarve'],
+    ['shopbot-max', 'ShopBot Desktop MAX (set your size)', 36, 24, 'ShopBot Control', 'vcarve'],
+    ['shopbot-prs', 'ShopBot PRS / PRSalpha 4×8', 96, 48, 'ShopBot Control', 'vcarve'],
+    ['avid-4848', 'Avid CNC PRO 4×4 (set your size)', 48, 48, 'Mach4', 'vcarve'],
+    ['avid-4896', 'Avid CNC PRO 4×8 (set your size)', 96, 48, 'Mach4', 'vcarve'],
+    ['axiom', 'Axiom (set your size)', 24, 24, 'Axiom / RichAuto', 'vcarve'],
+    ['laguna', 'Laguna (set your size)', 24, 36, 'Laguna controller', 'vcarve'],
+    ['shark', 'Next Wave CNC Shark (set your size)', 25, 25, 'Next Wave controller', 'vcarve'],
+    ['bobscnc', 'BobsCNC (set your size)', 24, 24, 'UGS (grbl)', 'vcarve'],
+    ['club', 'Club or makerspace machine (set your size)', 96, 48, 'Club controller', 'vcarve'],
+    ['other', 'Other machine (set your size)', 24, 24, 'Your controller', 'vcarve']
+  ].map(([id, name, X, Y, ctrl, sw]) => ({ id, name, X, Y, ctrl, sw }));
+
+  G.SOFTWARE = [
+    ['vcarve', 'Vectric VCarve Desktop / Pro'], ['aspire', 'Vectric Aspire'], ['cut2d', 'Vectric Cut2D'], ['cc', 'Carbide Create'],
+    ['easel', 'Easel'], ['fusion', 'Fusion 360'], ['carveco', 'Carveco'], ['other', 'Other CAM software']
+  ].map(([id, name]) => ({ id, name }));
+
+  // dial: approximate RPM at each number on the dial (from the router's manual); null = set RPM directly
+  G.SPINDLES = [
+    { id: 'makita', name: 'Makita RT0701C trim router (dial 1–6)', min: 10000, max: 30000, dial: [10000, 12000, 17000, 22000, 27000, 30000] },
+    { id: 'ccr', name: 'Carbide Compact Router (dial 1–6)', min: 10000, max: 30000, dial: [10000, 12000, 17000, 22000, 27000, 30000], dialNote: 'about: check your router' },
+    { id: 'dewalt611', name: 'DeWalt DWP611 trim router (dial 1–6)', min: 16000, max: 27000, dial: null },
+    { id: 'router65', name: 'Other 65 mm trim router', min: 10000, max: 30000, dial: null },
+    { id: 'vfd', name: 'Water- or air-cooled spindle (VFD) 1.5–2.2 kW', min: 8000, max: 24000, dial: null },
+    { id: 'hsd', name: 'Industrial spindle (ShopBot, Avid, club)', min: 7000, max: 18000, dial: null }
+  ];
+
+  // type: CL.feeds bit types
+  G.BITS = [
+    ['e18', '1/8" upcut end mill, 2 flute', 'endmill', 0.125, 2], ['e14', '1/4" upcut end mill, 2 flute', 'endmill', 0.25, 2],
+    ['d14', '1/4" downcut end mill, 2 flute', 'downcut', 0.25, 2], ['c14', '1/4" compression, 2 flute', 'compression', 0.25, 2],
+    ['c38', '3/8" compression, 2 flute', 'compression', 0.375, 2], ['c12', '1/2" compression, 2 flute', 'compression', 0.5, 2],
+    ['s14', '1/4" single flute (softwood, plastics)', 'endmill', 0.25, 1], ['b14', '1/4" ball nose', 'ballnose', 0.25, 2],
+    ['v60', '60° V-bit, 1/2"', 'vbit', 0.5, 2], ['v90', '90° V-bit, 1/2"', 'vbit', 0.5, 2]
+  ].map(([id, name, type, dia, fl]) => ({ id, name, type, dia, fl }));
+
+  G.HOLD = [['tabs', 'Tabs (parts stay in the sheet)'], ['screws', 'Screws or brads into the spoil board'], ['tape', 'Double-sided tape'], ['vacuum', 'Vacuum table'], ['clamps', 'Clamps or T-track hold-downs']].map(([id, name]) => ({ id, name }));
+  G.OPS = [['profile', 'Profile (cut out a part)'], ['pocket', 'Pocket or recess'], ['drill', 'Drill holes'], ['vcarve', 'V-carve or engrave']].map(([id, name]) => ({ id, name }));
+  // plan woods that aren't in the feeds table use their nearest neighbour
+  const MATMAP = { cedar: 'pine', birch: 'birchply', ply: 'birchply', hardboard: 'mdf', oak: 'redoak' };
+  G.MATERIALS = (CL ? CL.SPECIES : []).map(s => ({ id: s.id, name: s.name })).concat([{ id: 'cedar', name: 'Western red cedar' }, { id: 'hardboard', name: 'Hardboard' }]);
+  G.matFor = id => MATMAP[id] || id;
+
+  G.blank = () => ({ id: 'm' + Date.now().toString(36), name: 'My CNC', kind: 'mine', machine: 'shapeoko-xxl', X: 33, Y: 33, software: 'vcarve', spindle: 'makita', rpm: 18000, maxFeed: 200, bit: 'e14', hold: 'tabs', post: '', notes: '' });
+  G.machine = id => G.MACHINES.find(m => m.id === id) || G.MACHINES[G.MACHINES.length - 1];
+  G.bit = id => G.BITS.find(b => b.id === id) || G.BITS[1];
+  G.spindle = id => G.SPINDLES.find(s => s.id === id) || G.SPINDLES[3];
+  G.software = id => G.SOFTWARE.find(s => s.id === id) || G.SOFTWARE[0];
+
+  /* ---------- the recipe ---------- */
+  G.recipe = function (pr, o) {
+    const b = G.bit(o.bit || pr.bit), sp = G.spindle(pr.spindle), op = o.op || 'profile', T = +o.T || 0.75, mat = G.matFor(o.material || 'maple');
+    const rpmIn = Math.max(sp.min, Math.min(sp.max, +pr.rpm || 18000));
+    const f = CL.feeds({ species: mat, bit: op === 'vcarve' ? 'vbit' : b.type, dia: op === 'vcarve' ? 0.5 : b.dia, flutes: b.fl, rpm: rpmIn, maxFeed: +pr.maxFeed || 0 });
+    const rpm = Math.max(sp.min, Math.min(sp.max, f.rpm));
+    let dial = null; if (sp.dial) { let bi = 0; sp.dial.forEach((v, i) => { if (Math.abs(v - rpm) < Math.abs(sp.dial[bi] - rpm)) bi = i; }); dial = bi + 1; }
+    const r = { bit: b, op, T, material: mat, rpm, dial, feed: f.feed, plunge: f.plunge, passDepth: f.passDepth, stepover: f.stepover, note: f.note, lines: [] };
+    if (op === 'profile') {
+      const depth = T + 0.015; r.cutDepth = depth; r.passes = Math.ceil(depth / f.passDepth - 1e-9);
+      if (pr.hold === 'tabs') { r.tabH = Math.max(0.0625, Math.min(0.25, Math.round(T * 0.3 * 16) / 16)); r.tabW = b.dia >= 0.375 ? 0.5 : 0.375; }
+      r.lines.push(`Cut depth ${frac(depth)} (stock + 1/64") in ${r.passes} pass${r.passes > 1 ? 'es' : ''} of about ${frac(depth / r.passes)}`);
+      if (r.tabH) r.lines.push(`Tabs ${frac(r.tabH)} thick × ${frac(r.tabW)} long, 2 on small parts, 4 on big ones`);
+      r.lines.push('Outside profiles cut outside the line, inside profiles (slots, cut-outs) inside it; cut the insides first');
+    } else if (op === 'pocket') {
+      r.lines.push(`Stepover ${f.stepover}% (${frac(b.dia * f.stepover / 100)}), pass depth ${frac(f.passDepth)}`);
+      r.lines.push('Clear the pocket, then a finishing pass around the wall if your software offers one');
+    } else if (op === 'drill') {
+      r.peck = Math.max(0.0625, Math.round(b.dia * 16) / 16);
+      r.lines.push(`Holes bigger than the bit: spiral or pocket them with the end mill. Smaller holes: drill (peck ${frac(r.peck)}) or mark the centre and drill on the drill press`);
+    } else {
+      r.feed = Math.round(f.feed * 0.6); r.plunge = Math.round(f.plunge * 0.6);
+      r.lines.push('V-carve: let the software set the depth from the bit angle; flat depth 1/8" for big letters');
+    }
+    if (b.type === 'compression' && op === 'profile') r.lines.push('Compression bit: make the first pass at least the up-cut length (about 1/4") so the top edge stays clean');
+    if (f.note) r.lines.push(f.note);
+    return r;
+  };
+
+  /* ---------- share a machine as a link ---------- */
+  const KEYS = ['name', 'kind', 'machine', 'X', 'Y', 'software', 'spindle', 'rpm', 'maxFeed', 'bit', 'hold', 'post', 'notes'];
+  const b64e = s => (typeof btoa !== 'undefined' ? btoa(unescape(encodeURIComponent(s))) : Buffer.from(s, 'utf8').toString('base64')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const b64d = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return typeof atob !== 'undefined' ? decodeURIComponent(escape(atob(s))) : Buffer.from(s, 'base64').toString('utf8'); };
+  G.encode = pr => b64e(JSON.stringify(KEYS.map(k => pr[k])));
+  G.decode = str => { try { const a = JSON.parse(b64d(str)); if (!Array.isArray(a)) return null; const pr = G.blank(); KEYS.forEach((k, i) => { if (a[i] !== undefined && a[i] !== null) pr[k] = a[i]; });
+    pr.name = String(pr.name || 'Shared CNC').slice(0, 60); pr.notes = String(pr.notes || '').slice(0, 400); pr.post = String(pr.post || '').slice(0, 80);
+    pr.X = Math.max(4, Math.min(240, +pr.X || 24)); pr.Y = Math.max(4, Math.min(240, +pr.Y || 24)); pr.rpm = Math.max(1000, Math.min(60000, +pr.rpm || 18000)); pr.maxFeed = Math.max(10, Math.min(2000, +pr.maxFeed || 200));
+    if (!G.MACHINES.some(m => m.id === pr.machine)) pr.machine = 'other'; if (!G.BITS.some(b => b.id === pr.bit)) pr.bit = 'e14'; if (!G.SPINDLES.some(s => s.id === pr.spindle)) pr.spindle = 'router65'; if (!G.SOFTWARE.some(s => s.id === pr.software)) pr.software = 'vcarve'; if (!G.HOLD.some(h => h.id === pr.hold)) pr.hold = 'tabs'; pr.kind = pr.kind === 'club' ? 'club' : 'mine';
+    pr.id = 'm' + Date.now().toString(36); return pr; } catch (e) { return null; } };
+  G.link = (pr, base) => (base || 'https://app.grainandkerf.com/') + '#cnc-add=' + G.encode(pr);
+
+  /* ---------- the README that goes in the download ---------- */
+  G.recipeText = (r, label) => `${label}\r\n    ${r.bit.name} · ${r.rpm.toLocaleString('en-US')} RPM${r.dial ? ' (router dial ' + r.dial + ')' : ''} · feed ${r.feed} in/min · plunge ${r.plunge} in/min${r.passDepth ? ' · pass depth ' + frac(r.passDepth) : ''}\r\n` + r.lines.map(l => '    - ' + l).join('\r\n');
+  G.steps = function (pr) {
+    const sw = pr.software, m = G.machine(pr.machine), post = pr.post || `the one for ${m.name.replace(/ \(set your size\)/, '')} in inches`;
+    const V = ['Job Setup: single sided, size from the file (or your stock), thickness = your measured stock, units inches, XY datum to match how you zero the machine.',
+      'File > Import Vectors: pick the DXF. Keep the layers.',
+      'Select the INSIDE_PROFILE vectors: Profile Toolpath, Machine Vectors Inside. Then POCKET_PARTIAL: Pocket Toolpath at the depth in the list below. DRILL: Drilling Toolpath, or skip and drill by hand.',
+      'Select OUTSIDE_PROFILE: Profile Toolpath, Outside, with Tabs. Leave LAYOUT_NO_CUT and STOCK alone.',
+      'In each toolpath, edit the tool from your Tool Database and set Spindle Speed, Feed Rate, Plunge Rate and Pass Depth from the recipes below.',
+      `Preview the toolpaths, then Save Toolpath(s) with post-processor ${post}.`];
+    const C = ['New design: set stock size and thickness, units inches.', 'Import the SVG or DXF.', 'Contour toolpath on OUTSIDE_PROFILE (outside), with tabs; contour inside on INSIDE_PROFILE; pocket on POCKET_PARTIAL to the depth listed; drill or hand-drill DRILL.', 'Set the feeds and speeds from the recipes below in the tool settings.', 'Simulate, then save the G-code and run it in Carbide Motion.'];
+    const E = ['Import the SVG (Import > SVG).', 'Set material and thickness to your measured stock, and the bit to match the recipe.', 'Set each path: OUTSIDE_PROFILE = outline, cut outside path, full depth; INSIDE_PROFILE = outline, cut inside; POCKET_PARTIAL = fill at the depth listed. Delete LAYOUT_NO_CUT.', 'Add tabs, set Cut Settings (feed, plunge, depth per pass) from the recipes below, preview, carve.'];
+    const F = ['New design: Insert > DXF (inches).', 'Manufacture: 2D Contour on OUTSIDE_PROFILE (with tabs) and INSIDE_PROFILE, 2D Pocket on POCKET_PARTIAL, Drill on DRILL.', 'Set feeds, speeds and multiple depths from the recipes below.', `Simulate, then Post Process with ${post}.`];
+    return sw === 'cc' ? C : sw === 'easel' ? E : sw === 'fusion' ? F : sw === 'cut2d' || sw === 'aspire' || sw === 'vcarve' ? V : ['Import the DXF or SVG and keep the layers.', 'Profile OUTSIDE_PROFILE outside with tabs, INSIDE_PROFILE inside, pocket POCKET_PARTIAL, drill DRILL. Skip LAYOUT_NO_CUT and STOCK.', 'Use the feeds and speeds from the recipes below.', `Post-process for ${m.ctrl}.`];
+  };
+  G.readme = function (pr, plan, mats, tooBig) {
+    const m = G.machine(pr.machine), sp = G.spindle(pr.spindle), sw = G.software(pr.software), b = G.bit(pr.bit);
+    const out = [`${plan.name}: CNC files for ${pr.name}`, '', `Machine: ${m.name.replace(/ \(set your size\)/, '')}, cut area ${frac(+pr.X)} x ${frac(+pr.Y)}`, `Software: ${sw.name}   Controller: ${m.ctrl}   Spindle: ${sp.name}`, `Bit: ${b.name}   Hold-down: ${(G.HOLD.find(h => h.id === pr.hold) || {}).name || ''}`];
+    if (pr.notes) out.push(`Notes: ${pr.notes}`);
+    out.push('', `STEPS IN ${sw.name.toUpperCase()}`); G.steps(pr).forEach((s, i) => out.push(`  ${i + 1}. ${s}`));
+    out.push('', 'RECIPES FOR THIS PLAN (starting points: listen to the cut and adjust)');
+    for (const x of mats) { out.push(G.recipeText(G.recipe(pr, { bit: pr.bit, material: x.material, op: 'profile', T: x.T }), `  ${x.label}, profile cut:`)); if (x.pocket) out.push(G.recipeText(G.recipe(pr, { bit: pr.bit, material: x.material, op: 'pocket', T: x.T }), `  ${x.label}, pockets:`)); }
+    if (tooBig.length) out.push('', `TOO BIG FOR THIS MACHINE'S ${frac(+pr.X)} x ${frac(+pr.Y)} CUT AREA (cut these on the table saw, or tile them in your software):`, ...tooBig.map(s => '  ' + s));
+    return out;
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = G; else root.GKCNC = G;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/*
  * cutplan.js — optimized cutting plans and full-size printable templates for Grain & Kerf plans.
  * Pure JavaScript, no DOM. Needs CL (cnclaser-core.js) for CL.pdf, CL.wrap, CL.textW, CL.SPECIES.
  * Units: inches. Boards are drawn with their length along x and width along y.
@@ -1831,6 +2001,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
   const CP = {};
   const SH = root.GKSHAPES || (typeof require !== 'undefined' ? require('./shapes.js') : null);
   CP.shape = (plan, q) => SH ? SH.get(plan.id, q.name, +q.L, +q.W) : null;
+  const GC = () => root.GKCNC || (typeof require !== 'undefined' ? require('./cncprofiles.js') : null);
   const EPS = 1e-6, KERF = 0.125;
 
   /* ---------- formatting ---------- */
@@ -2035,7 +2206,10 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
   const toLayers = lay => Object.keys(LAY).filter(k => lay[k]).map(k => ({ name: LAY[k][0], lb: LAY[k][1], shapes: lay[k] }));
   CP.cnc = function (plan, o) {
     o = Object.assign({ bit: 0.25, spacing: 0.375, margin: 0.5 }, o || {});
-    const files = [], seen = new Set(), notes = [];
+    const pr = o.profile, gk = pr ? GC() : null;
+    if (pr && gk) { o.bit = gk.bit(pr.bit).dia; o.spacing = Math.max(0.25, o.bit + 0.125); }
+    const bed = pr ? { L: Math.max(+pr.X, +pr.Y), W: Math.min(+pr.X, +pr.Y) } : null;
+    const files = [], seen = new Set(), notes = [], tooBig = [];
     let n = 0;
     for (const q of plan.parts) {
       if (seen.has(q.name)) continue; seen.add(q.name); n++;
@@ -2043,12 +2217,16 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
       const base = `parts/${String(n).padStart(2, '0')}-${slugify(q.name)}-${+(+q.T).toFixed(3)}in-make-${q.qty}`;
       files.push({ name: base + '.dxf', text: CL.toDXF(L, W, lay) }, { name: base + '.svg', text: CL.toSVG(L, W, lay, { title: `${plan.name}: ${q.name} (${frac(L)} x ${frac(W)} x ${frac(+q.T)}, make ${q.qty})` }) });
       for (const h of (sh && sh.holes) || []) if (/deep/i.test(h.label || '')) notes.push(`${q.name}: ${h.label}`);
+      if (bed && !((L <= bed.L && W <= bed.W) || (L <= bed.W && W <= bed.L))) tooBig.push(`${q.name} (${frac(L)} x ${frac(W)}, make ${q.qty})`);
     }
     // nested layouts for sheet goods, spaced for a router bit and kept off the sheet edge
     const cp = o.cutPlan || CP.plan(plan);
     for (const g of cp.groups.filter(g => g.kind === 'sheet')) {
       const pieces = g.boards.flatMap(b => b.items.map(it => ({ key: it.key, name: it.name, L: it.rot ? it.W : it.L, W: it.rot ? it.L : it.W, rot: !(plan.parts.find(p => p.name === it.name) || {}).grain, sh: it.sh, oL: it.oL, oW: it.oW })));
-      const opts = SHEETS.map(([W, L, label]) => ({ W: W - 2 * o.margin, L, label, sW: W }));
+      const seenO = new Set(), opts = SHEETS.map(([W, L, label]) => { if (!bed) return { W: W - 2 * o.margin, L, label, sW: W };
+        const L2 = Math.min(L, bed.L), W2 = Math.min(W, bed.W); return { W: W2 - 2 * o.margin, L: L2, sW: W2, label: L2 < L || W2 < W ? `${frac(L2)} x ${frac(W2)} blank cut to fit the machine` : label }; })
+        .filter(x => { const k = x.L + 'x' + x.sW; if (seenO.has(k)) return false; seenO.add(k); return true; });
+      if (bed) { const fit = p => (p.L <= opts[opts.length - 1].L - 2 * o.margin && p.W <= opts[opts.length - 1].W) || (p.rot && p.W <= opts[opts.length - 1].L - 2 * o.margin && p.L <= opts[opts.length - 1].W); const big = pieces.filter(p => !fit(p)); if (big.length) { for (let i = pieces.length - 1; i >= 0; i--) if (!fit(pieces[i])) pieces.splice(i, 1); } if (!pieces.length) continue; }
       const res = packBest(pieces, opts, o.spacing + o.bit, 2 * o.margin, false);
       if (!res) continue;
       res.boards.forEach((b, i) => {
@@ -2064,7 +2242,14 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
       });
     }
     const T = plan.parts.map(q => `  ${q.name}: ${frac(+q.L)} x ${frac(+q.W)} x ${frac(+q.T)}, make ${q.qty}`).join('\r\n');
-    files.unshift({ name: 'README.txt', text: [
+    let head = [];
+    if (pr && gk) {
+      const mats = [], mk = new Set();
+      for (const q of plan.parts) { const sheet = /^(ply|mdf|hardboard)$/.test(q.m), sp = sheet ? (q.m === 'ply' ? 'birchply' : q.m) : /^\d+x\d+$/.test(q.m) ? (q.sp || 'pine') : (q.sp || plan.wood), k = sp + '|' + q.T; if (mk.has(k)) continue; mk.add(k);
+        const sh = CP.shape(plan, q); mats.push({ material: sp, T: +q.T, label: `${frac(+q.T)} ${sheet ? MAT[q.m] : spName(sp)}`, pocket: !!(sh && (sh.holes || []).some(h => /deep/i.test(h.label || ''))) }); }
+      head = gk.readme(pr, plan, mats, tooBig).concat(['', '------------------------------------------------------------', '']);
+    }
+    files.unshift({ name: 'README.txt', text: head.concat([
       `${plan.name} - CNC files from Grain & Kerf (${o.site || 'grainandkerf.com'})`, '',
       'All files are 1:1 in INCHES, one DXF and one SVG of each, so they open in any woodworking CNC software:',
       '  Vectric VCarve / Aspire / Cut2D (ShopBot, Axiom, Avid, Laguna, CNC Shark, Onefinity, Mach3/4, any machine with a Vectric post)',
@@ -2087,7 +2272,8 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
       '  Narrow features (like featherboard fingers or saw kerfs) are on LAYOUT_NO_CUT: cut those on the bandsaw.', '',
       'PARTIAL-DEPTH HOLES', notes.length ? notes.map(s => '  ' + s).join('\r\n') : '  none', '',
       'CUT LIST (finished sizes)', T, '',
-      'Check every size against your own stock and your machine before cutting. Work safely: hold-downs, hearing and eye protection, and never leave a running machine.'].join('\r\n') });
+      'Check every size against your own stock and your machine before cutting. Work safely: hold-downs, hearing and eye protection, and never leave a running machine.']).join('\r\n') });
+    files.tooBig = tooBig;
     return files;
   };
 
@@ -5256,6 +5442,7 @@ function showPlan(p) { if (!CUR || CUR.id !== p.id) $('explode').value = 0; CUR 
     <div class="scroll"><table class="stack plan-cl"><thead><tr><th>Part</th><th class="r">Qty</th><th class="r">Length</th><th class="r">Width</th><th class="r">Thick</th><th>Material</th><th>Grain</th></tr></thead><tbody>${rows}</tbody></table></div>
     </div>
     ${cutPlanHTML(p, cp)}
+    ${cncCardHTML(p)}
     <div><h2 style="font-size:28px;margin-bottom:8px">Tools</h2><p style="margin:0">${p.tools.map(esc).join(' · ')}</p></div>
     ${toolsFor(p).length ? `<div class="before"><b>Before you start: read the safety guide for each power tool in this build</b><div class="chips">${toolsFor(p).map(t => `<a href="#safety-${t.id}">⚠ ${esc(t.name)}</a>`).join('')}</div><span class="note" style="color:inherit">Safety glasses and hearing protection for every powered step. Dust protection when sanding or routing.</span></div>` : ''}
     <div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="font-size:28px">Steps</h2><button type="button" class="sm" onclick="document.getElementById('pBuildMode').click()">▶ Build mode</button></div>
@@ -5263,7 +5450,7 @@ function showPlan(p) { if (!CUR || CUR.id !== p.id) $('explode').value = 0; CUR 
     <ol class="checks">${p.steps.map((t, i) => `<li class="${prog[i] ? 'done' : ''}"><input type="checkbox" data-st="${i}" ${prog[i] ? 'checked' : ''} aria-label="Step ${i + 1} done"><span><b>${i + 1}.</b> ${esc(t)}</span></li>`).join('')}</ol></div>`;
   $('planBody').querySelector('.checks').onchange = e => { const i = +e.target.dataset.st; const a = S.progress[p.id] = (S.progress[p.id] || []).slice(); a[i] = e.target.checked; persist(); showPlan(p); };
   $('pBuilt').onclick = () => openUse(p); $('pBuildMode').onclick = () => openBM(p);
-  $('pTpl').onclick = () => openTpl(p); $('pCncAll').onclick = () => cncAll(p); $('planBody').querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => openTpl(p));
+  $('pTpl').onclick = () => openTpl(p); $('pCncAll').onclick = () => cncAll(p); wireCnc(p); $('planBody').querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => openTpl(p));
   $('pPdf').onclick = () => { const b = planPDF(p), n = slug(p.name) + '-plan.pdf'; deliver(n, b, [], ['Open the PDF and print it on Letter paper. Tick the boxes as you work.']); };
   if ($('pToCnc')) $('pToCnc').onclick = () => { S.parts = sheetParts(p); S.plan = PLANS[p.id] ? p.id : 'custom'; S.jobName = p.name; S.sheet = 0; syncCutInputs(); persist(); location.hash = 'cut'; toast('Sheet parts loaded'); };
   if ($('pToEng')) $('pToEng').onclick = () => { S.design = Object.assign({ preset: p.engrave }, JSON.parse(JSON.stringify(PRESETS[p.engrave]))); syncDesignInputs(); persist(); location.hash = 'engrave'; };
@@ -5504,11 +5691,85 @@ function printPDF(bytes, name) {
 }
 
 const CNC_STEPS = ['Unzip the download. parts/ has one DXF and SVG per part with its real shape; sheet-layouts/ has the plywood and MDF parts nested on sheets.', 'Import the DXF (VCarve, Aspire, Carbide Create, Fusion 360, ShopBot) or the SVG (Easel for X-Carve, Carbide Create, LightBurn). Everything is 1:1 in inches.', 'Make toolpaths by layer: INSIDE_PROFILE first (inside the line), POCKET_PARTIAL to the depth in README.txt, DRILL at the hole centres, then OUTSIDE_PROFILE (outside the line) with tabs. Skip LAYOUT_NO_CUT and STOCK.', 'Set feeds and speeds for your bit and wood in the Calculators tab, measure your stock, and run an air pass first.'];
-function cncAll(p) { const files = CP.cnc(p, { cutPlan: cutPlanFor(p), site: 'grainandkerf.com' }); deliver(slug(p.name) + '-cnc-files.zip', CL.zip(files), files.filter(f => f.name === 'README.txt'), CNC_STEPS); }
+function cncAll(p) { const pr = activeCnc(), files = CP.cnc(p, { cutPlan: cutPlanFor(p), site: 'grainandkerf.com', profile: pr }); deliver(slug(p.name) + (pr ? '-' + slug(pr.name) : '') + '-cnc-files.zip', CL.zip(files), files.filter(f => f.name === 'README.txt'), CNC_STEPS); }
 $('tplCnc').onclick = () => { $('tplDlg').close(); cncAll(TPLP); };
+
 $('tplX').onclick = () => $('tplDlg').close();
 $('tplPrint').onclick = () => { if (!$('tplCut').checked && !TPLS.some(t => t.on)) return toast('Pick something to print'); const b = tplPDF(); $('tplDlg').close(); printPDF(b, slug(TPLP.name) + '-templates.pdf'); };
 $('tplDl').onclick = () => { if (!$('tplCut').checked && !TPLS.some(t => t.on)) return toast('Pick something to print'); const b = tplPDF(); $('tplDlg').close(); deliver(slug(TPLP.name) + '-cutting-plan-and-templates.pdf', b, [], ['Print it on Letter paper at 100% ("Actual size"), not "Fit to page".', 'Check the 3-inch ruler at the bottom of the first template page with a tape measure.', 'Trim along the dashed lines, line up the + marks and tape multi-page templates together.', 'Stick each template to the wood with the grain arrow along the grain, cut just outside the line and sand to it.']); };
+
+/* ---------- my CNC machines (personal or club), recipes and machine links ---------- */
+if (!Array.isArray(S.cncs)) S.cncs = [];
+const optL = (list, val) => list.map(x => `<option value="${esc(String(x.id))}"${String(x.id) === String(val) ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
+const activeCnc = () => S.cncs.find(m => m.id === S.cncActive) || S.cncs[0] || null;
+const FEEDL = [60, 80, 100, 120, 150, 175, 200, 250, 300, 400, 500, 600, 800, 1000].map(v => ({ id: v, name: v + ' in/min' }));
+function rpmOpts(spId, val) { const sp = GKCNC.spindle(spId);
+  const vals = sp.dial ? sp.dial.map((v, i) => ({ id: v, name: `Dial ${i + 1} (about ${v.toLocaleString()} RPM)` })) : [6000, 7000, 8000, 10000, 12000, 14000, 16000, 18000, 20000, 22000, 24000, 27000, 30000].filter(v => v >= sp.min && v <= sp.max).map(v => ({ id: v, name: v.toLocaleString() + ' RPM' }));
+  const best = vals.reduce((a, b) => Math.abs(b.id - val) < Math.abs(a.id - val) ? b : a, vals[0]); return optL(vals, best.id); }
+const nearest = (list, v) => list.reduce((a, b) => Math.abs(b.id - v) < Math.abs(a.id - v) ? b : a, list[0]).id;
+let CNE = null, CNE_NEW = false;
+function openCnc(pr, isNew, shared) {
+  CNE = Object.assign({}, pr); CNE_NEW = !!(isNew || shared);
+  $('cncT').textContent = shared ? `Add “${pr.name}” to your machines?` : isNew ? 'Add a CNC machine' : 'Edit ' + pr.name;
+  $('cncIntro').textContent = shared ? 'Someone shared this machine with you. Check the settings, then save it: every plan’s CNC files and recipes will be set up for it.' : 'Pick your machine from the lists. Every plan’s CNC files and cutting recipes will be set up for it. Clubs can share one link so every member gets the club machine.';
+  $('cnName').value = pr.name; $('cnKind').value = pr.kind;
+  $('cnMachine').innerHTML = optL(GKCNC.MACHINES, pr.machine); $('cnX').value = pr.X; $('cnY').value = pr.Y;
+  $('cnSw').innerHTML = optL(GKCNC.SOFTWARE, pr.software); $('cnSp').innerHTML = optL(GKCNC.SPINDLES, pr.spindle); $('cnRpm').innerHTML = rpmOpts(pr.spindle, pr.rpm);
+  $('cnMax').innerHTML = optL(FEEDL, nearest(FEEDL, pr.maxFeed)); $('cnBit').innerHTML = optL(GKCNC.BITS, pr.bit); $('cnHold').innerHTML = optL(GKCNC.HOLD, pr.hold);
+  $('cnPost').value = pr.post || ''; $('cnNotes').value = pr.notes || ''; $('cnDel').hidden = CNE_NEW; $('cnMsg').textContent = '';
+  $('cncDlg').showModal();
+}
+function readCnc() { return Object.assign({}, CNE, { name: $('cnName').value.trim() || 'My CNC', kind: $('cnKind').value, machine: $('cnMachine').value, X: Math.max(4, Math.min(240, num($('cnX').value) || 24)), Y: Math.max(4, Math.min(240, num($('cnY').value) || 24)),
+  software: $('cnSw').value, spindle: $('cnSp').value, rpm: +$('cnRpm').value, maxFeed: +$('cnMax').value, bit: $('cnBit').value, hold: $('cnHold').value, post: $('cnPost').value.trim(), notes: $('cnNotes').value.trim() }); }
+$('cnMachine').onchange = () => { const m = GKCNC.machine($('cnMachine').value); $('cnX').value = m.X; $('cnY').value = m.Y;
+  if (/^shopbot|^avid|^club/.test(m.id)) { $('cnSp').value = 'hsd'; $('cnRpm').innerHTML = rpmOpts('hsd', 16000); $('cnMax').value = nearest(FEEDL, 300); } };
+$('cnSp').onchange = () => { $('cnRpm').innerHTML = rpmOpts($('cnSp').value, +$('cnRpm').value || 18000); };
+$('cnX2').onclick = () => $('cncDlg').close();
+$('cnSave').onclick = () => { const pr = readCnc(), i = S.cncs.findIndex(m => m.id === pr.id); if (i >= 0) S.cncs[i] = pr; else S.cncs.push(pr); S.cncActive = pr.id; persist(); try { localStorage.setItem('cnclaser.state', JSON.stringify(S)); } catch (e) {} $('cncDlg').close(); toast('Saved ' + pr.name); cncRefresh(); };
+$('cnDel').onclick = () => { S.cncs = S.cncs.filter(m => m.id !== CNE.id); if (S.cncActive === CNE.id) S.cncActive = S.cncs[0] ? S.cncs[0].id : null; persist(); $('cncDlg').close(); toast('Removed'); cncRefresh(); };
+const shareBase = () => /grainandkerf\.com$/.test(location.hostname) ? location.origin + location.pathname : 'https://app.grainandkerf.com/';
+async function shareCnc(pr) { const url = GKCNC.link(pr, shareBase()); try { await navigator.clipboard.writeText(url); toast('Link copied: send it to anyone who uses this machine'); return url; } catch (e) { return url; } }
+$('cnShare').onclick = async () => { const url = await shareCnc(readCnc()); $('cnMsg').innerHTML = `Share this link: <input readonly value="${esc(url)}" onclick="this.select()" style="width:100%">`; };
+function cncRefresh() { if (CUR && !$('v-plan').hidden) showPlan(CUR); renderCalcRecipe(); }
+
+function planMats(p) { const out = [], seen = new Set();
+  for (const q of p.parts) { const sheet = isSheet(q.m), sp = sheet ? (q.m === 'ply' ? 'birchply' : q.m) : isDim(q.m) ? (q.sp || 'pine') : (q.sp || p.wood), k = sp + '|' + q.T; if (seen.has(k)) continue; seen.add(k);
+    out.push({ id: k, material: sp, T: +q.T, name: `${CP.frac(+q.T)} ${sheet ? (q.m === 'ply' ? 'plywood' : q.m === 'mdf' ? 'MDF' : 'hardboard') : isDim(q.m) ? q.m.replace('x', '×') + ' ' + spName(sp).toLowerCase() : spName(sp)}` }); }
+  return out; }
+function recipeHTML(r) { const f = v => CP.frac(v);
+  const cells = [['Speed', r.dial ? `Dial ${r.dial}` : r.rpm.toLocaleString() + ' RPM', r.dial ? `about ${r.rpm.toLocaleString()} RPM` : ''], ['Feed', r.feed + ' in/min'], ['Plunge', r.plunge + ' in/min']];
+  if (r.passDepth) cells.push(['Pass depth', f(r.passDepth)]); if (r.passes) cells.push(['Passes', String(r.passes), 'to ' + f(r.cutDepth)]); if (r.tabH) cells.push(['Tabs', f(r.tabH) + ' thick', f(r.tabW) + ' long']); if (r.op === 'pocket') cells.push(['Stepover', r.stepover + '%']);
+  return `<div class="rcp">${cells.map(([a, b, c]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b>${c ? `<span>${esc(c)}</span>` : ''}</div>`).join('')}</div><ul class="rcpl">${r.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`; }
+function cncCardHTML(p) {
+  const pr = activeCnc(), mats = planMats(p);
+  if (!pr) return `<div class="cnccard"><h2 style="font-size:28px">Cut it on your CNC</h2><p style="margin:0">Add your CNC (or your club's) once: pick the machine, router, bit and software from the lists, and every plan gets cutting recipes and files set up for it.</p><div class="btns"><button class="pri" type="button" data-cnc-add="1">+ Add my CNC machine</button><button type="button" data-cnc-dl="1">Download general CNC files</button></div></div>`;
+  return `<div class="cnccard"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="font-size:28px">Cut it on your CNC</h2><div class="btns"><button type="button" class="sm" data-cnc-edit="1">Edit machine</button><button type="button" class="sm" data-cnc-share="1">Share machine link</button></div></div>
+    <div class="row"><label>Machine<select id="pcMach">${optL(S.cncs, pr.id)}<option value="__add">+ Add a machine…</option></select></label><label>Bit<select id="pcBit">${optL(GKCNC.BITS, pr.bit)}</select></label><label>Material<select id="pcMat">${optL(mats, mats[0] && mats[0].id)}</select></label><label>Job<select id="pcOp">${optL(GKCNC.OPS, 'profile')}</select></label></div>
+    <div id="pcOut" aria-live="polite"></div><div id="pcWarn"></div>
+    ${pr.notes ? `<p class="note"><b>${esc(pr.name)}:</b> ${esc(pr.notes)}</p>` : ''}
+    <div class="btns"><button class="pri" type="button" data-cnc-dl="1">Download CNC files for ${esc(pr.name)}</button></div>
+    <p class="note">The download has a DXF and SVG of every part, sheets nested to fit this machine, and step-by-step ${esc(GKCNC.software(pr.software).name)} instructions with these recipes.</p></div>`;
+}
+function wireCnc(p) {
+  const root = $('planBody'); root.querySelectorAll('[data-cnc-add]').forEach(b => b.onclick = () => openCnc(GKCNC.blank(), true));
+  root.querySelectorAll('[data-cnc-dl]').forEach(b => b.onclick = () => cncAll(p)); root.querySelectorAll('[data-cnc-edit]').forEach(b => b.onclick = () => openCnc(activeCnc(), false));
+  root.querySelectorAll('[data-cnc-share]').forEach(b => b.onclick = () => shareCnc(activeCnc()));
+  if (!$('pcMach')) return;
+  const upd = () => { const pr = activeCnc(), m = planMats(p).find(x => x.id === $('pcMat').value) || planMats(p)[0];
+    $('pcOut').innerHTML = recipeHTML(GKCNC.recipe(pr, { bit: $('pcBit').value, material: m.material, op: $('pcOp').value, T: m.T }));
+    const L = Math.max(pr.X, pr.Y), W = Math.min(pr.X, pr.Y), big = [...new Set(p.parts.filter(q => !((q.L <= L && q.W <= W) || (q.L <= W && q.W <= L))).map(q => q.name))];
+    $('pcWarn').innerHTML = big.length ? `<p class="cncwarn"><b>Bigger than ${esc(pr.name)}'s ${esc(CP.frac(pr.X))} × ${esc(CP.frac(pr.Y))} cut area:</b> ${esc(big.join(', '))}. Cut these on the table saw (see the cutting plan), or tile them in your software.</p>` : ''; };
+  $('pcMach').onchange = () => { if ($('pcMach').value === '__add') { $('pcMach').value = activeCnc().id; return openCnc(GKCNC.blank(), true); } S.cncActive = $('pcMach').value; persist(); showPlan(p); };
+  $('pcBit').onchange = upd; $('pcMat').onchange = upd; $('pcOp').onchange = upd; upd();
+}
+function renderCalcRecipe() { if (!$('rMach')) return;
+  const pr = activeCnc() || GKCNC.blank(), mats = GKCNC.MATERIALS;
+  if (!$('rMach').dataset.init) { $('rBit').innerHTML = optL(GKCNC.BITS, pr.bit); $('rMat').innerHTML = optL(mats, S.f.species || 'maple'); $('rOp').innerHTML = optL(GKCNC.OPS, 'profile'); $('rMach').dataset.init = 1;
+    ['rBit', 'rMat', 'rOp', 'rT'].forEach(id => $(id).onchange = renderCalcRecipe);
+    $('rMach').onchange = () => { if ($('rMach').value === '__add') return openCnc(GKCNC.blank(), true); if ($('rMach').value !== '__none') { S.cncActive = $('rMach').value; persist(); $('rBit').value = activeCnc().bit; } renderCalcRecipe(); }; }
+  $('rMach').innerHTML = (S.cncs.length ? optL(S.cncs, pr.id) : '<option value="__none">Typical trim-router machine</option>') + '<option value="__add">+ Add a machine…</option>';
+  $('rOut').innerHTML = recipeHTML(GKCNC.recipe(pr, { bit: $('rBit').value, material: $('rMat').value, op: $('rOp').value, T: +$('rT').value })) + (S.cncs.length ? '' : '<p class="note">Add your machine for settings that match its router and max feed.</p>');
+}
 /* ---------- build your own plan ---------- */
 const BDEF = { tpl: 'cabinet', name: 'My bookcase', W: 30, H: 48, D: 12, shelves: 3, kick: true, back: true, doors: 0, wood: 'birchply', room: 'living', leg: 1.75, apronH: 4, topT: 1, over: 1.5, twood: 'whiteoak' };
 S.build = Object.assign({}, BDEF, S.build || {});
@@ -5842,7 +6103,9 @@ function renderSafety(focus) {
 const toolsFor = p => WP.SAFETY.filter(t => (p.tools || []).some(x => t.match.test(x)) || (t.id === 'cnc' && p.parts.some(x => isSheet(x.m)) && (p.tools || []).some(x => /cnc/i.test(x))));
 /* ---------- routing ---------- */
 const VIEWS = ['plans', 'plan', 'board', 'wood', 'cut', 'engrave', 'calc', 'inv', 'safety', 'finishes', 'library']; let BD = null;
-function route() { const h = location.hash.slice(1); let v = VIEWS.includes(h) ? h : 'plans';
+function route() { let h = location.hash.slice(1);
+  if (h.startsWith('cnc-add=')) { const pr = GKCNC.decode(h.slice(8)); h = 'plans'; try { history.replaceState(null, '', location.pathname + location.search + '#plans'); } catch (e) {} if (pr) setTimeout(() => openCnc(pr, true, true), 250); else toast('That machine link looks broken'); }
+  let v = VIEWS.includes(h) ? h : 'plans';
   if (h.startsWith('room-')) { const r = h.slice(5); if (WP.ROOMS.some(x => x[0] === r)) { S.cat = r; persist(); } }
   if (h.startsWith('plan-')) { v = 'plan'; renderPlan(h.slice(5)); }
   if (h === 'safety' || h.startsWith('safety-')) { v = 'safety'; renderSafety(h.slice(7)); }
@@ -5853,6 +6116,7 @@ function route() { const h = location.hash.slice(1); let v = VIEWS.includes(h) ?
   for (const x of VIEWS) $('v-' + x).hidden = x !== v;
   appVid(v);
   if (v === 'inv' && window.renderTools) renderTools();
+  if (v === 'calc') renderCalcRecipe();
   if (v === 'board') { if (!BD && window.GKBoard) BD = GKBoard.mount($('boardMount'), { load: () => S.board, save: x => { S.board = x; persist(); }, planLink: id => '#plan-' + id }); else if (BD) BD.redraw(); }
   const vv = h === 'build' ? 'build' : v;
   for (const a of $('nav').querySelectorAll('a')) { if (a.dataset.v.split(' ').includes(vv)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
