@@ -98,7 +98,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font
 td{padding:3px 4px}td input{min-height:38px;padding:6px 8px}td.n input{text-align:right}
 .parts td:first-child{min-width:130px}.parts td.n{width:84px}.parts td.q{width:58px}
 .note{font-size:14px;color:var(--mute);margin:0}
-.cnccard{display:grid;gap:12px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--panel)}.cnccard .row{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.rcp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.rcp div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.rcp span{display:block;font-size:13px;color:var(--mute)}.rcp b{font-size:20px;font-family:'Barlow Semi Condensed',Barlow,sans-serif}.rcpl{margin:0;padding-left:18px;font-size:15px}.cncwarn{border-left:4px solid var(--cut);padding:6px 10px;font-size:15px;background:var(--bg);border-radius:8px}#cncDlg{width:min(680px,94vw)}#cncDlg form{display:grid;gap:12px}#cncDlg .row{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.cnccard{display:grid;gap:12px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--panel)}.cnccard .row{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.rcp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.rcp div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.rcp span{display:block;font-size:13px;color:var(--mute)}.rcp b{font-size:20px;font-family:'Barlow Semi Condensed',Barlow,sans-serif}.rcpl{margin:0;padding-left:18px;font-size:15px}.cchk{display:grid;grid-template-columns:1fr;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}.cchk .st{font-weight:700;font-size:18px;margin:0}.cchk .st.ok{color:#2f7d3e}.cchk .st.no{color:var(--cut)}.cchk ul{margin:0;padding-left:18px}.cklist{display:grid;gap:6px}.cklist label{display:flex;gap:8px;align-items:flex-start;font-weight:400;color:inherit;font-size:15px;margin:0}.cklist input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0}.cchk .row{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.cncwarn{border-left:4px solid var(--cut);padding:6px 10px;font-size:15px;background:var(--bg);border-radius:8px}#cncDlg{width:min(680px,94vw)}#cncDlg form{display:grid;gap:12px}#cncDlg .row{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 .cplan{display:grid;gap:12px}.cplan .yield{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--line);border-left:4px solid #3c8a4a;border-radius:12px;background:var(--panel)}.cplan .yield b{font-size:28px;font-family:'Barlow Semi Condensed',Barlow,sans-serif}.cplan details{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.cplan summary{cursor:pointer;font-weight:600}.cplan summary .note{font-weight:400}.cboard{margin:12px 0 4px}.cboard .note{margin-bottom:4px}.cboard svg{display:block}.ckey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:4px 0}.ckey span b{display:inline-block;min-width:1.4em}#tplDlg{width:min(640px,94vw)}#tplDlg input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:0;padding:0}.cplan .yield span{flex:1;min-width:240px}.tplList{display:grid;gap:6px;margin:10px 0;max-height:50vh;overflow:auto}.tplList label{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.tplList label .note{margin-left:auto;white-space:nowrap}
 @media print{.cplan details{break-inside:avoid}}
 th.r,td.r{text-align:right}.plan-cl td{padding:8px 6px;border-bottom:1px solid var(--line)}
@@ -513,6 +514,8 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
 <div class="row"><label>Machine<select id="cnMachine"></select></label><label>Cut area X (in)<input id="cnX" inputmode="decimal"></label><label>Cut area Y (in)<input id="cnY" inputmode="decimal"></label></div>
 <div class="row"><label>Software<select id="cnSw"></select></label><label>Router or spindle<select id="cnSp"></select></label><label>Speed<select id="cnRpm"></select></label></div>
 <div class="row"><label>Max feed (in/min)<select id="cnMax"></select></label><label>Usual bit<select id="cnBit"></select></label><label>Hold-down<select id="cnHold"></select></label></div>
+<div class="row" id="cnOwn" hidden><label>Bit name<input id="cbName" maxlength="40" placeholder="e.g. Amana 46170"></label><label>Diameter (in)<input id="cbDia" inputmode="decimal" placeholder="1/4"></label><label>Flutes<select id="cbFl"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label><label>Type<select id="cbType"></select></label><label>Cutting length (in)<input id="cbCut" inputmode="decimal" placeholder="flute length, e.g. 1 1/8"></label></div>
+<fieldset><legend>Sacrificial backing (spoil board) and depth</legend><p class="note" style="margin:0">The board under your stock that through cuts go into. Cutting through a full sheet? Use a backer at least as big as the sheet.</p><div class="row"><label>Backing length (in)<input id="cnBL" inputmode="decimal"></label><label>Backing width (in)<input id="cnBW" inputmode="decimal"></label><label>Backing thickness<select id="cnSpoil"></select></label></div><div class="row"><label>Zero Z on<select id="cnZero"></select></label><label>Cut through by<select id="cnAllow"></select></label></div></fieldset>
 <div class="row"><label>Post-processor (optional)<input id="cnPost" maxlength="80" placeholder="as named in your software"></label></div>
 <label>Notes for the people using it (optional)<textarea id="cnNotes" rows="2" maxlength="400" placeholder="Booking rules, which bits live in the drawer, spoil board thickness…"></textarea></label>
 <div class="btns"><button class="pri" id="cnSave" type="button">Save machine</button><button id="cnShare" type="button">Copy share link</button><button id="cnDel" type="button" class="red">Remove</button><button id="cnX2" type="button">Cancel</button></div><p class="note" id="cnMsg" aria-live="polite"></p></form></dialog>
@@ -1898,7 +1901,11 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     ['c38', '3/8" compression, 2 flute', 'compression', 0.375, 2], ['c12', '1/2" compression, 2 flute', 'compression', 0.5, 2],
     ['s14', '1/4" single flute (softwood, plastics)', 'endmill', 0.25, 1], ['b14', '1/4" ball nose', 'ballnose', 0.25, 2],
     ['v60', '60° V-bit, 1/2"', 'vbit', 0.5, 2], ['v90', '90° V-bit, 1/2"', 'vbit', 0.5, 2]
-  ].map(([id, name, type, dia, fl]) => ({ id, name, type, dia, fl }));
+  ].map(([id, name, type, dia, fl]) => ({ id, name, type, dia, fl, cut: { 0.125: 0.5, 0.25: 1, 0.375: 1.125, 0.5: 1.25 }[dia] || 1, typical: true }));
+  G.BIT_TYPES = [['endmill', 'Upcut end mill'], ['downcut', 'Downcut end mill'], ['compression', 'Compression'], ['ballnose', 'Ball nose'], ['vbit', 'V-bit']].map(([id, name]) => ({ id, name }));
+  G.SPOIL = [[0, 'No spoil board'], [0.25, '1/4"'], [0.5, '1/2"'], [0.75, '3/4"'], [1, '1"'], [1.5, '1 1/2"']].map(([id, name]) => ({ id, name }));
+  G.ZERO = [['top', 'Top of the stock'], ['spoil', 'Spoil board surface (bottom of the stock)']].map(([id, name]) => ({ id, name }));
+  G.ALLOW = [[0.0156, '1/64" (clean, barely marks the board)'], [0.03125, '1/32"'], [0.0625, '1/16"']].map(([id, name]) => ({ id, name }));
 
   G.HOLD = [['tabs', 'Tabs (parts stay in the sheet)'], ['screws', 'Screws or brads into the spoil board'], ['tape', 'Double-sided tape'], ['vacuum', 'Vacuum table'], ['clamps', 'Clamps or T-track hold-downs']].map(([id, name]) => ({ id, name }));
   G.OPS = [['profile', 'Profile (cut out a part)'], ['pocket', 'Pocket or recess'], ['drill', 'Drill holes'], ['vcarve', 'V-carve or engrave']].map(([id, name]) => ({ id, name }));
@@ -1907,24 +1914,31 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
   G.MATERIALS = (CL ? CL.SPECIES : []).map(s => ({ id: s.id, name: s.name })).concat([{ id: 'cedar', name: 'Western red cedar' }, { id: 'hardboard', name: 'Hardboard' }]);
   G.matFor = id => MATMAP[id] || id;
 
-  G.blank = () => ({ id: 'm' + Date.now().toString(36), name: 'My CNC', kind: 'mine', machine: 'shapeoko-xxl', X: 33, Y: 33, software: 'vcarve', spindle: 'makita', rpm: 18000, maxFeed: 200, bit: 'e14', hold: 'tabs', post: '', notes: '' });
+  G.allowTxt = a => { a = +a || 0.0156; return a < 0.02 ? '1/64"' : a < 0.04 ? '1/32"' : frac(a); };
+  G.blank = () => ({ id: 'm' + Date.now().toString(36), name: 'My CNC', kind: 'mine', machine: 'shapeoko-xxl', X: 33, Y: 33, software: 'vcarve', spindle: 'makita', rpm: 18000, maxFeed: 200, bit: 'e14', hold: 'tabs', post: '', notes: '', spoil: 0.75, spoilL: null, spoilW: null, zero: 'top', allow: 0.0156, customBit: null });
+  // the sacrificial backing (spoil board) the person actually uses: defaults to the machine's cut area
+  G.backing = pr => ({ L: +pr.spoilL || Math.max(+pr.X || 24, +pr.Y || 24), W: +pr.spoilW || Math.min(+pr.X || 24, +pr.Y || 24), T: Math.max(0, +pr.spoil || 0), set: !!(+pr.spoilL && +pr.spoilW) });
   G.machine = id => G.MACHINES.find(m => m.id === id) || G.MACHINES[G.MACHINES.length - 1];
   G.bit = id => G.BITS.find(b => b.id === id) || G.BITS[1];
+  // the bit list for one machine: the catalog plus the person's own bit
+  G.bitsFor = pr => pr && pr.customBit ? G.BITS.concat([G.customBit(pr.customBit)]) : G.BITS;
+  G.customBit = c => ({ id: 'custom', name: `My bit: ${c.name || (frac(+c.dia) + ' ' + ((G.BIT_TYPES.find(t => t.id === c.type) || {}).name || 'end mill').toLowerCase())}`, type: c.type || 'endmill', dia: +c.dia || 0.25, fl: +c.fl || 2, cut: +c.cut || 0.75 });
+  G.bitOf = (pr, id) => id === 'custom' && pr && pr.customBit ? G.customBit(pr.customBit) : G.bit(id);
   G.spindle = id => G.SPINDLES.find(s => s.id === id) || G.SPINDLES[3];
   G.software = id => G.SOFTWARE.find(s => s.id === id) || G.SOFTWARE[0];
 
   /* ---------- the recipe ---------- */
   G.recipe = function (pr, o) {
-    const b = G.bit(o.bit || pr.bit), sp = G.spindle(pr.spindle), op = o.op || 'profile', T = +o.T || 0.75, mat = G.matFor(o.material || 'maple');
+    const b = G.bitOf(pr, o.bit || pr.bit), sp = G.spindle(pr.spindle), op = o.op || 'profile', T = +o.T || 0.75, mat = G.matFor(o.material || 'maple');
     const rpmIn = Math.max(sp.min, Math.min(sp.max, +pr.rpm || 18000));
     const f = CL.feeds({ species: mat, bit: op === 'vcarve' ? 'vbit' : b.type, dia: op === 'vcarve' ? 0.5 : b.dia, flutes: b.fl, rpm: rpmIn, maxFeed: +pr.maxFeed || 0 });
     const rpm = Math.max(sp.min, Math.min(sp.max, f.rpm));
     let dial = null; if (sp.dial) { let bi = 0; sp.dial.forEach((v, i) => { if (Math.abs(v - rpm) < Math.abs(sp.dial[bi] - rpm)) bi = i; }); dial = bi + 1; }
     const r = { bit: b, op, T, material: mat, rpm, dial, feed: f.feed, plunge: f.plunge, passDepth: f.passDepth, stepover: f.stepover, note: f.note, lines: [] };
     if (op === 'profile') {
-      const depth = T + 0.015; r.cutDepth = depth; r.passes = Math.ceil(depth / f.passDepth - 1e-9);
+      const depth = T + (+pr.allow || 0.0156); r.cutDepth = depth; r.passes = Math.ceil(depth / f.passDepth - 1e-9);
       if (pr.hold === 'tabs') { r.tabH = Math.max(0.0625, Math.min(0.25, Math.round(T * 0.3 * 16) / 16)); r.tabW = b.dia >= 0.375 ? 0.5 : 0.375; }
-      r.lines.push(`Cut depth ${frac(depth)} (stock + 1/64") in ${r.passes} pass${r.passes > 1 ? 'es' : ''} of about ${frac(depth / r.passes)}`);
+      r.lines.push(`Cut depth ${(+depth).toFixed(3)}" (stock + ${G.allowTxt(pr.allow)}) in ${r.passes} pass${r.passes > 1 ? 'es' : ''} of about ${frac(depth / r.passes)}`);
       if (r.tabH) r.lines.push(`Tabs ${frac(r.tabH)} thick × ${frac(r.tabW)} long, 2 on small parts, 4 on big ones`);
       r.lines.push('Outside profiles cut outside the line, inside profiles (slots, cut-outs) inside it; cut the insides first');
     } else if (op === 'pocket') {
@@ -1942,15 +1956,50 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     return r;
   };
 
+
+  /* ---------- check before cutting: never let the bit reach the machine table ----------
+   * T = the stock thickness the person MEASURED. Returns {ok, stop[], warn[], depth, maxDepth, zTarget, zText}
+   */
+  G.check = function (pr, o) {
+    const b = G.bitOf(pr, o.bit || pr.bit), T = +o.T, spoil = Math.max(0, +pr.spoil || 0), allow = +pr.allow || 0.0156, op = o.op || 'profile';
+    const stop = [], warn = [], through = op === 'profile';
+    const depth = through ? T + allow : Math.min(+o.depth || T / 2, T);
+    const keep = 0.125, maxDepth = T + Math.max(0, spoil - keep); // always leave 1/8" of spoil board above the table
+    if (!(T > 0)) stop.push('Measure your stock and enter its real thickness first.');
+    if (through && spoil <= 0) stop.push('No spoil board: a cut that goes through the stock goes into the machine table. Put a sacrificial board (MDF) under the whole part first.');
+    else if (through && depth > maxDepth + 1e-9) stop.push(`Cut depth ${depth.toFixed(3)}" would leave less than 1/8" of the ${frac(spoil)} spoil board above the table (max ${maxDepth.toFixed(3)}"). Use a thicker spoil board or a smaller cut-through allowance.`);
+    if (through && b.type !== 'vbit' && b.cut && depth > b.cut + 1e-9) (b.typical ? warn : stop).push(`The bit only cuts ${frac(b.cut)} deep but this cut needs ${depth.toFixed(3)}". The shank would rub and burn: use a bit with longer flutes, or thinner stock.${b.typical ? ' (That is a typical length: enter your own bit for an exact check.)' : ''}`);
+    else if (b.typical && through && depth > b.cut * 0.8) warn.push(`Check your bit: the cutting length here is a typical ${frac(b.cut)}. Enter your own bit if yours is shorter.`);
+    if (allow > spoil * 0.5 && spoil > 0) warn.push('The cut-through allowance is more than half the spoil board: you will chew through it fast.');
+    if (+o.stickout && +o.stickout < depth + 0.0625) stop.push(`Only ${frac(+o.stickout)} of bit sticks out of the collet nut; it needs at least ${frac(depth + 0.0625)}.`);
+    if (+o.machineZ && T + spoil > +o.machineZ) warn.push('Stock plus spoil board is taller than the machine\'s Z travel.');
+    const rec = [], bk = G.backing(pr), sL = Math.max(+o.stockL || 0, +o.stockW || 0), sW = Math.min(+o.stockL || 0, +o.stockW || 0);
+    if (through && sL && sW) {
+      const covers = bk.L + 1e-6 >= sL && bk.W + 1e-6 >= sW;
+      if (spoil > 0 && !covers) stop.push(`Your backing is ${frac(bk.L)} × ${frac(bk.W)} but the stock is ${frac(sL)} × ${frac(sW)}: anywhere the stock hangs past the backing, a through cut goes into the machine table. Use a backer at least as big as the stock, or cut the stock down to fit.`);
+      if (sL >= 47.5 && sW >= 23.5) rec.push(`Cutting through a ${sL >= 95 ? 'full 4×8' : 'large'} sheet: put a sacrificial backer under ALL of it, at least ${frac(sL)} × ${frac(sW)}: a 3/4" MDF spoil board, or a 1/4" hardboard or MDF skin screwed over your spoil board so you can replace it. Surface it flat, then hold the sheet down with screws in the waste, tabs or vacuum.`);
+      else if (sL >= 18 || sW >= 18) rec.push(`Put a sacrificial backer under the whole ${frac(sL)} × ${frac(sW)} blank (1/4" hardboard or 1/2" MDF works) so through cuts land in it, not the table.`);
+    } else if (through && !bk.set) rec.push('Enter your backing board\'s size so the check can make sure it covers the stock.');
+    const zTarget = pr.zero === 'spoil' ? -(through ? allow : depth - T) : -depth;
+    const zText = pr.zero === 'spoil'
+      ? `Z zero is on the spoil board: set Material Thickness to ${T.toFixed(3)}" and the final cut ends at Z = ${zTarget.toFixed(3)}" (just below the board surface). Never lower.`
+      : `Z zero is on top of the stock: the final cut ends at Z = ${zTarget.toFixed(3)}". Never lower than Z = ${(-maxDepth).toFixed(3)}".`;
+    return { ok: !stop.length, stop, warn, rec, depth, maxDepth, zTarget, zText, bit: b, T, spoil, backing: bk };
+  };
+  G.CHECKLIST = ['I measured the stock with calipers at a few spots and entered the thickest reading', 'A spoil board is under the whole cut, and it is flat and screwed or clamped down', 'Z is zeroed where my machine settings say (top of the stock or the spoil board)', 'The bit is the one entered here, at least 3/4" into the collet and tight', 'Hold-downs and clamps are outside every toolpath', 'I will run an air pass (bit lifted above the stock) before the real cut'];
+
   /* ---------- share a machine as a link ---------- */
-  const KEYS = ['name', 'kind', 'machine', 'X', 'Y', 'software', 'spindle', 'rpm', 'maxFeed', 'bit', 'hold', 'post', 'notes'];
+  const KEYS = ['name', 'kind', 'machine', 'X', 'Y', 'software', 'spindle', 'rpm', 'maxFeed', 'bit', 'hold', 'post', 'notes', 'spoil', 'zero', 'allow', 'customBit', 'spoilL', 'spoilW'];
   const b64e = s => (typeof btoa !== 'undefined' ? btoa(unescape(encodeURIComponent(s))) : Buffer.from(s, 'utf8').toString('base64')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const b64d = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return typeof atob !== 'undefined' ? decodeURIComponent(escape(atob(s))) : Buffer.from(s, 'base64').toString('utf8'); };
   G.encode = pr => b64e(JSON.stringify(KEYS.map(k => pr[k])));
   G.decode = str => { try { const a = JSON.parse(b64d(str)); if (!Array.isArray(a)) return null; const pr = G.blank(); KEYS.forEach((k, i) => { if (a[i] !== undefined && a[i] !== null) pr[k] = a[i]; });
     pr.name = String(pr.name || 'Shared CNC').slice(0, 60); pr.notes = String(pr.notes || '').slice(0, 400); pr.post = String(pr.post || '').slice(0, 80);
     pr.X = Math.max(4, Math.min(240, +pr.X || 24)); pr.Y = Math.max(4, Math.min(240, +pr.Y || 24)); pr.rpm = Math.max(1000, Math.min(60000, +pr.rpm || 18000)); pr.maxFeed = Math.max(10, Math.min(2000, +pr.maxFeed || 200));
-    if (!G.MACHINES.some(m => m.id === pr.machine)) pr.machine = 'other'; if (!G.BITS.some(b => b.id === pr.bit)) pr.bit = 'e14'; if (!G.SPINDLES.some(s => s.id === pr.spindle)) pr.spindle = 'router65'; if (!G.SOFTWARE.some(s => s.id === pr.software)) pr.software = 'vcarve'; if (!G.HOLD.some(h => h.id === pr.hold)) pr.hold = 'tabs'; pr.kind = pr.kind === 'club' ? 'club' : 'mine';
+    if (!G.MACHINES.some(m => m.id === pr.machine)) pr.machine = 'other';
+    pr.spoil = Math.max(0, Math.min(3, +pr.spoil || 0)); pr.spoilL = +pr.spoilL > 0 ? Math.min(240, +pr.spoilL) : null; pr.spoilW = +pr.spoilW > 0 ? Math.min(240, +pr.spoilW) : null; pr.zero = pr.zero === 'spoil' ? 'spoil' : 'top'; pr.allow = Math.max(0, Math.min(0.125, +pr.allow || 0.0156));
+    pr.customBit = pr.customBit && typeof pr.customBit === 'object' ? { name: String(pr.customBit.name || '').slice(0, 40), dia: Math.max(0.03, Math.min(1, +pr.customBit.dia || 0.25)), fl: Math.max(1, Math.min(4, Math.round(+pr.customBit.fl || 2))), type: G.BIT_TYPES.some(t => t.id === pr.customBit.type) ? pr.customBit.type : 'endmill', cut: Math.max(0.05, Math.min(4, +pr.customBit.cut || 0.75)) } : null;
+    if (!(G.BITS.some(b => b.id === pr.bit) || (pr.bit === 'custom' && pr.customBit))) pr.bit = 'e14'; if (!G.SPINDLES.some(s => s.id === pr.spindle)) pr.spindle = 'router65'; if (!G.SOFTWARE.some(s => s.id === pr.software)) pr.software = 'vcarve'; if (!G.HOLD.some(h => h.id === pr.hold)) pr.hold = 'tabs'; pr.kind = pr.kind === 'club' ? 'club' : 'mine';
     pr.id = 'm' + Date.now().toString(36); return pr; } catch (e) { return null; } };
   G.link = (pr, base) => (base || 'https://app.grainandkerf.com/') + '#cnc-add=' + G.encode(pr);
 
@@ -1970,10 +2019,14 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     return sw === 'cc' ? C : sw === 'easel' ? E : sw === 'fusion' ? F : sw === 'cut2d' || sw === 'aspire' || sw === 'vcarve' ? V : ['Import the DXF or SVG and keep the layers.', 'Profile OUTSIDE_PROFILE outside with tabs, INSIDE_PROFILE inside, pocket POCKET_PARTIAL, drill DRILL. Skip LAYOUT_NO_CUT and STOCK.', 'Use the feeds and speeds from the recipes below.', `Post-process for ${m.ctrl}.`];
   };
   G.readme = function (pr, plan, mats, tooBig) {
-    const m = G.machine(pr.machine), sp = G.spindle(pr.spindle), sw = G.software(pr.software), b = G.bit(pr.bit);
+    const m = G.machine(pr.machine), sp = G.spindle(pr.spindle), sw = G.software(pr.software), b = G.bitOf(pr, pr.bit);
     const out = [`${plan.name}: CNC files for ${pr.name}`, '', `Machine: ${m.name.replace(/ \(set your size\)/, '')}, cut area ${frac(+pr.X)} x ${frac(+pr.Y)}`, `Software: ${sw.name}   Controller: ${m.ctrl}   Spindle: ${sp.name}`, `Bit: ${b.name}   Hold-down: ${(G.HOLD.find(h => h.id === pr.hold) || {}).name || ''}`];
     if (pr.notes) out.push(`Notes: ${pr.notes}`);
     out.push('', `STEPS IN ${sw.name.toUpperCase()}`); G.steps(pr).forEach((s, i) => out.push(`  ${i + 1}. ${s}`));
+    const bk = G.backing(pr);
+    out.push('', 'BEFORE YOU CUT: KEEP THE BIT OUT OF THE MACHINE TABLE', `  Sacrificial backing: ${pr.spoil ? frac(bk.L) + ' x ' + frac(bk.W) + ' x ' + frac(+pr.spoil) + (bk.set ? '' : ' (assumed: the machine cut area)') : 'NONE (put one under the stock before any through cut)'}   Z zero: ${(G.ZERO.find(z => z.id === pr.zero) || G.ZERO[0]).name}   Cut-through allowance: ${G.allowTxt(pr.allow)}   Bit cutting length: ${frac(b.cut)}${b.typical ? ' (typical: check yours)' : ''}`);
+    for (const x of mats) { const c = G.check(pr, { bit: pr.bit, T: x.T, op: 'profile', stockL: x.stockL, stockW: x.stockW }); c.rec.forEach(t => out.push('  ' + x.label + ': ' + t)); out.push(`  ${x.label}: ${x.measured ? 'measured ' + x.T.toFixed(3) + '". The' : 'measure it first. At ' + x.T.toFixed(3) + '" the'} through cut is ${c.depth.toFixed(3)}" deep; never more than ${c.maxDepth.toFixed(3)}". ${c.ok ? 'OK' : 'STOP: ' + c.stop.join(' ')}`); }
+    out.push('  Re-check with your measured thickness in the app (Cut it on your CNC > Before you cut). Then:'); G.CHECKLIST.forEach(c => out.push('   [ ] ' + c));
     out.push('', 'RECIPES FOR THIS PLAN (starting points: listen to the cut and adjust)');
     for (const x of mats) { out.push(G.recipeText(G.recipe(pr, { bit: pr.bit, material: x.material, op: 'profile', T: x.T }), `  ${x.label}, profile cut:`)); if (x.pocket) out.push(G.recipeText(G.recipe(pr, { bit: pr.bit, material: x.material, op: 'pocket', T: x.T }), `  ${x.label}, pockets:`)); }
     if (tooBig.length) out.push('', `TOO BIG FOR THIS MACHINE'S ${frac(+pr.X)} x ${frac(+pr.Y)} CUT AREA (cut these on the table saw, or tile them in your software):`, ...tooBig.map(s => '  ' + s));
@@ -2204,6 +2257,17 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     return lay;
   }
   const toLayers = lay => Object.keys(LAY).filter(k => lay[k]).map(k => ({ name: LAY[k][0], lb: LAY[k][1], shapes: lay[k] }));
+
+  // the blank a machine cuts a material from: sheets clamp to the bed, boards are cut to the longest part
+  CP.stockFor = function (plan, q, cp, bed) {
+    cp = cp || CP.plan(plan); const sheet = /^(ply|mdf|hardboard)$/.test(q.m);
+    const same = plan.parts.filter(x => x.m === q.m && Math.abs(x.T - q.T) < 1e-6 && (sheet || (x.sp || plan.wood) === (q.sp || plan.wood)));
+    let L, W;
+    if (sheet) { const g = cp.groups.find(g => g.kind === 'sheet' && g.m === q.m && Math.abs(g.T - q.T) < 1e-6); const b = g && g.boards.reduce((a, b) => b.L * b.W > a.L * a.W ? b : a, g.boards[0]); L = b ? b.L : 96; W = b ? b.W : 48; }
+    else { L = Math.max(...same.map(x => Math.max(x.L, x.W))) + 2; W = Math.max(...same.map(x => Math.min(x.L, x.W))) + 1; }
+    if (bed) { L = Math.min(L, bed.L); W = Math.min(W, bed.W); }
+    return { L, W };
+  };
   CP.cnc = function (plan, o) {
     o = Object.assign({ bit: 0.25, spacing: 0.375, margin: 0.5 }, o || {});
     const pr = o.profile, gk = pr ? GC() : null;
@@ -2246,7 +2310,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     if (pr && gk) {
       const mats = [], mk = new Set();
       for (const q of plan.parts) { const sheet = /^(ply|mdf|hardboard)$/.test(q.m), sp = sheet ? (q.m === 'ply' ? 'birchply' : q.m) : /^\d+x\d+$/.test(q.m) ? (q.sp || 'pine') : (q.sp || plan.wood), k = sp + '|' + q.T; if (mk.has(k)) continue; mk.add(k);
-        const sh = CP.shape(plan, q); mats.push({ material: sp, T: +q.T, label: `${frac(+q.T)} ${sheet ? MAT[q.m] : spName(sp)}`, pocket: !!(sh && (sh.holes || []).some(h => /deep/i.test(h.label || ''))) }); }
+        const sh = CP.shape(plan, q), mt = o.measured && o.measured[k], st = CP.stockFor(plan, q, cp, bed); mats.push({ material: sp, T: mt > 0 ? mt : +q.T, measured: mt > 0, stockL: st.L, stockW: st.W, label: `${frac(+q.T)} ${sheet ? MAT[q.m] : spName(sp)}`, pocket: !!(sh && (sh.holes || []).some(h => /deep/i.test(h.label || ''))) }); }
       head = gk.readme(pr, plan, mats, tooBig).concat(['', '------------------------------------------------------------', '']);
     }
     files.unshift({ name: 'README.txt', text: head.concat([
@@ -2270,6 +2334,10 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
       '  Feeds and speeds: use the Calculators tab in the Grain & Kerf app for your wood, bit and machine.',
       '  Inside corners keep the bit radius: square them with a chisel if a part must fit into them.',
       '  Narrow features (like featherboard fingers or saw kerfs) are on LAYOUT_NO_CUT: cut those on the bandsaw.', '',
+      'KEEP THE BIT OUT OF THE MACHINE TABLE',
+      '  Always cut on a flat spoil board (MDF) that covers the whole cut. Measure your stock and set the job thickness to it.',
+      '  Through cuts: cut depth = measured stock + 1/64", and never deeper than stock + spoil board - 1/8".',
+      '  Check the bit\'s cutting length is longer than the cut, zero Z where your job says, keep clamps out of every toolpath, and run an air pass first.', '',
       'PARTIAL-DEPTH HOLES', notes.length ? notes.map(s => '  ' + s).join('\r\n') : '  none', '',
       'CUT LIST (finished sizes)', T, '',
       'Check every size against your own stock and your machine before cutting. Work safely: hold-downs, hearing and eye protection, and never leave a running machine.']).join('\r\n') });
@@ -5450,7 +5518,7 @@ function showPlan(p) { if (!CUR || CUR.id !== p.id) $('explode').value = 0; CUR 
     <ol class="checks">${p.steps.map((t, i) => `<li class="${prog[i] ? 'done' : ''}"><input type="checkbox" data-st="${i}" ${prog[i] ? 'checked' : ''} aria-label="Step ${i + 1} done"><span><b>${i + 1}.</b> ${esc(t)}</span></li>`).join('')}</ol></div>`;
   $('planBody').querySelector('.checks').onchange = e => { const i = +e.target.dataset.st; const a = S.progress[p.id] = (S.progress[p.id] || []).slice(); a[i] = e.target.checked; persist(); showPlan(p); };
   $('pBuilt').onclick = () => openUse(p); $('pBuildMode').onclick = () => openBM(p);
-  $('pTpl').onclick = () => openTpl(p); $('pCncAll').onclick = () => cncAll(p); wireCnc(p); $('planBody').querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => openTpl(p));
+  $('pTpl').onclick = () => openTpl(p); $('pCncAll').onclick = () => cncGo(p); wireCnc(p); $('planBody').querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => openTpl(p));
   $('pPdf').onclick = () => { const b = planPDF(p), n = slug(p.name) + '-plan.pdf'; deliver(n, b, [], ['Open the PDF and print it on Letter paper. Tick the boxes as you work.']); };
   if ($('pToCnc')) $('pToCnc').onclick = () => { S.parts = sheetParts(p); S.plan = PLANS[p.id] ? p.id : 'custom'; S.jobName = p.name; S.sheet = 0; syncCutInputs(); persist(); location.hash = 'cut'; toast('Sheet parts loaded'); };
   if ($('pToEng')) $('pToEng').onclick = () => { S.design = Object.assign({ preset: p.engrave }, JSON.parse(JSON.stringify(PRESETS[p.engrave]))); syncDesignInputs(); persist(); location.hash = 'engrave'; };
@@ -5691,8 +5759,10 @@ function printPDF(bytes, name) {
 }
 
 const CNC_STEPS = ['Unzip the download. parts/ has one DXF and SVG per part with its real shape; sheet-layouts/ has the plywood and MDF parts nested on sheets.', 'Import the DXF (VCarve, Aspire, Carbide Create, Fusion 360, ShopBot) or the SVG (Easel for X-Carve, Carbide Create, LightBurn). Everything is 1:1 in inches.', 'Make toolpaths by layer: INSIDE_PROFILE first (inside the line), POCKET_PARTIAL to the depth in README.txt, DRILL at the hole centres, then OUTSIDE_PROFILE (outside the line) with tabs. Skip LAYOUT_NO_CUT and STOCK.', 'Set feeds and speeds for your bit and wood in the Calculators tab, measure your stock, and run an air pass first.'];
-function cncAll(p) { const pr = activeCnc(), files = CP.cnc(p, { cutPlan: cutPlanFor(p), site: 'grainandkerf.com', profile: pr }); deliver(slug(p.name) + (pr ? '-' + slug(pr.name) : '') + '-cnc-files.zip', CL.zip(files), files.filter(f => f.name === 'README.txt'), CNC_STEPS); }
-$('tplCnc').onclick = () => { $('tplDlg').close(); cncAll(TPLP); };
+function cncGo(p) { if (activeCnc() && $('pcChk')) { $('pcChk').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('Do the “Before you cut” check first'); } else cncAll(p); }
+function cncAll(p) { const pr = activeCnc(), meas = {}; if ($('pcT') && $('pcMat')) { const t = num($('pcT').value); if (t > 0) meas[$('pcMat').value] = t; }
+  const files = CP.cnc(p, { cutPlan: cutPlanFor(p), site: 'grainandkerf.com', profile: pr && Object.assign({}, pr, $('pcSpoil') ? { spoil: +$('pcSpoil').value, zero: $('pcZero').value, spoilL: num($('pcBL').value) || pr.spoilL, spoilW: num($('pcBW').value) || pr.spoilW } : {}), measured: meas }); deliver(slug(p.name) + (pr ? '-' + slug(pr.name) : '') + '-cnc-files.zip', CL.zip(files), files.filter(f => f.name === 'README.txt'), CNC_STEPS); }
+$('tplCnc').onclick = () => { $('tplDlg').close(); cncGo(TPLP); };
 
 $('tplX').onclick = () => $('tplDlg').close();
 $('tplPrint').onclick = () => { if (!$('tplCut').checked && !TPLS.some(t => t.on)) return toast('Pick something to print'); const b = tplPDF(); $('tplDlg').close(); printPDF(b, slug(TPLP.name) + '-templates.pdf'); };
@@ -5715,13 +5785,18 @@ function openCnc(pr, isNew, shared) {
   $('cnName').value = pr.name; $('cnKind').value = pr.kind;
   $('cnMachine').innerHTML = optL(GKCNC.MACHINES, pr.machine); $('cnX').value = pr.X; $('cnY').value = pr.Y;
   $('cnSw').innerHTML = optL(GKCNC.SOFTWARE, pr.software); $('cnSp').innerHTML = optL(GKCNC.SPINDLES, pr.spindle); $('cnRpm').innerHTML = rpmOpts(pr.spindle, pr.rpm);
-  $('cnMax').innerHTML = optL(FEEDL, nearest(FEEDL, pr.maxFeed)); $('cnBit').innerHTML = optL(GKCNC.BITS, pr.bit); $('cnHold').innerHTML = optL(GKCNC.HOLD, pr.hold);
+  $('cnMax').innerHTML = optL(FEEDL, nearest(FEEDL, pr.maxFeed)); $('cnBit').innerHTML = optL(GKCNC.BITS.concat([{ id: 'custom', name: pr.customBit ? GKCNC.customBit(pr.customBit).name : 'My own bit…' }]), pr.bit); $('cnHold').innerHTML = optL(GKCNC.HOLD, pr.hold);
+  const cb = pr.customBit || { name: '', dia: 0.25, fl: 2, type: 'endmill', cut: 1 }; $('cbName').value = cb.name || ''; $('cbDia').value = CP.frac(+cb.dia).replace('"', ''); $('cbFl').value = String(cb.fl); $('cbType').innerHTML = optL(GKCNC.BIT_TYPES, cb.type); $('cbCut').value = CP.frac(+cb.cut).replace('"', ''); $('cnOwn').hidden = pr.bit !== 'custom';
+  $('cnSpoil').innerHTML = optL(GKCNC.SPOIL, nearest(GKCNC.SPOIL, pr.spoil == null ? 0.75 : +pr.spoil)); { const bk = GKCNC.backing(pr); $('cnBL').value = CP.frac(bk.L).replace('"', ''); $('cnBW').value = CP.frac(bk.W).replace('"', ''); } $('cnZero').innerHTML = optL(GKCNC.ZERO, pr.zero || 'top'); $('cnAllow').innerHTML = optL(GKCNC.ALLOW, nearest(GKCNC.ALLOW, +pr.allow || 0.0156));
   $('cnPost').value = pr.post || ''; $('cnNotes').value = pr.notes || ''; $('cnDel').hidden = CNE_NEW; $('cnMsg').textContent = '';
   $('cncDlg').showModal();
 }
 function readCnc() { return Object.assign({}, CNE, { name: $('cnName').value.trim() || 'My CNC', kind: $('cnKind').value, machine: $('cnMachine').value, X: Math.max(4, Math.min(240, num($('cnX').value) || 24)), Y: Math.max(4, Math.min(240, num($('cnY').value) || 24)),
-  software: $('cnSw').value, spindle: $('cnSp').value, rpm: +$('cnRpm').value, maxFeed: +$('cnMax').value, bit: $('cnBit').value, hold: $('cnHold').value, post: $('cnPost').value.trim(), notes: $('cnNotes').value.trim() }); }
-$('cnMachine').onchange = () => { const m = GKCNC.machine($('cnMachine').value); $('cnX').value = m.X; $('cnY').value = m.Y;
+  software: $('cnSw').value, spindle: $('cnSp').value, rpm: +$('cnRpm').value, maxFeed: +$('cnMax').value, bit: $('cnBit').value, hold: $('cnHold').value, post: $('cnPost').value.trim(), notes: $('cnNotes').value.trim(),
+  spoil: +$('cnSpoil').value, spoilL: num($('cnBL').value) > 0 ? num($('cnBL').value) : null, spoilW: num($('cnBW').value) > 0 ? num($('cnBW').value) : null, zero: $('cnZero').value, allow: +$('cnAllow').value,
+  customBit: $('cnBit').value === 'custom' || CNE.customBit ? { name: $('cbName').value.trim(), dia: Math.max(0.03, Math.min(1, num($('cbDia').value) || 0.25)), fl: +$('cbFl').value, type: $('cbType').value, cut: Math.max(0.05, Math.min(4, num($('cbCut').value) || 1)) } : null }); }
+$('cnBit').addEventListener('change', () => { $('cnOwn').hidden = $('cnBit').value !== 'custom'; if (!$('cnOwn').hidden) $('cbDia').focus(); });
+$('cnMachine').onchange = () => { const m = GKCNC.machine($('cnMachine').value); $('cnX').value = m.X; $('cnY').value = m.Y; $('cnBL').value = Math.max(m.X, m.Y); $('cnBW').value = Math.min(m.X, m.Y);
   if (/^shopbot|^avid|^club/.test(m.id)) { $('cnSp').value = 'hsd'; $('cnRpm').innerHTML = rpmOpts('hsd', 16000); $('cnMax').value = nearest(FEEDL, 300); } };
 $('cnSp').onchange = () => { $('cnRpm').innerHTML = rpmOpts($('cnSp').value, +$('cnRpm').value || 18000); };
 $('cnX2').onclick = () => $('cncDlg').close();
@@ -5744,10 +5819,15 @@ function cncCardHTML(p) {
   const pr = activeCnc(), mats = planMats(p);
   if (!pr) return `<div class="cnccard"><h2 style="font-size:28px">Cut it on your CNC</h2><p style="margin:0">Add your CNC (or your club's) once: pick the machine, router, bit and software from the lists, and every plan gets cutting recipes and files set up for it.</p><div class="btns"><button class="pri" type="button" data-cnc-add="1">+ Add my CNC machine</button><button type="button" data-cnc-dl="1">Download general CNC files</button></div></div>`;
   return `<div class="cnccard"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="font-size:28px">Cut it on your CNC</h2><div class="btns"><button type="button" class="sm" data-cnc-edit="1">Edit machine</button><button type="button" class="sm" data-cnc-share="1">Share machine link</button></div></div>
-    <div class="row"><label>Machine<select id="pcMach">${optL(S.cncs, pr.id)}<option value="__add">+ Add a machine…</option></select></label><label>Bit<select id="pcBit">${optL(GKCNC.BITS, pr.bit)}</select></label><label>Material<select id="pcMat">${optL(mats, mats[0] && mats[0].id)}</select></label><label>Job<select id="pcOp">${optL(GKCNC.OPS, 'profile')}</select></label></div>
+    <div class="row"><label>Machine<select id="pcMach">${optL(S.cncs, pr.id)}<option value="__add">+ Add a machine…</option></select></label><label>Bit<select id="pcBit">${optL(GKCNC.bitsFor(pr), pr.bit)}<option value="__own">+ Enter my own bit…</option></select></label><label>Material<select id="pcMat">${optL(mats, mats[0] && mats[0].id)}</select></label><label>Job<select id="pcOp">${optL(GKCNC.OPS, 'profile')}</select></label></div>
     <div id="pcOut" aria-live="polite"></div><div id="pcWarn"></div>
+    <div class="cchk" id="pcChk"><h3 style="margin:0;font-size:20px">Before you cut</h3>
+      <div class="row"><label>Stock thickness, measured (in)<input id="pcT" inputmode="decimal"></label><label>Stock length (in)<input id="pcSL" inputmode="decimal"></label><label>Stock width (in)<input id="pcSW" inputmode="decimal"></label></div>
+      <div class="row"><label>Backing length (in)<input id="pcBL" inputmode="decimal" value="${esc(CP.frac(GKCNC.backing(pr).L).replace('"', ''))}"></label><label>Backing width (in)<input id="pcBW" inputmode="decimal" value="${esc(CP.frac(GKCNC.backing(pr).W).replace('"', ''))}"></label><label>Backing thickness<select id="pcSpoil">${optL(GKCNC.SPOIL, nearest(GKCNC.SPOIL, pr.spoil == null ? 0.75 : +pr.spoil))}</select></label><label>Zero Z on<select id="pcZero">${optL(GKCNC.ZERO, pr.zero || 'top')}</select></label></div>
+      <div id="pcChkOut" aria-live="polite"></div>
+      <div id="pcList" class="cklist">${GKCNC.CHECKLIST.map((c, i) => `<label><input type="checkbox" data-ck="${i}"> <span>${esc(c)}</span></label>`).join('')}</div></div>
     ${pr.notes ? `<p class="note"><b>${esc(pr.name)}:</b> ${esc(pr.notes)}</p>` : ''}
-    <div class="btns"><button class="pri" type="button" data-cnc-dl="1">Download CNC files for ${esc(pr.name)}</button></div>
+    <div class="btns"><button class="pri" type="button" data-cnc-dl="1" id="pcDl" disabled>Download CNC files for ${esc(pr.name)}</button></div><p class="note" id="pcDlWhy">Tick every check above to unlock the download.</p>
     <p class="note">The download has a DXF and SVG of every part, sheets nested to fit this machine, and step-by-step ${esc(GKCNC.software(pr.software).name)} instructions with these recipes.</p></div>`;
 }
 function wireCnc(p) {
@@ -5755,20 +5835,38 @@ function wireCnc(p) {
   root.querySelectorAll('[data-cnc-dl]').forEach(b => b.onclick = () => cncAll(p)); root.querySelectorAll('[data-cnc-edit]').forEach(b => b.onclick = () => openCnc(activeCnc(), false));
   root.querySelectorAll('[data-cnc-share]').forEach(b => b.onclick = () => shareCnc(activeCnc()));
   if (!$('pcMach')) return;
-  const upd = () => { const pr = activeCnc(), m = planMats(p).find(x => x.id === $('pcMat').value) || planMats(p)[0];
-    $('pcOut').innerHTML = recipeHTML(GKCNC.recipe(pr, { bit: $('pcBit').value, material: m.material, op: $('pcOp').value, T: m.T }));
+  let lastMat = null;
+  const gate = (ok) => { const ticks = [...$('pcList').querySelectorAll('input')], all = ticks.every(c => c.checked);
+    $('pcDl').disabled = !(ok && all); $('pcDlWhy').textContent = !ok ? 'Fix the STOP items above first: the download stays locked until the cut can’t reach the table.' : all ? 'Checks done. Run an air pass first.' : 'Tick every check above to unlock the download.'; };
+  const upd = () => { const pr0 = activeCnc(), m = planMats(p).find(x => x.id === $('pcMat').value) || planMats(p)[0];
+    if (lastMat !== m.id) { $('pcT').value = CP.frac(m.T).replace('"', ''); const q = p.parts.find(x => { const sh = isSheet(x.m), sp = sh ? (x.m === 'ply' ? 'birchply' : x.m) : isDim(x.m) ? (x.sp || 'pine') : (x.sp || p.wood); return sp + '|' + x.T === m.id; }) || p.parts[0];
+      const st = CP.stockFor(p, q, cutPlanFor(p), { L: Math.max(pr0.X, pr0.Y), W: Math.min(pr0.X, pr0.Y) }); $('pcSL').value = CP.frac(st.L).replace('"', ''); $('pcSW').value = CP.frac(st.W).replace('"', ''); lastMat = m.id; }
+    const pr = Object.assign({}, pr0, { spoil: +$('pcSpoil').value, zero: $('pcZero').value, spoilL: num($('pcBL').value) || null, spoilW: num($('pcBW').value) || null }), Tm = num($('pcT').value);
+    $('pcOut').innerHTML = recipeHTML(GKCNC.recipe(pr, { bit: $('pcBit').value, material: m.material, op: $('pcOp').value, T: Tm > 0 ? Tm : m.T }));
+    const c = GKCNC.check(pr, { bit: $('pcBit').value, T: Tm, op: 'profile', stockL: num($('pcSL').value), stockW: num($('pcSW').value) });
+    const others = planMats(p).filter(x => x.id !== m.id).map(x => ({ x, c: GKCNC.check(pr, { bit: $('pcBit').value, T: x.T, op: 'profile' }) })).filter(o => !o.c.ok);
+    $('pcChkOut').innerHTML = `<p class="st ${c.ok && !others.length ? 'ok' : 'no'}">${c.ok && !others.length ? '✓ Safe depth: the bit stops ' + (c.maxDepth - c.depth + (c.spoil >= 0.125 ? 0.125 : 0)).toFixed(3) + '" above the machine table' : '⛔ STOP: this cut could reach the machine table or fail'}</p>
+      ${c.stop.length || others.length ? `<ul>${c.stop.map(t => `<li><b>${esc(t)}</b></li>`).join('')}${others.map(o => `<li><b>${esc(o.x.name)}: ${esc(o.c.stop[0])}</b></li>`).join('')}</ul>` : ''}
+      ${c.rec.length ? `<p style="margin:0;padding:8px 10px;border-left:4px solid #b07a3c;background:var(--panel);border-radius:8px"><b>Backing:</b> ${esc(c.rec.join(' '))}</p>` : ''}
+      ${c.T > 0 ? `<p class="note">Through cut: ${c.depth.toFixed(3)}" deep, never more than ${c.maxDepth.toFixed(3)}". ${esc(c.zText)}</p>` : ''}${c.warn.length ? `<ul>${c.warn.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}`;
+    gate(c.ok && !others.length);
     const L = Math.max(pr.X, pr.Y), W = Math.min(pr.X, pr.Y), big = [...new Set(p.parts.filter(q => !((q.L <= L && q.W <= W) || (q.L <= W && q.W <= L))).map(q => q.name))];
     $('pcWarn').innerHTML = big.length ? `<p class="cncwarn"><b>Bigger than ${esc(pr.name)}'s ${esc(CP.frac(pr.X))} × ${esc(CP.frac(pr.Y))} cut area:</b> ${esc(big.join(', '))}. Cut these on the table saw (see the cutting plan), or tile them in your software.</p>` : ''; };
   $('pcMach').onchange = () => { if ($('pcMach').value === '__add') { $('pcMach').value = activeCnc().id; return openCnc(GKCNC.blank(), true); } S.cncActive = $('pcMach').value; persist(); showPlan(p); };
-  $('pcBit').onchange = upd; $('pcMat').onchange = upd; $('pcOp').onchange = upd; upd();
+  $('pcBit').onchange = () => { if ($('pcBit').value === '__own') { $('pcBit').value = activeCnc().bit; const pr = Object.assign({}, activeCnc(), { bit: 'custom' }); return openCnc(pr, false); } upd(); };
+  $('pcMat').onchange = upd; $('pcOp').onchange = upd; $('pcT').oninput = upd; $('pcList').onchange = upd;
+  $('pcSL').oninput = $('pcSW').oninput = upd;
+  $('pcSpoil').onchange = $('pcZero').onchange = $('pcBL').onchange = $('pcBW').onchange = () => { const a = activeCnc(); a.spoil = +$('pcSpoil').value; a.zero = $('pcZero').value; if (num($('pcBL').value) > 0) a.spoilL = num($('pcBL').value); if (num($('pcBW').value) > 0) a.spoilW = num($('pcBW').value); persist(); upd(); }; $('pcBL').oninput = $('pcBW').oninput = upd; upd();
 }
 function renderCalcRecipe() { if (!$('rMach')) return;
   const pr = activeCnc() || GKCNC.blank(), mats = GKCNC.MATERIALS;
-  if (!$('rMach').dataset.init) { $('rBit').innerHTML = optL(GKCNC.BITS, pr.bit); $('rMat').innerHTML = optL(mats, S.f.species || 'maple'); $('rOp').innerHTML = optL(GKCNC.OPS, 'profile'); $('rMach').dataset.init = 1;
+  if (!$('rMach').dataset.init) { $('rMat').innerHTML = optL(mats, S.f.species || 'maple'); $('rOp').innerHTML = optL(GKCNC.OPS, 'profile'); $('rMach').dataset.init = 1;
     ['rBit', 'rMat', 'rOp', 'rT'].forEach(id => $(id).onchange = renderCalcRecipe);
     $('rMach').onchange = () => { if ($('rMach').value === '__add') return openCnc(GKCNC.blank(), true); if ($('rMach').value !== '__none') { S.cncActive = $('rMach').value; persist(); $('rBit').value = activeCnc().bit; } renderCalcRecipe(); }; }
   $('rMach').innerHTML = (S.cncs.length ? optL(S.cncs, pr.id) : '<option value="__none">Typical trim-router machine</option>') + '<option value="__add">+ Add a machine…</option>';
-  $('rOut').innerHTML = recipeHTML(GKCNC.recipe(pr, { bit: $('rBit').value, material: $('rMat').value, op: $('rOp').value, T: +$('rT').value })) + (S.cncs.length ? '' : '<p class="note">Add your machine for settings that match its router and max feed.</p>');
+  { const cur = $('rBit').value || pr.bit; $('rBit').innerHTML = optL(GKCNC.bitsFor(pr), cur); if (!$('rBit').value) $('rBit').value = pr.bit; }
+  const ck = GKCNC.check(pr, { bit: $('rBit').value, T: +$('rT').value, op: 'profile' });
+  $('rOut').innerHTML = recipeHTML(GKCNC.recipe(pr, { bit: $('rBit').value, material: $('rMat').value, op: $('rOp').value, T: +$('rT').value })) + `<div class="cchk" style="margin-top:10px"><p class="st ${ck.ok ? 'ok' : 'no'}">${ck.ok ? '✓ Through cut stays out of the table' : '⛔ STOP before cutting'}</p>${ck.stop.length ? `<ul>${ck.stop.map(t => `<li><b>${esc(t)}</b></li>`).join('')}</ul>` : ''}<p class="note">Through cut ${ck.depth.toFixed(3)}", never more than ${ck.maxDepth.toFixed(3)}" (spoil board ${pr.spoil ? CP.frac(+pr.spoil) : 'none'}). ${esc(ck.zText)}</p></div>` + (S.cncs.length ? '' : '<p class="note">Add your machine for settings that match its router, max feed, bit and spoil board.</p>');
 }
 /* ---------- build your own plan ---------- */
 const BDEF = { tpl: 'cabinet', name: 'My bookcase', W: 30, H: 48, D: 12, shelves: 3, kick: true, back: true, doors: 0, wood: 'birchply', room: 'living', leg: 1.75, apronH: 4, topT: 1, over: 1.5, twood: 'whiteoak' };
