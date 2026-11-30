@@ -501,7 +501,7 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
   <div class="bm-step"><div class="bm-n" id="bmN"></div><p id="bmText"></p><div id="bmParts" class="bm-parts"></div></div>
   <div class="bm-nav"><button id="bmPrev" type="button">← Back</button><button id="bmNext" type="button">Skip →</button><button class="pri" id="bmDone" type="button">Done, next step →</button></div></dialog>
 <dialog id="useDlg"><h2 style="font-size:24px" id="useT"></h2><p class="note">Change any amount, or set it to 0 to leave that item alone. You can put it all back from the Inventory tab.</p><div id="useList" class="lib" style="margin:10px 0"></div><div class="btns"><button class="pri" id="useGo" type="button">Take these out</button><button id="useX" type="button">Cancel</button></div></dialog>
-<dialog id="tplDlg" aria-labelledby="tplT"><h2 style="font-size:24px" id="tplT">Print cutting plan &amp; templates</h2><p class="note">Templates print at full size on Letter paper. In the print dialog choose <b>Actual size</b> or <b>100%</b> (not "Fit to page"), then check the 3-inch ruler on the first page.</p><label style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" id="tplCut" checked> <b>Cutting plan</b><span class="note">boards to buy and where every part comes from</span></label><h3 style="margin:14px 0 0;font-size:18px">Full-size templates</h3><div class="tplList" id="tplList"></div><p class="note" id="tplSum"></p><div class="btns" style="margin-top:12px"><button class="pri" id="tplPrint" type="button">🖨 Print</button><button id="tplDl" type="button">Download PDF</button><button id="tplX" type="button">Close</button></div></dialog>
+<dialog id="tplDlg" aria-labelledby="tplT"><h2 style="font-size:24px" id="tplT">Print cutting plan &amp; templates</h2><p class="note">Templates print at full size on Letter paper. In the print dialog choose <b>Actual size</b> or <b>100%</b> (not "Fit to page"), then check the 3-inch ruler on the first page.</p><label style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" id="tplCut" checked> <b>Cutting plan</b><span class="note">boards to buy and where every part comes from</span></label><h3 style="margin:14px 0 0;font-size:18px">Full-size templates</h3><div class="tplList" id="tplList"></div><p class="note" id="tplSum"></p><div class="btns" style="margin-top:12px"><button class="pri" id="tplPrint" type="button">🖨 Print</button><button id="tplDl" type="button">Download PDF</button><button id="tplCnc" type="button">CNC files (DXF + SVG)</button><button id="tplX" type="button">Close</button></div></dialog>
 <dialog id="dlg"><h2 style="font-size:24px" id="dlgT"></h2><p class="note" id="dlgP"></p><ol class="steps" id="dlgSteps"></ol><div id="dlgFiles"></div><div class="btns" style="margin-top:12px"><button id="dlgX">Close</button></div></dialog>
 <dialog id="shopDlg"><form id="shopForm" method="dialog" style="display:grid;gap:14px">
   <h2 style="font-size:26px">My shop</h2>
@@ -1690,6 +1690,132 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
 </script>
 <script>
 /*
+ * shapes.js — real outlines for parts that aren't plain rectangles, for full-size templates and cutting diagrams.
+ * Keyed 'planId|Part name'. Each entry is f(L, W) -> shape, in the part's own inches:
+ *   x runs along the length L (along the grain), y across the width W. (0,0) is the part's top-left corner.
+ *   shape = {
+ *     outline: [[x,y], ...]        closed cut line (omit to keep the plain rectangle)
+ *     holes:   [{c:[x,y], d, label}] drilled holes;   cuts: [[[x,y],...], ...] closed interior cut-outs (slots, mortises)
+ *     lines:   [{p:[[x,y],...], dash, label}] open lines: kerfs, layout lines, optional curves (dashed)
+ *     notes:   [{at:[x,y], s}]    short words printed on the template
+ *     patterns:[{name, win:[x0,y0,x1,y1]}] for big parts: a full-size pattern of just this region
+ *   }
+ */
+(function (root) {
+  'use strict';
+  const S = {};
+  const arc = (cx, cy, r, a0, a1, n) => { const out = [], N = n || Math.max(8, Math.ceil(Math.abs(a1 - a0) / (Math.PI / 24))); for (let i = 0; i <= N; i++) { const a = a0 + (a1 - a0) * i / N; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return out; };
+  const D = Math.PI / 180;
+  // rounded rectangle; r = [topLeft, topRight, bottomRight, bottomLeft] in the x-right / y-down frame
+  const rrect = (L, W, r) => { const [a, b, c, d] = Array.isArray(r) ? r : [r, r, r, r]; return [].concat(
+    a ? arc(a, a, a, 180 * D, 270 * D) : [[0, 0]], b ? arc(L - b, b, b, 270 * D, 360 * D) : [[L, 0]],
+    c ? arc(L - c, W - c, c, 0, 90 * D) : [[L, W]], d ? arc(d, W - d, d, 90 * D, 180 * D) : [[0, W]]); };
+  const circle = (cx, cy, r) => arc(cx, cy, r, 0, 2 * Math.PI, 96).slice(0, -1);
+  const slot = (x0, x1, y, w) => [].concat(arc(x1, y, w / 2, -90 * D, 90 * D), arc(x0, y, w / 2, 90 * D, 270 * D)); // stadium along x
+  const vslot = (x, y0, y1, w) => [].concat(arc(x, y1, w / 2, 0, 180 * D), [[x - w / 2, y0], [x + w / 2, y0]]); // open at y0 edge, round bottom (drawn as part of outline)
+  const quad = (p0, c, p1, n = 16) => { const o = []; for (let i = 0; i <= n; i++) { const t = i / n; o.push([(1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p1[0], (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p1[1]]); } return o; };
+  const taperLeg = (L, W, start, foot, note) => ({ outline: [[0, 0], [L, 0], [L, foot], [start, W], [0, W]], lines: [{ p: [[start, 0], [start, W]], dash: true, label: 'taper starts' }], notes: [{ at: [L * 0.55, W * 0.45], s: note || 'taper the two inside faces' }] });
+  const circ = (L, W, extra) => Object.assign({ outline: circle(L / 2, W / 2, Math.min(L, W) / 2) }, extra || {});
+  const holesAlong = (L, y, d, xs, label) => xs.map((x, i) => ({ c: [x, y], d, label: i === 0 ? label : '' }));
+  const frac = v => { let w = Math.floor(v + 1e-9), n = Math.round((v - w) * 16); if (n === 16) { w++; n = 0; } if (!n) return w + '"'; let d = 16; while (n % 2 === 0) { n /= 2; d /= 2; } return (w ? w + ' ' : '') + n + '/' + d + '"'; };
+
+  /* ---------- furniture and legs ---------- */
+  S['shaker-table|Leg'] = (L, W) => taperLeg(L, W, 5.5, 0.875);
+  S['plant-stand|Leg'] = (L, W) => taperLeg(L, W, 2, 0.875);
+  S['writing-desk|Leg'] = (L, W) => taperLeg(L, W, L - 20, 1, 'optional taper on the two inside faces');
+  S['monitor-stand|Top'] = (L, W) => ({ outline: rrect(L, W, [0, 0, 1, 1]), notes: [{ at: [L / 2 - 1, W - 0.6], s: 'front' }] });
+  S['bookends|Upright'] = (L, W) => ({ outline: rrect(L, W, [1, 0, 0, 1]), notes: [{ at: [0.4, W / 2], s: 'top' }] });
+  S['step-stool|Side'] = (L, W) => { // x = height from the top, y = depth from the back
+    const low = L - 7.25, out = [[0, 0], [0, W - 7], [low, W - 7], [low, W], [L, W], [L, W - 2]];
+    return { outline: out.concat(quad([L, W - 2], [L - 2.5, W / 2], [L, 2]), [[L, 0]]), notes: [{ at: [0.6, 0.4], s: 'top step' }, { at: [low + 0.6, W - 6.6], s: 'lower step' }, { at: [L - 1.6, W / 2 - 1], s: 'foot arch' }] };
+  };
+  S['porch-swing|Seat frame'] = (L, W) => ({ outline: [[0, 0]].concat(quad([2, 0], [L / 2, 1.5], [L - 3, 0]), [[L, 0], [L, W], [0, W]]), notes: [{ at: [L / 2 - 1.5, 1.4], s: 'seat side: 3/4" dip' }] });
+  S['adirondack-chair|Seat stringer'] = (L, W) => ({ outline: [[0, 0], [L - 2.75, 0]].concat(arc(L - 2.75, 2.75, 2.75, -90 * D, 0), [[L, W], [1.5, W]]), notes: [{ at: [L - 4.5, W / 2], s: 'front' }, { at: [0.6, W / 2], s: 'back: angled' }] });
+  S['adirondack-chair|Arm'] = (L, W) => ({ outline: rrect(L, W, [0, 2, 2, 0]), notes: [{ at: [L - 4, W / 2], s: 'front' }] });
+  S['counter-stool|Seat'] = (L, W) => ({ outline: rrect(L, W, 1.5) });
+  S['sawhorses|Leg'] = (L, W) => { const o = W * Math.tan(15 * D); return { outline: [[o, 0], [L, 0], [L - o, W], [0, W]], notes: [{ at: [L / 2 - 2, W / 2], s: '15° ends, parallel' }] }; };
+  S['sawhorses|Gusset'] = (L, W) => { const o = W * Math.tan(15 * D); return { outline: [[o, 0], [L - o, 0], [L, W], [0, W]], notes: [{ at: [L / 2 - 1, 1], s: 'top (beam)' }] }; };
+  S['lumber-rack|Arm'] = (L, W) => { const o = W * Math.tan(5 * D); return { outline: [[0, 0], [L, 0], [L, W], [o, W]], notes: [{ at: [0.6, W / 2], s: 'wall end, 5°' }] }; };
+  S['blanket-ladder|Rail'] = (L, W) => { const o = W * Math.tan(10 * D); return { outline: [[o, 0], [L, 0], [L - o, W], [0, W]], holes: [0, 1, 2, 3, 4].map(i => ({ c: [10 + i * 13, W / 2], d: 1.25, label: i ? '' : '1 1/4" × 3/4" deep' })), patterns: [{ name: 'Rail ends (10°)', win: [0, 0, 12, W] }] }; };
+
+  /* ---------- kitchen and gifts ---------- */
+  S['charcuterie-board|Board blank'] = (L, W) => {
+    const body = 15, h = 2, c = W / 2;
+    const out = [].concat(arc(1, 1, 1, 180 * D, 270 * D), quad([body - 1.5, 0], [body + 0.5, 0], [body + 1.5, c - h / 2]), arc(L - 1, c, 1, -90 * D, 90 * D), quad([body + 1.5, c + h / 2], [body + 0.5, W], [body - 1.5, W]), arc(1, W - 1, 1, 90 * D, 180 * D));
+    return { outline: out, holes: [{ c: [L - 1, c], d: 0.75, label: 'hang hole' }], notes: [{ at: [body / 2 - 1, c], s: 'round over all edges 1/4"' }] };
+  };
+  S['serving-tray|End'] = (L, W) => ({ cuts: [slot(L / 2 - 1.5, L / 2 + 1.5, 1.25, 1)], lines: [{ p: quad([0, 0.6], [L / 2, -0.6], [L, 0.6]), dash: true, label: 'optional arched top' }], notes: [{ at: [L / 2 - 1.2, 2.6], s: 'handle slot 4" × 1"' }] });
+  S['wine-rack|Rack rail'] = (L, W) => { const xs = [-6.1875, -2.0625, 2.0625, 6.1875].map(d => L / 2 + d); let out = [[0, 0]]; for (const x of xs) out = out.concat(arc(x, 0, 1.5, 180 * D, 0, 24).reverse().reverse()); out = out.concat([[L, 0], [L, W], [0, W]]); return { outline: out, notes: [{ at: [0.4, W - 0.5], s: 'or drill a taped pair and rip down the centres' }] }; };
+  S['wine-caddy|End'] = (L, W) => ({ outline: [[0, 0], [1.75, 0], [1.75, 1.5], [2.25, 1.5], [2.25, 0], [L, 0], [L, W], [0, W]], holes: [{ c: [2, 1.5], d: 1, label: 'stem hole' }], notes: [{ at: [3, 0.5], s: 'saw a 1/2" slot in to the hole' }, { at: [L - 1.5, W / 2], s: 'bottom' }] });
+  S['paper-towel-holder|Base'] = (L, W) => circ(L, W, { holes: [{ c: [L / 2, W / 2], d: 1.25, label: '1 1/4" × 1/2" deep' }], lines: [{ p: [[0, 0], [L, 0], [L, W], [0, W], [0, 0]], dash: true, label: 'or leave square' }] });
+  S['paper-towel-holder|Cap'] = (L, W) => circ(L, W, { holes: [{ c: [L / 2, W / 2], d: 1.25, label: '' }] });
+  S['coaster-set|Coaster'] = (L, W) => circ(L, W);
+  S['lazy-susan|Top'] = (L, W) => circ(L, W);
+  S['lazy-susan|Base'] = (L, W) => circ(L, W, { notes: [{ at: [L / 2 - 1.5, W / 2 + 2], s: 'mark the bearing access hole' }] });
+  S['wall-clock|Face'] = (L, W) => { const c = L / 2, r = L / 2; return { outline: circle(c, c, r), holes: [{ c: [c, c], d: 0.3125, label: 'shaft 5/16"' }], lines: Array.from({ length: 12 }, (_, i) => { const a = (i * 30 - 90) * D, r0 = r - (i % 3 ? 0.9 : 1.3); return { p: [[c + r0 * Math.cos(a), c + r0 * Math.sin(a)], [c + (r - 0.5) * Math.cos(a), c + (r - 0.5) * Math.sin(a)]] }; }), notes: [{ at: [c - 0.4, 0.95], s: '12' }] }; };
+  S['ornament-set|Ornament'] = (L, W) => circ(L, W, { holes: [{ c: [L / 2, 0.35], d: 0.125, label: '' }] });
+  S['toy-truck|Wheel'] = (L, W) => circ(L, W, { holes: [{ c: [L / 2, W / 2], d: 0.3125, label: 'axle' }] });
+  S['hanging-shelf|Shelf'] = (L, W) => ({ holes: [[1, 1], [L - 1, 1], [1, W - 1], [L - 1, W - 1]].map((c, i) => ({ c, d: 0.625, label: i ? '' : '5/8" rope hole' })) });
+  S['thread-rack|Back'] = (L, W) => ({ outline: rrect(L, W, 1) });
+  S['headphone-stand|Hanger'] = (L, W) => ({ outline: [[0, 0], [L - W / 2, 0]].concat(arc(L - W / 2, W / 2, W / 2, -90 * D, 90 * D), [[0, W]]), notes: [{ at: [0.3, W / 2 + 0.1], s: 'post end' }] });
+  S['pet-feeder|Top'] = (L, W) => ({ holes: [{ c: [L * 0.27, W / 2], d: 6, label: 'bowl hole: size to your bowl' }, { c: [L * 0.73, W / 2], d: 6, label: '' }] });
+  S['plate-rack|Base rail'] = (L, W) => ({ holes: holesAlong(L, W / 2, 0.375, Array.from({ length: 9 }, (_, i) => (L - 14) / 2 + i * 1.75), '3/8" × 1/2" deep') });
+  S['trivet|Slat'] = (L, W) => { const xs = [-2.75, 0, 2.75].map(d => L / 2 + d), h = 0.375, w = W / 2; let out = [[0, 0]]; for (const x of xs) out.push([x - w, 0], [x - w, h], [x + w, h], [x + w, 0]); out.push([L, 0], [L, W], [0, W]); return { outline: out, notes: [{ at: [0.3, W - 0.15], s: 'half-laps 3/8" deep' }] }; };
+  S['window-box|Bottom'] = (L, W) => ({ holes: holesAlong(L, W / 2, 0.5, [1, 2, 3, 4, 5].map(i => L * i / 6), '1/2" drain') });
+  S['succulent-box|Bottom'] = (L, W) => ({ holes: holesAlong(L, W / 2, 0.25, [1, 2, 3].map(i => L * i / 4), 'drain') });
+  S['utensil-holder|Bottom'] = (L, W) => ({ holes: [{ c: [L / 2, W / 2], d: 0.25, label: 'drain' }] });
+  S['tool-tote|End'] = (L, W) => { const c = W / 2, base = L - 5; return { outline: [[L, 0], [base, 0], [1.5, c - 1.5]].concat(arc(1.5, c, 1.5, -90 * D, -270 * D), [[base, W], [L, W]]), holes: [{ c: [1.5, c], d: 1, label: '1" × 3/8" deep, inside face' }], notes: [{ at: [L - 1, c - 1], s: 'bottom' }] }; };
+  S['coat-rack|Bracket'] = (L, W) => ({ outline: [[0, 0], [L, 0]].concat(quad([L, 0], [L * 0.38, W * 0.38], [0, W])), notes: [{ at: [0.3, 0.6], s: 'shelf' }, { at: [0.3, W - 1], s: 'wall' }] });
+  S['pot-rack|Bracket'] = (L, W) => ({ outline: [[0, 0], [L, 0]].concat(quad([L, 0], [L * 0.38, W * 0.38], [0, W])), notes: [{ at: [0.3, 0.6], s: 'shelf' }, { at: [0.3, W - 1], s: 'wall' }] });
+  S['charging-station|Tool hanger'] = (L, W) => { const n = 6, pitch = L / n; let out = [[0, 0]]; for (let i = 0; i < n; i++) { const x = pitch * (i + 0.5); out.push([x - 0.75, 0]); out = out.concat(arc(x, 3 - 0.75, 0.75, 180 * D, 0, 16).map(([a, b]) => [a, 2 * (3 - 0.75) - b])); out.push([x + 0.75, 0]); }
+    return { outline: out.concat([[L, 0], [L, W], [0, W]]), notes: [{ at: [0.2, W - 0.3], s: '1 1/2" × 3" slots: space to suit your tools' }] }; };
+  S['marking-gauge|Fence'] = (L, W) => ({ cuts: [[[L / 2 - 0.375, W / 2 - 0.375], [L / 2 + 0.375, W / 2 - 0.375], [L / 2 + 0.375, W / 2 + 0.375], [L / 2 - 0.375, W / 2 + 0.375]]], notes: [{ at: [0.2, 0.4], s: '3/4" square mortise' }] });
+
+  /* ---------- outdoor ---------- */
+  S['birdhouse|Front'] = (L, W) => ({ holes: [{ c: [L - 0.75 - 6, W / 2], d: 1.5, label: '1 1/2" entry' }], notes: [{ at: [L - 0.6, 0.3], s: 'bottom' }] });
+  S['birdhouse|Floor'] = (L, W) => { const k = 0.5; return { outline: [[k, 0], [L - k, 0], [L, k], [L, W - k], [L - k, W], [k, W], [0, W - k], [0, k]], holes: [[1, 1], [L - 1, 1], [1, W - 1], [L - 1, W - 1]].map((c, i) => ({ c, d: 0.25, label: i ? '' : 'drain' })) }; };
+  S['cornhole-boards|Top'] = (L, W) => ({ holes: [{ c: [9, W / 2], d: 6, label: '6" hole' }], notes: [{ at: [0.4, 0.6], s: 'top end' }], patterns: [{ name: 'Hole pattern (top end)', win: [0, 0, 16, W] }] });
+  S['cornhole-boards|Leg'] = (L, W) => ({ outline: [[W / 2, 0], [L, 0], [L, W], [W / 2, W]].concat(arc(W / 2, W / 2, W / 2, 90 * D, 270 * D)), holes: [{ c: [W / 2, W / 2], d: 0.375, label: 'pivot bolt' }] });
+  S['garden-arbor|Rafter'] = (L, W) => { const e = (x0, dir) => quad([x0 + dir * 5, W], [x0 + dir * 1, W], [x0, W * 0.4]); return { outline: [[0, 0], [L, 0], [L, W * 0.4]].concat(e(L, -1).reverse(), e(0, 1)), patterns: [{ name: 'Rafter end pattern', win: [L - 8, 0, L, W] }] }; };
+  S['garden-arbor|Header'] = (L, W) => { const e = (x0, dir) => quad([x0 + dir * 7, W], [x0 + dir * 1.5, W], [x0, W * 0.45]); return { outline: [[0, 0], [L, 0], [L, W * 0.45]].concat(e(L, -1).reverse(), e(0, 1)), patterns: [{ name: 'Header end pattern', win: [L - 10, 0, L, W] }] }; };
+
+  /* ---------- shop jigs ---------- */
+  const fingers = (L, W, deep, pitch, angle) => { const o = W * Math.tan(angle * D), lines = []; for (let y = pitch; y < W - pitch / 2; y += pitch) { const xe = L - o * (y / W); lines.push({ p: [[xe - deep, y], [xe, y]] }); } return { outline: [[o, 0], [L, 0], [L - o, W], [0, W]], lines, notes: [{ at: [L - deep - 2.6, -0.0 + 0.45], s: 'saw the kerfs along the grain' }] }; };
+  S['featherboard|Body'] = (L, W) => Object.assign(fingers(L, W, 3, 0.25, 30), { cuts: [slot(1.2, L - 4.6, W / 2, 0.25)], notes: [{ at: [1, W / 2 - 0.35], s: '1/4" adjusting slot' }, { at: [L - 3.2, W + 0.0 - 0.15], s: 'fingers 1/8" apart' }] });
+  S['table-saw-safety|Featherboard'] = (L, W) => Object.assign(fingers(L, W, 2.5, 0.25, 30), { cuts: [slot(1, L - 4, W / 2, 0.25)] });
+  const pushStick = (L, W) => { // handle up top-left, shaft to the right, notch at the tip on the bottom edge
+    const out = [[0, W * 0.15]].concat(quad([0, W * 0.15], [0.2, 0], [1.5, 0]), [[4.5, 0]], quad([4.5, 0], [6, 0], [7, W * 0.55]), [[L - 0.6, W * 0.55], [L, W * 0.62], [L, W - 0.5], [L - 0.75, W - 0.5], [L - 0.75, W], [3.5, W]], quad([3.5, W], [2.4, W * 0.62], [1.2, W * 0.62]), quad([1.2, W * 0.62], [0, W * 0.6], [0, W * 0.15]));
+    return { outline: out, cuts: [slot(1.5, 4, W * 0.28, 0.9)].filter(() => W >= 3), notes: [{ at: [L - 2.6, W - 0.6], s: 'notch hooks the work' }] };
+  };
+  S['push-sticks|Push stick'] = pushStick;
+  S['table-saw-safety|Push stick'] = pushStick;
+  S['push-sticks|Push block handle'] = (L, W) => ({ outline: [[0, W]].concat(quad([0, W], [0, 0], [L * 0.3, 0.2]), [[L * 0.75, 0.2]], quad([L * 0.75, 0.2], [L, 0.2], [L, W])), cuts: [slot(L * 0.28, L * 0.72, W * 0.48, 1.1)], notes: [{ at: [L * 0.35, W - 0.35], s: 'glue to the base along this edge' }] });
+  S['table-saw-safety|Push block'] = (L, W) => ({ outline: [[0, W], [0, 2]].concat(quad([0, 2], [0.5, 0], [4, 0]), [[L, 0], [L, W]]), cuts: [slot(5, 9, 1.4, 1.1)], notes: [{ at: [L - 1.8, W - 0.3], s: 'heel end' }] });
+  S['spline-jig|Triangle support'] = (L, W) => ({ outline: [[0, W], [L, W], [L / 2, W - L / 2]], notes: [{ at: [L / 2 - 1.2, W - 0.4], s: 'bottom: 45° each side' }] });
+  S['clamp-rack|Arm'] = (L, W) => ({ outline: [[0, 0], [L - 1.5, 0]].concat(arc(L - 1.5, 1.5, 1.5, -90 * D, 0), [[L, W], [0, W]]), notes: [{ at: [0.3, W / 2], s: 'wall end' }] });
+  S['circle-jig|Trammel arm'] = (L, W) => { const c = W / 2, holes = [{ c: [c, c], d: 1.25, label: 'bit opening' }]; for (let x = c + 2, i = 0; x < L - 0.5; x += 0.5, i++) holes.push({ c: [x, c], d: 0.125, label: i ? '' : '1/8" pivot holes every 1/2"' }); return { outline: [[c, 0], [L, 0], [L, W], [c, W]].concat(arc(c, c, c, 90 * D, 270 * D)), holes, notes: [{ at: [0.4, W - 0.5], s: 'trace your sub-base screw holes' }], patterns: [{ name: 'Router end and first pivots', win: [0, 0, 10, W] }] }; };
+  S['juice-groove-jig|Long bar'] = (L, W) => ({ cuts: [slot(2, L - 2, W / 2, 0.25)] });
+  S['juice-groove-jig|Short bar'] = (L, W) => ({ cuts: [slot(2, L - 2, W / 2, 0.25)] });
+  S['juice-groove-jig|Corner block'] = (L, W) => ({ outline: [[0, 0], [L, 0], [L, W - 1]].concat(arc(L - 1, W - 1, 1, 0, 90 * D), [[0, W]]), notes: [{ at: [0.15, 0.35], s: 'corner' }] });
+  S['tapering-jig|Adjuster bar'] = (L, W) => ({ cuts: [slot(1, L - 1, W / 2, 0.25)] });
+  S['thin-rip-jig|Slider'] = (L, W) => ({ cuts: [slot(1, L - 2, W / 2, 0.25)], holes: [{ c: [L - 0.6, W / 2], d: 0.25, label: 'bearing' }] });
+  S['router-edge-guide|Arm'] = (L, W) => ({ cuts: [slot(0.75, L - 0.75, W / 2, 0.25)] });
+  S['dowel-jig|Guide block'] = (L, W) => ({ holes: [{ c: [1.5, W / 2], d: 0.25, label: '1/4"' }, { c: [3, W / 2], d: 0.3125, label: '5/16"' }, { c: [4.5, W / 2], d: 0.375, label: '3/8"' }] });
+  S['clamping-squares|Clamping square'] = (L, W) => ({ outline: [[0.625, 0], [L, 0], [L, W], [0, W], [0, 0.625]].concat(arc(0, 0, 0.625, 90 * D, 0).slice(1, -1)), holes: [{ c: [3.25, 1.4], d: 1.5, label: 'clamp holes' }, { c: [6.25, 1.4], d: 1.5 }, { c: [1.4, 3.25], d: 1.5 }, { c: [1.4, 6.25], d: 1.5 }], notes: [{ at: [0.8, 0.95], s: 'square corner' }] });
+  S['french-cleat-wall|Screwdriver rack'] = (L, W) => ({ holes: holesAlong(L, W / 2, 0.5, Array.from({ length: Math.floor(L) - 1 }, (_, i) => i + 1), '3/8"–1/2" holes, 1" apart') });
+  S['french-cleat-wall|Chisel rack'] = (L, W) => { const n = Math.floor((L - 1) / 1.25), x0 = (L - (n - 1) * 1.25) / 2; let out = [[0, 0]]; for (let i = 0; i < n; i++) { const x = x0 + i * 1.25; out.push([x - 0.25, 0], [x - 0.25, 1.5], [x + 0.25, 1.5], [x + 0.25, 0]); } return { outline: out.concat([[L, 0], [L, W], [0, W]]), notes: [{ at: [0.2, W - 0.25], s: '1/2" slots, 1 1/4" apart' }] }; };
+  S['router-sled|Router plate'] = (L, W) => ({ holes: [{ c: [L / 2, W / 2], d: 1.5, label: 'bit clearance: centre your router' }] });
+
+  const SH = {};
+  SH.get = (planId, name, L, W) => { const f = S[planId + '|' + name]; if (!f) return null; try { const s = f(L, W); return s && (s.outline || s.holes || s.cuts || s.lines) ? s : null; } catch (e) { return null; } };
+  SH.list = () => Object.keys(S);
+  SH.circle = circle; SH.frac = frac;
+  if (typeof module !== 'undefined' && module.exports) module.exports = SH; else root.GKSHAPES = SH;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/*
  * cutplan.js — optimized cutting plans and full-size printable templates for Grain & Kerf plans.
  * Pure JavaScript, no DOM. Needs CL (cnclaser-core.js) for CL.pdf, CL.wrap, CL.textW, CL.SPECIES.
  * Units: inches. Boards are drawn with their length along x and width along y.
@@ -1703,6 +1829,8 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
   'use strict';
   const CL = root.CL || (typeof require !== 'undefined' ? require('./cnclaser-core.js') : null);
   const CP = {};
+  const SH = root.GKSHAPES || (typeof require !== 'undefined' ? require('./shapes.js') : null);
+  CP.shape = (plan, q) => SH ? SH.get(plan.id, q.name, +q.L, +q.W) : null;
   const EPS = 1e-6, KERF = 0.125;
 
   /* ---------- formatting ---------- */
@@ -1758,7 +1886,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
       if (best.t === 'seg') { const ln = best.ln, x = ln.usedL + (ln.segs.length ? k : 0); const sg = { x, l: p.L, usedW: p.W, items: [] }; ln.segs.push(sg); ln.usedL = x + p.L; b.items.push(Object.assign({}, p, { x, y: ln.y })); }
       else { const { ln, sg } = best, y = ln.y + sg.usedW + k; sg.usedW += k + p.W; b.items.push(Object.assign({}, p, { x: sg.x, y })); }
     }
-    return boards.map(b => ({ items: b.items.map(({ key, name, L, W, rot, x, y, note }) => ({ key, name, L, W, rot, x, y, note })), needL: Math.max(...b.lanes.map(l => l.usedL)), needW: b.usedW }));
+    return boards.map(b => ({ items: b.items.map(({ key, name, L, W, rot, x, y, note, sh, oL, oW }) => ({ key, name, L, W, rot, x, y, note, sh, oL, oW })), needL: Math.max(...b.lanes.map(l => l.usedL)), needW: b.usedW }));
   }
   // Pack pieces with one stock size, then give each board the smallest stock option its pieces fit on.
   function packBest(pieces, opts, k, trim, sheetTol) {
@@ -1784,7 +1912,8 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
       const q = Object.assign({}, q0), n = Math.max(0, Math.round(+q.qty || 0)); if (!n) continue;
       let sp = q.sp || plan.wood; const key = keyOf(q);
       if (q.m === 'solid' && /^(birchply|mdf)$/.test(sp)) { q.m = sp === 'mdf' ? 'mdf' : 'ply'; }
-      const push = (grp, extra, cnt) => { for (let i = 0; i < (cnt || 1) * n; i++) grp.pieces.push(Object.assign({ key, name: q.name, L: +q.L, W: +q.W, T: +q.T, rot: false }, extra)); };
+      const shp = CP.shape(plan, q0);
+      const push = (grp, extra, cnt) => { for (let i = 0; i < (cnt || 1) * n; i++) { const pc = Object.assign({ key, name: q.name, L: +q.L, W: +q.W, T: +q.T, rot: false }, extra); if (shp && Math.abs(pc.L - q.L) < 1e-6 && Math.abs(pc.W - q.W) < 1e-6) { pc.sh = shp; pc.oL = +q.L; pc.oW = +q.W; } grp.pieces.push(pc); } };
       if (/^(ply|mdf|hardboard)$/.test(q.m)) {
         push(g('sheet|' + q.m + '|' + q.T, { kind: 'sheet', m: q.m, T: +q.T, label: frac(+q.T) + ' ' + MAT[q.m] }), { rot: !q.grain });
       } else if (/^\d+x\d+$/.test(q.m)) {
@@ -1817,7 +1946,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
       } else if (grp.kind === 'dim') {
         const opts = [96, 120, 144].map(L => ({ W: grp.aw, L, label: grp.m.replace('x', '×') + ' × ' + ft(L) }));
         const long = grp.pieces.filter(p => p.L > 144 - o.trim); long.forEach(p => oversize.push(p.name));
-        res = packBest(grp.pieces.filter(p => p.L <= 144 - o.trim).map(p => Object.assign({}, p, { W: grp.aw })), opts, k, o.trim);
+        res = packBest(grp.pieces.filter(p => p.L <= 144 - o.trim).map(p => Object.assign({}, p, { W: grp.aw }, Math.abs(p.W - grp.aw) > 1e-6 ? { sh: null } : {})), opts, k, o.trim);
         if (res) res.boards.forEach(b => b.items.forEach(it => { const src = grp.pieces.find(p => p.name === it.name); it.cutW = src ? src.W : it.W; }));
       } else {
         const opts = SHEETS.map(([W, L, label]) => ({ W, L, label }));
@@ -1847,6 +1976,21 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     return { groups: out, notes, oversize: [...new Set(oversize)], yield: sa ? pa / sa : 1, legend: Object.entries(letters).map(([name, key]) => ({ key, name })) };
   };
 
+
+  /* ---------- part geometry (real shapes) ---------- */
+  const circ = (cx, cy, r, n) => { const o = [], N = n || Math.max(24, Math.min(96, Math.ceil(r * 40))); for (let i = 0; i < N; i++) { const a = 2 * Math.PI * i / N; o.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return o; };
+  // map a point in the part's own frame (x along L) onto a placed piece: rotated pieces are turned a quarter turn
+  const onPiece = (it) => it.rot ? ([x, y]) => [it.x + y, it.y + (it.oL - x)] : ([x, y]) => [it.x + x, it.y + y];
+  CP.geom = function (L, W, sh) {
+    const g = { outline: sh && sh.outline ? sh.outline : [[0, 0], [L, 0], [L, W], [0, W]], shaped: !!(sh && sh.outline), cuts: (sh && sh.cuts) || [], holes: (sh && sh.holes) || [], lines: (sh && sh.lines) || [], notes: (sh && sh.notes) || [] };
+    return g;
+  };
+  function clipLB(x1, y1, x2, y2, r) {
+    let t0 = 0, t1 = 1; const dx = x2 - x1, dy = y2 - y1, P = [-dx, dx, -dy, dy], Q = [x1 - r.x0, r.x1 - x1, y1 - r.y0, r.y1 - y1];
+    for (let i = 0; i < 4; i++) { if (Math.abs(P[i]) < 1e-12) { if (Q[i] < 0) return null; } else { const t = Q[i] / P[i]; if (P[i] < 0) { if (t > t1) return null; if (t > t0) t0 = t; } else { if (t < t0) return null; if (t < t1) t1 = t; } } }
+    return t1 - t0 > 1e-9 ? [x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy] : null;
+  }
+
   /* ---------- SVG of one board / sheet (for the page) ---------- */
   CP.svg = function (b, opt) {
     opt = Object.assign({ px: 7, color: () => '#d9bf8f', ink: '#2a1f18' }, opt);
@@ -1855,12 +1999,96 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     // waste hatch is the background; pieces on top
     for (const it of b.items) {
       const x = it.x * s, y = it.y * sy, w = it.L * s, h = it.W * sy, c = opt.color(it), lab = `${it.key}  ${frac(it.L)} × ${frac(it.cutW || it.W)}`;
-      g += `<g><title>${e(it.name)}: ${frac(it.L)} × ${frac(it.cutW || it.W)}${it.note ? ' (' + e(it.note) + ')' : ''}</title><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="#5c4a3a" stroke-width="0.8"/>`;
+      g += `<g><title>${e(it.name)}: ${frac(it.L)} × ${frac(it.cutW || it.W)}${it.note ? ' (' + e(it.note) + ')' : ''}</title>`;
+      if (it.sh && it.sh.outline !== undefined || it.sh && (it.sh.holes || it.sh.cuts)) {
+        const m = onPiece(it), P = pts => pts.map(q => { const [a, b] = m(q); return (a * s).toFixed(1) + ',' + (b * sy).toFixed(1); }).join(' '), G = CP.geom(it.oL, it.oW, it.sh);
+        g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#efe6d8" stroke="#5c4a3a" stroke-width="0.6" stroke-dasharray="3 2"/><polygon points="${P(G.outline)}" fill="${c}" stroke="#5c4a3a" stroke-width="0.8"/>`;
+        for (const cu of G.cuts) g += `<polygon points="${P(cu)}" fill="#efe6d8" stroke="#5c4a3a" stroke-width="0.6"/>`;
+        for (const hl of G.holes) { const [a, b] = m(hl.c); g += `<ellipse cx="${(a * s).toFixed(1)}" cy="${(b * sy).toFixed(1)}" rx="${(hl.d / 2 * s).toFixed(1)}" ry="${(hl.d / 2 * sy).toFixed(1)}" fill="#efe6d8" stroke="#5c4a3a" stroke-width="0.6"/>`; }
+      } else g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="#5c4a3a" stroke-width="0.8"/>`;
       const fs = Math.min(12, h * 0.62);
-      if (fs >= 6) g += `<text x="${x + w / 2}" y="${y + h / 2 + fs * 0.36}" font-size="${fs}" text-anchor="middle" fill="${opt.ink}" font-family="Barlow,system-ui,sans-serif" font-weight="600">${e(w > lab.length * fs * 0.52 ? lab : w > fs * 1.6 ? it.key : '')}</text>`;
+      const dk = /^#[0-9a-f]{6}$/i.test(c) && (() => { const n = parseInt(c.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) < 120; })();
+      if (fs >= 6) g += `<text x="${x + w / 2}" y="${y + h / 2 + fs * 0.36}" font-size="${fs}" text-anchor="middle" fill="${dk ? '#fff' : opt.ink}" font-family="Barlow,system-ui,sans-serif" font-weight="600">${e(w > lab.length * fs * 0.52 ? lab : w > fs * 1.6 ? it.key : '')}</text>`;
       g += '</g>';
     }
     return `<svg viewBox="-1 -1 ${W + 2} ${H + 2}" width="${W + 2}" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${e(b.label)} cutting layout"><defs><pattern id="wh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#d8cfc1" stroke-width="2"/></pattern></defs><rect x="0" y="0" width="${W}" height="${H}" fill="url(#wh)"/>${g}</svg>`;
+  };
+
+
+  /* ---------- CNC files: DXF + SVG for every part and nested sheet layouts ----------
+   * Layers (same names in DXF and SVG):
+   *   OUTSIDE_PROFILE  cut around the outside, through        INSIDE_PROFILE  through cut-outs, slots and holes
+   *   POCKET_PARTIAL   holes or recesses that stop short (depth in the README)   DRILL  small holes: drill or peck
+   *   LAYOUT_NO_CUT    layout and saw-kerf lines, for reference only            STOCK  the sheet outline (layouts only)
+   */
+  const LAY = { out: ['OUTSIDE_PROFILE', 2], in: ['INSIDE_PROFILE', 1], pocket: ['POCKET_PARTIAL', 4], drill: ['DRILL', 5], guide: ['LAYOUT_NO_CUT', 3], stock: ['STOCK', 6] };
+  const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'part';
+  function cncLayers(L, W, sh, map) {
+    map = map || (p => p);
+    const G = CP.geom(L, W, sh), lay = {}; const add = (k, pts, closed) => { (lay[k] = lay[k] || []).push({ pts: pts.map(map), closed }); };
+    add('out', G.outline, true);
+    for (const c of G.cuts) add('in', c, true);
+    for (const h of G.holes) { const partial = /deep/i.test(h.label || '') || (h.label === '' && G.holes.some(o => o !== h && Math.abs(o.d - h.d) < 1e-6 && /deep/i.test(o.label || ''))); add(partial ? 'pocket' : h.d < 0.25 ? 'drill' : 'in', circ(h.c[0], h.c[1], h.d / 2, Math.max(24, Math.ceil(h.d * 40))), true); }
+    for (const l of G.lines) add('guide', l.p, false);
+    return lay;
+  }
+  const toLayers = lay => Object.keys(LAY).filter(k => lay[k]).map(k => ({ name: LAY[k][0], lb: LAY[k][1], shapes: lay[k] }));
+  CP.cnc = function (plan, o) {
+    o = Object.assign({ bit: 0.25, spacing: 0.375, margin: 0.5 }, o || {});
+    const files = [], seen = new Set(), notes = [];
+    let n = 0;
+    for (const q of plan.parts) {
+      if (seen.has(q.name)) continue; seen.add(q.name); n++;
+      const sh = CP.shape(plan, q), L = +q.L, W = +q.W, lay = toLayers(cncLayers(L, W, sh));
+      const base = `parts/${String(n).padStart(2, '0')}-${slugify(q.name)}-${+(+q.T).toFixed(3)}in-make-${q.qty}`;
+      files.push({ name: base + '.dxf', text: CL.toDXF(L, W, lay) }, { name: base + '.svg', text: CL.toSVG(L, W, lay, { title: `${plan.name}: ${q.name} (${frac(L)} x ${frac(W)} x ${frac(+q.T)}, make ${q.qty})` }) });
+      for (const h of (sh && sh.holes) || []) if (/deep/i.test(h.label || '')) notes.push(`${q.name}: ${h.label}`);
+    }
+    // nested layouts for sheet goods, spaced for a router bit and kept off the sheet edge
+    const cp = o.cutPlan || CP.plan(plan);
+    for (const g of cp.groups.filter(g => g.kind === 'sheet')) {
+      const pieces = g.boards.flatMap(b => b.items.map(it => ({ key: it.key, name: it.name, L: it.rot ? it.W : it.L, W: it.rot ? it.L : it.W, rot: !(plan.parts.find(p => p.name === it.name) || {}).grain, sh: it.sh, oL: it.oL, oW: it.oW })));
+      const opts = SHEETS.map(([W, L, label]) => ({ W: W - 2 * o.margin, L, label, sW: W }));
+      const res = packBest(pieces, opts, o.spacing + o.bit, 2 * o.margin, false);
+      if (!res) continue;
+      res.boards.forEach((b, i) => {
+        const SLn = b.stock.L, SWn = b.stock.sW, lay = { stock: [{ pts: [[0, 0], [SLn, 0], [SLn, SWn], [0, SWn]], closed: true }] };
+        for (const it of b.items) {
+          const L0 = it.rot ? it.W : it.L, W0 = it.rot ? it.L : it.W, m = it.rot ? ([x, y]) => [o.margin + it.x + y, o.margin + it.y + (L0 - x)] : ([x, y]) => [o.margin + it.x + x, o.margin + it.y + y];
+          const pl = cncLayers(L0, W0, it.sh && Math.abs(it.oL - L0) < 1e-6 ? it.sh : null, m);
+          for (const k of Object.keys(pl)) (lay[k] = lay[k] || []).push(...pl[k]);
+        }
+        const nm = `sheet-layouts/${slugify(g.label)}-${i + 1}-of-${res.boards.length}-${slugify(b.stock.label)}`;
+        const L2 = toLayers(lay);
+        files.push({ name: nm + '.dxf', text: CL.toDXF(SLn, SWn, L2) }, { name: nm + '.svg', text: CL.toSVG(SLn, SWn, L2, { title: `${plan.name}: ${g.label}, sheet ${i + 1} (${b.stock.label})` }) });
+      });
+    }
+    const T = plan.parts.map(q => `  ${q.name}: ${frac(+q.L)} x ${frac(+q.W)} x ${frac(+q.T)}, make ${q.qty}`).join('\r\n');
+    files.unshift({ name: 'README.txt', text: [
+      `${plan.name} - CNC files from Grain & Kerf (${o.site || 'grainandkerf.com'})`, '',
+      'All files are 1:1 in INCHES, one DXF and one SVG of each, so they open in any woodworking CNC software:',
+      '  Vectric VCarve / Aspire / Cut2D (ShopBot, Axiom, Avid, Laguna, CNC Shark, Onefinity, Mach3/4, any machine with a Vectric post)',
+      '  Carbide Create (Shapeoko, Nomad)   Easel (X-Carve, Carvey: use the SVG)   Fusion 360   Sienci LongMill (any of the above, gcode for grbl)',
+      '  Genmitsu / grbl machines with Candle or UGS: make the toolpaths in one of the programs above first.   LightBurn (lasers): SVG or DXF.', '',
+      'FOLDERS', '  parts/          one file per part, with its real shape, holes and cut-outs. The filename says how many to make.',
+      '  sheet-layouts/  plywood, MDF and hardboard parts nested on sheets with ' + frac(o.spacing + o.bit) + ' between parts and a ' + frac(o.margin) + ' border for clamping.', '',
+      'LAYERS (keep the layer names when you import)',
+      '  OUTSIDE_PROFILE  profile cut OUTSIDE the line, full thickness. Add tabs so parts stay put.',
+      '  INSIDE_PROFILE   profile cut INSIDE the line, full thickness (slots, cut-outs, through holes). Cut these before the outside profile.',
+      '  POCKET_PARTIAL   pocket to the depth given below, not through.',
+      '  DRILL            small holes: drill (peck) at the centre, or cut by hand.',
+      '  LAYOUT_NO_CUT    reference lines only (saw kerfs, optional curves, taper starts). Do not toolpath these.',
+      '  STOCK            the sheet outline in layouts. Do not cut.', '',
+      'SUGGESTED SETUP',
+      '  Bit: 1/4" upcut or compression end mill (1/8" for small holes and narrow slots).',
+      '  Depth: measure your stock and cut 0.01-0.02" past it into a spoil board.',
+      '  Feeds and speeds: use the Calculators tab in the Grain & Kerf app for your wood, bit and machine.',
+      '  Inside corners keep the bit radius: square them with a chisel if a part must fit into them.',
+      '  Narrow features (like featherboard fingers or saw kerfs) are on LAYOUT_NO_CUT: cut those on the bandsaw.', '',
+      'PARTIAL-DEPTH HOLES', notes.length ? notes.map(s => '  ' + s).join('\r\n') : '  none', '',
+      'CUT LIST (finished sizes)', T, '',
+      'Check every size against your own stock and your machine before cutting. Work safely: hold-downs, hearing and eye protection, and never leave a running machine.'].join('\r\n') });
+    return files;
   };
 
   /* ---------- full-size templates ---------- */
@@ -1871,8 +2099,11 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     const seen = new Set(), out = [];
     for (const q of plan.parts) {
       if (seen.has(q.name)) continue; seen.add(q.name);
-      const t = tiles(+q.L, +q.W);
-      out.push({ name: q.name, qty: q.qty, L: +q.L, W: +q.W, T: +q.T, grain: !!q.grain, m: q.m, sp: q.sp || plan.wood, pages: t.cols * t.rows, tile: t, on: t.cols * t.rows <= o.maxPages });
+      const t = tiles(+q.L, +q.W), sh = CP.shape(plan, q), pages = t.cols * t.rows;
+      const base = { name: q.name, part: q.name, partL: +q.L, partW: +q.W, qty: q.qty, L: +q.L, W: +q.W, T: +q.T, grain: !!q.grain, m: q.m, sp: q.sp || plan.wood, shape: sh };
+      const pats = (sh && sh.patterns) || [];
+      out.push(Object.assign({}, base, { pages, tile: t, on: sh ? pages <= (pats.length ? o.maxPages : 12) : pages <= o.maxPages }));
+      for (const pt of pats) { const [x0, y0, x1, y1] = pt.win, tt = tiles(x1 - x0, y1 - y0); out.push(Object.assign({}, base, { name: q.name + ': ' + pt.name, L: x1 - x0, W: y1 - y0, win: pt.win, pages: tt.cols * tt.rows, tile: tt, on: tt.cols * tt.rows <= 8 })); }
     }
     return out;
   };
@@ -1915,6 +2146,9 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
           for (const it of b.items) {
             const x = M + it.x * sc, yy = y0 + it.y * sy, w = it.L * sc, hh = it.W * sy;
             ops.push({ t: 'rect', x, y: yy, w, h: hh, fill: o.color(it, g), stroke: [0.36, 0.29, 0.23], lw: 0.5 });
+            if (it.sh) { const m = onPiece(it), G = CP.geom(it.oL, it.oW, it.sh), X = q => M + m(q)[0] * sc, Y = q => y0 + m(q)[1] * sy;
+              const pl = (pts, closed) => { for (let i = 0; i < pts.length - (closed ? 0 : 1); i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; ops.push({ t: 'line', x1: X(a), y1: Y(a), x2: X(b), y2: Y(b), lw: 0.6, color: [0.2, 0.14, 0.1] }); } };
+              if (G.shaped) pl(G.outline, true); G.cuts.forEach(c => pl(c, true)); G.holes.forEach(h => pl(circ(h.c[0], h.c[1], h.d / 2, 20), true)); }
             const lab = `${it.key} ${frac(it.L)} × ${frac(it.cutW || it.W)}`, fs = Math.min(8, hh * 0.6);
             if (fs >= 4.5) { const s = CL.textW(lab, fs, true) + 4 < w ? lab : CL.textW(it.key, fs, true) + 2 < w ? it.key : ''; if (s) ops.push({ t: 'text', x: x + 2, y: yy + hh / 2 + fs * 0.36, size: fs, s, bold: true, color: ink }); }
           }
@@ -1944,26 +2178,44 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
       const P = 72; // points per inch: the template is drawn at exactly this scale
       for (const t of T) {
         const { rot, cols, rows } = t.tile, PL = rot ? t.W : t.L, PWd = rot ? t.L : t.W; // drawn length along x, width along y
-        const R = [PAD, PAD, PAD + PL, PAD + PWd]; // part rect in template inches
+        const R = [PAD, PAD, PAD + PL, PAD + PWd]; // part (or pattern window) rect in template inches
+        const win = t.win || [0, 0, t.L, t.W];
+        const G = CP.geom(t.partL || t.L, t.partW || t.W, t.shape); // shape in the part's own frame
+        const wL = win[2] - win[0], wW = win[3] - win[1];
+        // part frame -> template inches: shift into the window, quarter-turn if the template is rotated, then pad
+        const TP = ([x, y]) => { const a = x - win[0], b = y - win[1]; return rot ? [PAD + b, PAD + (wL - a)] : [PAD + a, PAD + b]; };
+        const WR = { x0: R[0] - 1e-6, y0: R[1] - 1e-6, x1: R[2] + 1e-6, y1: R[3] + 1e-6 };
         for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
           page(false);
           const tx = c * (TW - OV), ty = r * (TH - OV), rect = { x0: tx, y0: ty, x1: tx + TW, y1: ty + TH };
           const X = v => PG.m + (v - tx) * P, Y = v => PG.m + (v - ty) * P;
-          const L = (x1, y1, x2, y2, lw, color) => { const s = clipSeg(x1, y1, x2, y2, rect); if (s) ops.push({ t: 'line', x1: X(s[0]), y1: Y(s[1]), x2: X(s[2]), y2: Y(s[3]), lw, color }); };
-          const dash = (x1, y1, x2, y2, lw, color, on, off) => { const len = Math.hypot(x2 - x1, y2 - y1), dx = (x2 - x1) / len, dy = (y2 - y1) / len; for (let d = 0; d < len; d += on + off) { const e = Math.min(len, d + on); L(x1 + dx * d, y1 + dy * d, x1 + dx * e, y1 + dy * e, lw, color); } };
+          const L = (x1, y1, x2, y2, lw, color, noWin) => { let q = noWin ? [x1, y1, x2, y2] : clipLB(x1, y1, x2, y2, WR); if (!q) return; q = clipLB(q[0], q[1], q[2], q[3], rect); if (q) ops.push({ t: 'line', x1: X(q[0]), y1: Y(q[1]), x2: X(q[2]), y2: Y(q[3]), lw, color }); };
+          const dash = (x1, y1, x2, y2, lw, color, on, off, noWin) => { const len = Math.hypot(x2 - x1, y2 - y1); if (len < 1e-9) return; const dx = (x2 - x1) / len, dy = (y2 - y1) / len; for (let d = 0; d < len; d += on + off) { const e = Math.min(len, d + on); L(x1 + dx * d, y1 + dy * d, x1 + dx * e, y1 + dy * e, lw, color, noWin); } };
+          const poly = (pts, closed, lw, color, dashed) => { const q = pts.map(TP); for (let i = 0; i < q.length - (closed ? 0 : 1); i++) { const a = q[i], b = q[(i + 1) % q.length]; if (dashed) dash(a[0], a[1], b[0], b[1], lw, color, 0.12, 0.08); else L(a[0], a[1], b[0], b[1], lw, color); } };
+          const inTile = (x, y, w, h) => x >= rect.x0 && x + (w || 0) <= rect.x1 && y >= rect.y0 && y + (h || 0) <= rect.y1 && x >= WR.x0 - 0.3 && y >= WR.y0 - 0.3 && x <= WR.x1 && y <= WR.y1 + 0.2;
+          const word = (s, [x, y], size, color, bold) => { const w = CL.textW(s, size, bold) / P; if (inTile(x, y - size / P, w, 0)) ops.push({ t: 'text', x: X(x), y: Y(y), size, s, bold, color }); };
           // overlap areas (tape here) and trim lines
           if (c < cols - 1) { ops.push({ t: 'rect', x: X(tx + TW - OV), y: Y(ty), w: OV * P, h: TH * P, fill: [0.93, 0.93, 0.93] }); }
           if (r < rows - 1) { ops.push({ t: 'rect', x: X(tx), y: Y(ty + TH - OV), w: TW * P, h: OV * P, fill: [0.93, 0.93, 0.93] }); }
-          if (c > 0) dash(tx, ty, tx, ty + TH, 0.5, [0.5, 0.5, 0.5], 0.15, 0.1);
-          if (r > 0) dash(tx, ty, tx + TW, ty, 0.5, [0.5, 0.5, 0.5], 0.15, 0.1);
+          if (c > 0) dash(tx, ty, tx, ty + TH, 0.5, [0.5, 0.5, 0.5], 0.15, 0.1, true);
+          if (r > 0) dash(tx, ty, tx + TW, ty, 0.5, [0.5, 0.5, 0.5], 0.15, 0.1, true);
           // registration marks in every overlap strip, at fixed template positions, so neighbouring pages line up
-          const mark = (mx, my) => { if (mx < rect.x0 || mx > rect.x1 || my < rect.y0 || my > rect.y1) return; L(mx - 0.15, my, mx + 0.15, my, 0.6, [0.2, 0.2, 0.2]); L(mx, my - 0.15, mx, my + 0.15, 0.6, [0.2, 0.2, 0.2]); };
+          const mark = (mx, my) => { if (mx < rect.x0 || mx > rect.x1 || my < rect.y0 || my > rect.y1) return; L(mx - 0.15, my, mx + 0.15, my, 0.6, [0.2, 0.2, 0.2], true); L(mx, my - 0.15, mx, my + 0.15, 0.6, [0.2, 0.2, 0.2], true); };
           for (let cc = 1; cc < cols; cc++) { const mx = cc * (TW - OV) + OV / 2; for (let my = 1; my < rows * TH; my += 3) mark(mx, my); }
           for (let rr = 1; rr < rows; rr++) { const my = rr * (TH - OV) + OV / 2; for (let mx = 1; mx < cols * TW; mx += 3) mark(mx, my); }
-          // part outline (cut line) and centre lines
-          L(R[0], R[1], R[2], R[1], 1.4, ink); L(R[2], R[1], R[2], R[3], 1.4, ink); L(R[2], R[3], R[0], R[3], 1.4, ink); L(R[0], R[3], R[0], R[1], 1.4, ink);
+          // stock blank (dashed) when the part has a real shape, the cut line, cut-outs and holes
+          if (G.shaped) poly([[win[0], win[1]], [win[2], win[1]], [win[2], win[3]], [win[0], win[3]]], true, 0.5, [0.62, 0.58, 0.54], true);
+          poly(G.outline, true, 1.4, ink);
+          for (const cu of G.cuts) poly(cu, true, 1.1, ink);
+          for (const h of G.holes) { const r0 = h.d / 2; poly(circ(h.c[0], h.c[1], r0), true, 1, ink); const [hx, hy] = TP(h.c), k0 = Math.min(r0 * 0.8, 0.2) + 0.08; L(hx - k0, hy, hx + k0, hy, 0.5, red); L(hx, hy - k0, hx, hy + k0, 0.5, red); if (h.label !== '') word(h.label || ('drill ' + frac(h.d)), [hx + r0 + 0.08, hy + 0.04], 7, red); }
+          for (const l of G.lines) { poly(l.p, false, l.dash ? 0.6 : 0.8, l.dash ? [0.45, 0.42, 0.38] : ink, !!l.dash); if (l.label) { const [lx, ly] = TP(l.p[0]); word(l.label, [lx + 0.05, ly - 0.06], 6.5, mute); } }
+          for (const n of G.notes) word(n.s, TP(n.at), 7, mute);
+          // pattern windows: show where the part carries on
+          if (t.win) { const brk = []; if (win[0] > 1e-6) brk.push([[win[0], win[1]], [win[0], win[3]]]); if (win[2] < t.partL - 1e-6) brk.push([[win[2], win[1]], [win[2], win[3]]]);
+            for (const [a, b] of brk) { const A = TP(a), B = TP(b); dash(A[0], A[1], B[0], B[1], 1, red, 0.1, 0.1, true); word('part continues past this line', [Math.min(A[0], B[0]) + 0.1, (A[1] + B[1]) / 2], 7, red, true); } }
+          // centre lines on plain rectangles
           const cx = (R[0] + R[2]) / 2, cy = (R[1] + R[3]) / 2;
-          dash(R[0], cy, R[2], cy, 0.4, [0.55, 0.55, 0.55], 0.3, 0.12); dash(cx, R[1], cx, R[3], 0.4, [0.55, 0.55, 0.55], 0.3, 0.12);
+          if (!G.shaped && !G.holes.length && !G.cuts.length && !t.win) { dash(R[0], cy, R[2], cy, 0.4, [0.55, 0.55, 0.55], 0.3, 0.12); dash(cx, R[1], cx, R[3], 0.4, [0.55, 0.55, 0.55], 0.3, 0.12); }
           // grain arrow (along the board's length)
           if (t.grain) {
             const along = !rot, gx0 = along ? R[0] + PL * 0.2 : cx + Math.min(0.6, PL * 0.25), gy0 = along ? cy + Math.min(0.6, PWd * 0.25) : R[1] + PWd * 0.2, gx1 = along ? R[2] - PL * 0.2 : gx0, gy1 = along ? gy0 : R[3] - PWd * 0.2;
@@ -1971,17 +2223,18 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
             const ah = Math.min(0.25, (along ? PL : PWd) * 0.08);
             if (along) { L(gx1 - ah, gy1 - ah * 0.6, gx1, gy1, 0.9, red); L(gx1 - ah, gy1 + ah * 0.6, gx1, gy1, 0.9, red); L(gx0 + ah, gy0 - ah * 0.6, gx0, gy0, 0.9, red); L(gx0 + ah, gy0 + ah * 0.6, gx0, gy0, 0.9, red); }
             else { L(gx1 - ah * 0.6, gy1 - ah, gx1, gy1, 0.9, red); L(gx1 + ah * 0.6, gy1 - ah, gx1, gy1, 0.9, red); L(gx0 - ah * 0.6, gy0 + ah, gx0, gy0, 0.9, red); L(gx0 + ah * 0.6, gy0 + ah, gx0, gy0, 0.9, red); }
-            const gl = { x: (gx0 + gx1) / 2, y: (gy0 + gy1) / 2 }; if (gl.x > rect.x0 && gl.x < rect.x1 - 0.6 && gl.y > rect.y0 + 0.2 && gl.y < rect.y1) ops.push({ t: 'text', x: X(gl.x) + 3, y: Y(gl.y) - 3, size: 7, s: 'GRAIN', bold: true, color: red });
+            word('GRAIN', [(gx0 + gx1) / 2 + 0.05, (gy0 + gy1) / 2 - 0.05], 7, red, true);
           }
-          // label on the page that holds the part's top-left area (and repeated small on others)
-          const lines = [t.name, `${frac(t.L)} × ${frac(t.W)} × ${frac(t.T)}  ·  make ${t.qty}`, `${t.m === 'solid' ? spName(t.sp) : /^\d+x\d+$/.test(t.m) ? t.m.replace('x', '×') : frac(t.T) + ' ' + MAT[t.m]}  ·  ${plan.name}`];
-          const lx = R[0] + Math.min(0.3, PL * 0.05), ly = R[1] + Math.min(0.35, PWd * 0.12);
+          // part label
+          const lines = [t.name, `${frac(t.win ? t.partL || t.L : t.L)} × ${frac(t.win ? t.partW || t.W : t.W)} × ${frac(t.T)}  ·  make ${t.qty}`, `${t.m === 'solid' ? spName(t.sp) : /^\d+x\d+$/.test(t.m) ? t.m.replace('x', '×') : frac(t.T) + ' ' + MAT[t.m]}  ·  ${plan.name}`];
           const fs = Math.max(6, Math.min(11, PWd * 72 * 0.11, PL * 72 / (CL.textW(lines[0], 1, true) * 1.15)));
+          let lx, ly;
+          if (G.shaped || G.holes.length || G.cuts.length) { const wd = CL.textW(lines[1], fs * 0.78) / P; lx = Math.max(R[0] + 0.15, cx - wd / 2); ly = Math.min(R[3] - 0.5, cy + 0.3); }
+          else { lx = R[0] + Math.min(0.3, PL * 0.05); ly = R[1] + Math.min(0.35, PWd * 0.12); }
           if (lx >= rect.x0 && lx < rect.x1 - 0.5 && ly >= rect.y0 && ly < rect.y1 - 0.3) {
             ops.push({ t: 'text', x: X(lx), y: Y(ly) + fs, size: fs, s: lines[0], bold: true, color: ink });
             if (PWd * 72 > fs * 4.2) { ops.push({ t: 'text', x: X(lx), y: Y(ly) + fs * 2.3, size: fs * 0.78, s: lines[1], color: ink }); ops.push({ t: 'text', x: X(lx), y: Y(ly) + fs * 3.4, size: fs * 0.72, s: lines[2], color: mute }); }
           } else if (cols * rows > 1) {
-            // a small reminder on pages that only show part of the outline
             const ix = Math.max(R[0], rect.x0) + 0.25, iy = Math.max(R[1], rect.y0) + 0.35;
             if (ix < Math.min(R[2], rect.x1) - 1 && iy < Math.min(R[3], rect.y1) - 0.1) ops.push({ t: 'text', x: X(ix), y: Y(iy), size: 7, s: t.name, color: mute });
           }
@@ -4996,7 +5249,7 @@ function showPlan(p) { if (!CUR || CUR.id !== p.id) $('explode').value = 0; CUR 
     ${shopHTML(p.id, shopLines.concat((p.hardware || []).map(h => esc(h) + haveTag(hwN(h)))))}
     ${window.suggestHTML ? suggestHTML(p) : ''}
     ${finHTML(p)}
-    <div class="btns">${p.parts.some(x => isSheet(x.m)) ? '<button class="pri" id="pToCnc" type="button">Cut the sheet parts on the CNC</button>' : ''}${p.engrave ? '<button class="pri" id="pToEng" type="button">Design the engraving</button>' : ''}${p.dogGrid ? '<button id="pDog" type="button">Download ' + (p.dogGrid.name ? 'hole' : 'dog-hole') + ' grid</button>' : ''}<button id="pPdf" type="button">Printable PDF</button><button id="pTpl" type="button">🖨 Cutting plan &amp; full-size templates</button><button id="pSave" type="button">Save to my projects</button><button id="pCopy" type="button">Copy cut list</button><button id="pBuilt" type="button">I built this: update inventory</button></div>`;
+    <div class="btns">${p.parts.some(x => isSheet(x.m)) ? '<button class="pri" id="pToCnc" type="button">Cut the sheet parts on the CNC</button>' : ''}${p.engrave ? '<button class="pri" id="pToEng" type="button">Design the engraving</button>' : ''}${p.dogGrid ? '<button id="pDog" type="button">Download ' + (p.dogGrid.name ? 'hole' : 'dog-hole') + ' grid</button>' : ''}<button id="pPdf" type="button">Printable PDF</button><button id="pTpl" type="button">🖨 Cutting plan &amp; full-size templates</button><button id="pCncAll" type="button">CNC files for every part</button><button id="pSave" type="button">Save to my projects</button><button id="pCopy" type="button">Copy cut list</button><button id="pBuilt" type="button">I built this: update inventory</button></div>`;
   drawArt(p);
   const rows = p.parts.map(x => `<tr><td data-l="Part">${esc(x.name)}</td><td class="r" data-l="Qty">${x.qty}</td><td class="r" data-l="Length">${esc(fmtL(x.L))}</td><td class="r" data-l="Width">${esc(fmtL(x.W))}</td><td class="r" data-l="Thick">${esc(fmtL(x.T))}</td><td data-l="Material">${esc(isSheet(x.m) ? (x.m === 'ply' ? 'Plywood' : x.m === 'mdf' ? 'MDF' : 'Hardboard') : isDim(x.m) ? x.m.replace('x', '×') : spName(x.sp || p.wood))}</td><td data-l="Grain">${x.grain ? 'Lengthwise' : ''}</td></tr>`).join('');
   $('planBody').innerHTML = `<div><h2 style="font-size:28px;margin-bottom:8px">Cut list <span class="note" style="font-size:16px;font-weight:400">(${U() ? 'mm' : 'inches'}, finished sizes)</span></h2>
@@ -5010,7 +5263,7 @@ function showPlan(p) { if (!CUR || CUR.id !== p.id) $('explode').value = 0; CUR 
     <ol class="checks">${p.steps.map((t, i) => `<li class="${prog[i] ? 'done' : ''}"><input type="checkbox" data-st="${i}" ${prog[i] ? 'checked' : ''} aria-label="Step ${i + 1} done"><span><b>${i + 1}.</b> ${esc(t)}</span></li>`).join('')}</ol></div>`;
   $('planBody').querySelector('.checks').onchange = e => { const i = +e.target.dataset.st; const a = S.progress[p.id] = (S.progress[p.id] || []).slice(); a[i] = e.target.checked; persist(); showPlan(p); };
   $('pBuilt').onclick = () => openUse(p); $('pBuildMode').onclick = () => openBM(p);
-  $('pTpl').onclick = () => openTpl(p); $('planBody').querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => openTpl(p));
+  $('pTpl').onclick = () => openTpl(p); $('pCncAll').onclick = () => cncAll(p); $('planBody').querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => openTpl(p));
   $('pPdf').onclick = () => { const b = planPDF(p), n = slug(p.name) + '-plan.pdf'; deliver(n, b, [], ['Open the PDF and print it on Letter paper. Tick the boxes as you work.']); };
   if ($('pToCnc')) $('pToCnc').onclick = () => { S.parts = sheetParts(p); S.plan = PLANS[p.id] ? p.id : 'custom'; S.jobName = p.name; S.sheet = 0; syncCutInputs(); persist(); location.hash = 'cut'; toast('Sheet parts loaded'); };
   if ($('pToEng')) $('pToEng').onclick = () => { S.design = Object.assign({ preset: p.engrave }, JSON.parse(JSON.stringify(PRESETS[p.engrave]))); syncDesignInputs(); persist(); location.hash = 'engrave'; };
@@ -5249,6 +5502,10 @@ function printPDF(bytes, name) {
   f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); done = true; } catch (e) { fallback(); } };
   document.body.appendChild(f); setTimeout(() => { if (!done && !(f.contentDocument || {}).body) fallback(); }, 2500);
 }
+
+const CNC_STEPS = ['Unzip the download. parts/ has one DXF and SVG per part with its real shape; sheet-layouts/ has the plywood and MDF parts nested on sheets.', 'Import the DXF (VCarve, Aspire, Carbide Create, Fusion 360, ShopBot) or the SVG (Easel for X-Carve, Carbide Create, LightBurn). Everything is 1:1 in inches.', 'Make toolpaths by layer: INSIDE_PROFILE first (inside the line), POCKET_PARTIAL to the depth in README.txt, DRILL at the hole centres, then OUTSIDE_PROFILE (outside the line) with tabs. Skip LAYOUT_NO_CUT and STOCK.', 'Set feeds and speeds for your bit and wood in the Calculators tab, measure your stock, and run an air pass first.'];
+function cncAll(p) { const files = CP.cnc(p, { cutPlan: cutPlanFor(p), site: 'grainandkerf.com' }); deliver(slug(p.name) + '-cnc-files.zip', CL.zip(files), files.filter(f => f.name === 'README.txt'), CNC_STEPS); }
+$('tplCnc').onclick = () => { $('tplDlg').close(); cncAll(TPLP); };
 $('tplX').onclick = () => $('tplDlg').close();
 $('tplPrint').onclick = () => { if (!$('tplCut').checked && !TPLS.some(t => t.on)) return toast('Pick something to print'); const b = tplPDF(); $('tplDlg').close(); printPDF(b, slug(TPLP.name) + '-templates.pdf'); };
 $('tplDl').onclick = () => { if (!$('tplCut').checked && !TPLS.some(t => t.on)) return toast('Pick something to print'); const b = tplPDF(); $('tplDlg').close(); deliver(slug(TPLP.name) + '-cutting-plan-and-templates.pdf', b, [], ['Print it on Letter paper at 100% ("Actual size"), not "Fit to page".', 'Check the 3-inch ruler at the bottom of the first template page with a tape measure.', 'Trim along the dashed lines, line up the + marks and tape multi-page templates together.', 'Stick each template to the wood with the grain arrow along the grain, cut just outside the line and sand to it.']); };
