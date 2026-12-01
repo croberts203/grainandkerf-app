@@ -1824,6 +1824,41 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
   S['french-cleat-wall|Chisel rack'] = (L, W) => { const n = Math.floor((L - 1) / 1.25), x0 = (L - (n - 1) * 1.25) / 2; let out = [[0, 0]]; for (let i = 0; i < n; i++) { const x = x0 + i * 1.25; out.push([x - 0.25, 0], [x - 0.25, 1.5], [x + 0.25, 1.5], [x + 0.25, 0]); } return { outline: out.concat([[L, 0], [L, W], [0, W]]), notes: [{ at: [0.2, W - 0.25], s: '1/2" slots, 1 1/4" apart' }] }; };
   S['router-sled|Router plate'] = (L, W) => ({ holes: [{ c: [L / 2, W / 2], d: 1.5, label: 'bit clearance: centre your router' }] });
 
+  // ---- notches, slots and holes taken from each plan's 3D assembly (batch 2) ----
+  // rectangle with a rectangular notch at each corner: n = [[ax,ay],[bx,by],[cx,cy],[dx,dy]] for TL, TR, BR, BL (0 = no notch)
+  const cornerNotch = (L, W, n) => { const [a, b, c, d] = n, o = [];
+    if (a[0] && a[1]) o.push([0, a[1]], [a[0], a[1]], [a[0], 0]); else o.push([0, 0]);
+    if (b[0] && b[1]) o.push([L - b[0], 0], [L - b[0], b[1]], [L, b[1]]); else o.push([L, 0]);
+    if (c[0] && c[1]) o.push([L, W - c[1]], [L - c[0], W - c[1]], [L - c[0], W]); else o.push([L, W]);
+    if (d[0] && d[1]) o.push([d[0], W], [d[0], W - d[1]], [0, W - d[1]]); else o.push([0, W]);
+    return o; };
+  const legNotches = (L, W, nx, ny, what) => ({ outline: cornerNotch(L, W, [[nx, ny], [nx, ny], [nx, ny], [nx, ny]]),
+    notes: [{ at: [nx + 0.5, W / 2], s: `${frac(nx)} × ${frac(ny)} notches clear the ${what || 'legs'} (1/16" play)` }, { at: [nx + 0.5, W / 2 + 0.6], s: 'check against your legs before cutting' }] });
+  S['2x4-bench|Shelf'] = (L, W) => legNotches(L, W, 5.0625, 3.0625);
+  S['rolling-work-table|Shelf'] = (L, W) => legNotches(L, W, 5.0625, 3.0625);
+  S['elevated-planter|Bottom slat'] = (L, W) => { const nx = 1.5625, ny = 3.5625; return { lines: [{ p: [[0, ny], [nx, ny], [nx, 0]], dash: true, label: 'outer slats only: notch around the leg' }, { p: [[L - nx, 0], [L - nx, ny], [L, ny]], dash: true }], notes: [{ at: [L / 2 - 4, W - 0.5], s: 'cut the dashed notches on the two outer slats only' }] }; };
+  // knock-down table: interlocking cross-laps, slot width = plywood thickness + 1/64" (measure yours)
+  const KDW = 0.75 + 1 / 64;
+  S['knockdown-table|Stretcher'] = (L, W) => { const xs = [2.375, L - 2.375], d = W / 2; let o = [[0, 0]];
+    for (const x of xs) o.push([x - KDW / 2, 0], [x - KDW / 2, d], [x + KDW / 2, d], [x + KDW / 2, 0]);
+    return { outline: o.concat([[L, 0], [L, W], [0, W]]), notes: [{ at: [L / 2 - 3, 0.6], s: 'top edge: slots half the height, ply thickness + 1/64"' }] }; };
+  S['knockdown-table|End panel'] = (L, W) => { const h = 14, o = [[L, 0], [L, W], [0, W]];
+    for (const y of [W - 4.375, 4.375]) o.push([0, y + KDW / 2], [h, y + KDW / 2], [h, y - KDW / 2], [0, y - KDW / 2]);
+    o.push([0, 0]); return { outline: o, notes: [{ at: [0.4, W / 2], s: 'bottom edge' }, { at: [h + 0.4, 1], s: '14" slots from the bottom, ply thickness + 1/64"' }] }; };
+  S['knockdown-table|Top'] = (L, W) => ({ lines: [6, 41.25].map((x, i) => ({ p: [[x, 2], [x + KDW, 2], [x + KDW, W - 2], [x, W - 2], [x, 2]], dash: true, label: i ? '' : 'underside: 1/8" deep locating pockets for the end panels' })) });
+  S['bookshelf|Side'] = (L, W) => { const xs = [], pin = 1.25; for (let x = 6; x <= 32; x += pin) xs.push(x); for (let x = 40; x <= 66; x += pin) xs.push(x);
+    const holes = [].concat(holesAlong(L, 1.5, 0.197, xs, '5 mm shelf pins, 3/8" deep'), holesAlong(L, W - 1.5, 0.197, xs, ''));
+    const band = (x0, t, lab) => ({ p: [[x0, 0], [x0, W], [x0 + t, W], [x0 + t, 0], [x0, 0]], dash: true, label: lab });
+    return { holes, lines: [band(0, 0.75, 'top'), band(35.625, 0.75, 'fixed shelf'), band(68.25, 0.75, 'bottom')], notes: [{ at: [0.9, W / 2], s: 'top end · inside face (make a left and a right)' }], patterns: [{ name: 'Shelf-pin drilling guide (top section)', win: [4, 0, 18, W] }] }; };
+  S['tenon-jig|Handle'] = (L, W) => ({ outline: rrect(L, W, [1, 1, 0, 0]), cuts: [slot(1.6, L - 1.6, 1.25, 1)], notes: [{ at: [L / 2 - 1.2, W - 0.25], s: 'bottom: glue to the jig' }] });
+  S['flip-stop|Flip arm'] = (L, W) => { const c = W / 2; return { outline: [[c, 0], [L, 0], [L, W], [c, W]].concat(arc(c, c, c, 90 * D, 270 * D)), holes: [{ c: [c, c], d: 0.25, label: '1/4" pivot bolt' }], notes: [{ at: [L - 1.4, c + 0.1], s: 'stop face' }] }; };
+  S['knife-strip|Strip'] = (L, W) => { const mx = Array.from({ length: 9 }, (_, i) => 1 + i * 2); return { holes: [].concat(holesAlong(L, W / 2, 0.75, mx, '3/4" magnet pockets × 5/16" deep'), holesAlong(L, 0.7, 0.375, [4, L - 4], 'keyhole 3/8" deep (rout with a keyhole bit)')), lines: [4, L - 4].map(x => ({ p: [[x, 0.7], [x, 1.1]], dash: true })), notes: [{ at: [0.3, W - 0.25], s: 'back face' }] }; };
+  S['necklace-hanger|Board'] = (L, W) => ({ holes: holesAlong(L, W / 2, 0.375, Array.from({ length: 8 }, (_, i) => 1 + i * 2), '3/8" × 1/2" deep peg holes (tilt 10° up by hand)'), notes: [{ at: [0.3, W - 0.3], s: 'front face; keyhole hangers go on the back' }] });
+  S['wine-caddy|End'] = (L, W) => { const cx = 3.5, cy = 1.5, r = 0.5, s = 0.25; const dy = Math.sqrt(r * r - s * s);
+    return { outline: [[0, 0], [cx - s, 0], [cx - s, cy - dy]].concat(arc(cx, cy, r, -120 * D, -300 * D), [[cx + s, cy - dy], [cx + s, 0], [L, 0], [L, W], [0, W]]),
+      holes: [{ c: [1, W / 2], d: 1, label: '1" handle dowel × 1/2" deep (inside face)' }], notes: [{ at: [0.3, W - 0.3], s: 'top end' }, { at: [cx + 0.8, 0.45], s: 'stem slot' }] }; };
+  S['clamping-cauls|Caul'] = (L, W) => ({ outline: [[0, 0], [L, 0], [L, W - 0.0625]].concat(quad([L, W - 0.0625], [L / 2, W + 0.0625], [0, W - 0.0625]).slice(1)), lines: [{ p: [[0, W], [L, W]], dash: true, label: 'straight reference' }], notes: [{ at: [L / 2 - 2.5, W / 2], s: 'plane to the curve: 1/16" low at each end' }] });
+
   const SH = {};
   SH.get = (planId, name, L, W) => { const f = S[planId + '|' + name]; if (!f) return null; try { const s = f(L, W); return s && (s.outline || s.holes || s.cuts || s.lines) ? s : null; } catch (e) { return null; } };
   SH.list = () => Object.keys(S);
@@ -4867,7 +4902,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     'rolling-work-table': () => { const o = []; for (const z of [3, 25]) o.push(B('Long rail', 0, 0, z, 48, 1.5, 3.5), B('Long rail', 0, 28.5, z, 48, 1.5, 3.5), B('Short rail', 0, 1.5, z, 1.5, 27, 3.5), B('Short rail', 46.5, 1.5, z, 1.5, 27, 3.5));
       for (const x of [1.5, 43]) for (const y of [1.5, 27]) o.push(B('Leg', x, y, 0, 3.5, 1.5, 28.5)); o.push(B('Shelf', 0, 0, 6.5, 48, 30, .75), B('Top', 0, 0, 28.5, 48, 30, .75)); return o; },
     'folding-wall-table': () => [B('Ledger', 0, 0, 29.75, 48, 1.5, 5.5), B('Top', 0, 1.5, 35.25, 48, 24, .75), B('Leg', 2, 21, 0, 1.5, 3.5, 35.25), B('Leg', 44.5, 21, 0, 1.5, 3.5, 35.25), B('Leg brace', 3.5, 21, 8, 41, 1.5, 3.5)],
-    'knockdown-table': () => [B('End panel', 4, 2, 0, .75, 26, 29.25), B('End panel', 43.25, 2, 0, .75, 26, 29.25), B('Stretcher', 4, 6, 10, 40, .75, 8), B('Stretcher', 4, 23.25, 10, 40, .75, 8), B('Top', 0, 0, 29.25, 48, 30, .75)],
+    'knockdown-table': () => [B('End panel', 6, 2, 0, .75, 26, 29.25), B('End panel', 41.25, 2, 0, .75, 26, 29.25), B('Stretcher', 4, 6, 10, 40, .75, 8), B('Stretcher', 4, 23.25, 10, 40, .75, 8), B('Top', 0, 0, 29.25, 48, 30, .75)],
     'torsion-box-table': () => { const o = []; for (const x of [6, 62.5]) for (const y of [4, 28.5]) o.push(B('Leg', x, y, 0, 3.5, 3.5, 30));
       o.push(B('Long stretcher', 9.5, 4, 6, 53, 1.5, 3.5), B('Long stretcher', 9.5, 30.5, 6, 53, 1.5, 3.5), B('Short stretcher', 7, 7.5, 6, 1.5, 21, 3.5), B('Short stretcher', 63.5, 7.5, 6, 1.5, 21, 3.5));
       o.push(B('Skin', 0, 0, 30, 72, 36, .5), B('Long rib', 0, 0, 30.5, 72, .75, 3), B('Long rib', 0, 35.25, 30.5, 72, .75, 3));
