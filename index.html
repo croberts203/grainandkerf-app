@@ -212,7 +212,7 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
 <path d="M150 252h100" stroke="#e0301e" stroke-width="5" stroke-linecap="round"/>
 </svg><div><h1>Woodworking Plans</h1>
   <p>by Grain &amp; Kerf Woodworking · plans and cut lists · wood ID · CNC &amp; laser files · ask Knotty</p></div></div>
-  <div class="hbtns"><button class="sm" id="themeBtn" type="button" aria-label="Colour theme: automatic">Auto theme</button><button class="sm" id="shopOpen" type="button">My shop</button></div>
+  <div class="hbtns"><button class="sm" id="themeBtn" type="button" aria-label="Colour theme: automatic">Auto theme</button><button class="sm" id="shopOpen" type="button">My shop</button><button class="sm" id="acctBtn" type="button" hidden>Sign in</button></div>
   <nav id="nav" aria-label="Sections">
     <a href="#plans" data-v="plans plan build">Plans</a><a href="#board" data-v="board"><span class="lg">Board designer</span><span class="sh">Boards</span></a><a href="#wood" data-v="wood"><span class="lg">Wood ID</span><span class="sh">Wood</span></a><a href="#cut" data-v="cut engrave"><span class="lg">CNC &amp; Laser</span><span class="sh">Make</span></a><a href="#calc" data-v="calc"><span class="lg">Calculators</span><span class="sh">Calcs</span></a><a href="#inv" data-v="inv"><span class="lg">Inventory</span><span class="sh">Stock</span></a><a href="#finishes" data-v="finishes"><span class="lg">Finishes</span><span class="sh">Finish</span></a><a href="#safety" data-v="safety">Safety</a><a href="#library" data-v="library">Library</a>
   </nav>
@@ -468,6 +468,7 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
   <div class="ctl">
     <div class="row"><label>Search<input id="libQ" type="search" placeholder="Name, wood, file, note"></label><label>Show<select id="libF"><option value="">All</option><option>Idea</option><option>Designing</option><option>Ready to cut</option><option>Done</option></select></label></div>
     <div class="lib" id="libList"></div>
+    <div id="sharedBox" hidden><h3 style="font-size:22px;margin-top:10px">Shared with me</h3><div class="lib" id="sharedList"></div></div>
   </div>
 </section>
 <section id="v-inv" class="view wide" hidden>
@@ -494,6 +495,7 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
     </div>
     <div class="calc">
       <h2 style="font-size:30px">What you have</h2>
+      <div id="invShare" class="note" hidden></div>
       <p class="hint">Build a plan and press "I built this" on the plan page to take its materials out. Plans show what you already have on their shopping lists.</p>
       <label>Search<input id="invQ" type="search" placeholder="Plywood, cedar, screws"></label>
       <div id="invList" class="lib"></div>
@@ -535,6 +537,46 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
     <label>Usual bit<select id="sBit"><option value="0.125">1/8"</option><option value="0.25">1/4"</option><option value="0.375">3/8"</option><option value="0.5">1/2"</option></select></label></div></fieldset>
   <div class="btns"><button class="pri" id="shopSave" type="submit">Save</button><button type="button" id="shopCancel">Cancel</button></div>
 </form></dialog>
+<dialog id="acctDlg" aria-labelledby="acctT"><div style="display:grid;gap:14px">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h2 style="font-size:26px" id="acctT">Your account</h2><button class="sm" type="button" id="acctX">Close</button></div>
+  <div id="acctOut">
+    <p class="note" id="acctWhy">Sign in to keep your inventory and projects on every device, share one shop inventory with family or club members, and send projects to other woodworkers.</p>
+    <form id="acctForm" class="ctl" novalidate style="display:grid;gap:10px">
+      <label id="acctNameRow" hidden>Your name (shown to people in your shop)<input id="acctName" autocomplete="name" maxlength="60"></label>
+      <label>Email<input id="acctEmail" type="email" autocomplete="email" required></label>
+      <label id="acctPwRow">Password<input id="acctPw" type="password" autocomplete="current-password" minlength="8"></label>
+      <div class="btns"><button class="pri" id="acctGo" type="submit">Sign in</button><button type="button" id="acctMode">Create an account</button><button type="button" id="acctForgot">Forgot password?</button></div>
+    </form>
+  </div>
+  <div id="acctIn" hidden style="display:grid;gap:14px">
+    <p class="note" id="acctWho"></p>
+    <fieldset><legend>Shop inventory</legend><div style="display:grid;gap:10px">
+      <label id="acctShopRow" hidden>Shop you're working in<select id="acctShop"></select></label>
+      <div class="row"><label>Shop name<input id="acctShopName" maxlength="60"></label></div>
+      <div id="acctPeople" class="lib"></div>
+      <div id="acctInvite"></div>
+      <label class="chk"><input type="checkbox" id="acctPublic"><span>Public read-only link to this inventory (anyone with the link can see it, no account needed)</span></label>
+      <div id="acctPublicLink"></div>
+      <form id="acctJoin" class="row" novalidate><label>Join another shop<input id="acctCode" placeholder="Invite code" autocapitalize="characters" maxlength="12"></label><button type="submit" class="sm" style="align-self:end">Join</button></form>
+      <div class="btns"><button type="button" id="acctLeave" class="red" hidden>Leave this shop</button></div>
+    </div></fieldset>
+    <label>Your name (shown to people in your shop)<input id="acctMyName" maxlength="60"></label>
+    <div class="btns"><button type="button" id="acctSave" class="pri">Save</button><button type="button" id="acctOutBtn">Sign out</button></div>
+  </div>
+  <p class="note" id="acctMsg" aria-live="polite"></p>
+</div></dialog>
+<dialog id="shareDlg" aria-labelledby="shareT"><div style="display:grid;gap:12px">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h2 style="font-size:24px" id="shareT">Share project</h2><button class="sm" type="button" id="shareX">Close</button></div>
+  <form id="shareForm" class="row" novalidate><label>Send to a Grain &amp; Kerf user<input id="shareEmail" type="email" placeholder="their account email"></label><button type="submit" class="sm pri" style="align-self:end">Share</button></form>
+  <div id="shareWho" class="lib"></div>
+  <label class="chk"><input type="checkbox" id="sharePublic"><span>Public read-only link (anyone with the link can view it)</span></label>
+  <div id="shareLink"></div>
+  <p class="note" id="shareMsg" aria-live="polite"></p>
+</div></dialog>
+<dialog id="viewDlg" aria-labelledby="viewT"><div style="display:grid;gap:12px">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h2 style="font-size:24px" id="viewT">Shared with you</h2><button class="sm" type="button" id="viewX">Close</button></div>
+  <div id="viewBody"></div>
+</div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>/* Grain & Kerf tools catalog: tool types, the blades/pads/bits each one uses, Rockler links,
@@ -5124,7 +5166,7 @@ let HIST = [], lastSnap = JSON.stringify({ p: S.parts, d: S.design });
 const updUndo = () => document.querySelectorAll('.undo').forEach(b => b.disabled = !HIST.length);
 function track() { const s = JSON.stringify({ p: S.parts, d: S.design }); if (s !== lastSnap) { HIST.push(lastSnap); if (HIST.length > 60) HIST.shift(); lastSnap = s; updUndo(); } }
 let saveT; const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { track(); try { localStorage.setItem('cnclaser.state', JSON.stringify(S)); } catch (e) {} }, 350); };
-window.GKAPP = { get S() { return S; }, persist: () => persist(), get K() { try { return KNOTTY; } catch (e) { return null; } } };
+window.GKAPP = { get S() { return S; }, persist: () => { persist(); if (window.acToolsChanged) acToolsChanged(); }, get K() { try { return KNOTTY; } catch (e) { return null; } } };
 const shopTicks = id => ((S.shopChk || {})[id] || []);
 function shopHTML(id, items) { const t = shopTicks(id), n = items.filter((_, i) => t.includes(i)).length;
   return `<div class="shopbox" data-shopplan="${esc(id)}"><div class="step" style="margin-bottom:6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap">Shopping list <span class="note shopn" style="font-weight:400">${n} of ${items.length} ticked</span>${n ? '<button class="sm" type="button" data-shopclear>Clear ticks</button>' : ''}</div>
@@ -5375,22 +5417,24 @@ let LIB = [], store = 'local', DB = null, UID = null, editing = null;
 try { LIB = JSON.parse(localStorage.getItem('cnclaser.lib') || '[]'); } catch (e) { LIB = []; }
 const saveLocal = () => { try { localStorage.setItem('cnclaser.lib', JSON.stringify(LIB)); } catch (e) {} };
 async function putItem(it) {
+  if (store === 'cloud') return acPut(it);
   if (store === 'db') { try { await DB.collection('data/users/' + UID).doc(it.id).set(JSON.parse(JSON.stringify(it))); return; } catch (e) { toast(e && e.code === 'quota_exceeded' ? 'Library is full. Delete a few items.' : 'Couldn\'t save to your account. Saved in this browser.'); } }
   const i = LIB.findIndex(x => x.id === it.id); if (i >= 0) LIB[i] = it; else LIB.push(it); saveLocal(); renderLib();
 }
 async function delItem(id) {
+  if (store === 'cloud') return acDel(id);
   if (store === 'db') { try { await DB.collection('data/users/' + UID).doc(id).delete(); return; } catch (e) { toast('Couldn\'t delete. Try again.'); return; } }
   LIB = LIB.filter(x => x.id !== id); saveLocal(); renderLib();
 }
 function renderLib() {
-  $('storeNote').textContent = store === 'db' ? 'Saved to your account, so it follows you to other devices.' : 'Saved in this browser only.';
+  $('storeNote').textContent = store === 'cloud' ? 'Saved to your Grain & Kerf account, so it follows you to every device.' : store === 'db' ? 'Saved to your account, so it follows you to other devices.' : 'Saved in this browser only.' + (window.acOn && acOn() ? ' Sign in to keep it on every device.' : '');
   const q = $('libQ').value.trim().toLowerCase(), st = $('libF').value;
   const projects = LIB.filter(x => x.kind === 'project').sort((a, b) => (b.updated || 0) - (a.updated || 0))
     .filter(p => (!st || p.status === st) && (!q || [p.name, spName(p.species), p.files, p.settings, p.notes].join(' ').toLowerCase().includes(q)));
   $('libList').innerHTML = projects.length ? projects.map(p => `<article class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h3>${esc(p.name)}</h3><span class="tag">${esc(p.status)}</span></div>
     <div class="meta"><span>${esc(p.mode)}</span><span>${esc(spName(p.species))}</span>${p.updated ? `<span>${esc(new Date(p.updated).toLocaleDateString())}</span>` : ''}</div>
     ${p.files ? `<p class="note">${esc(p.files).replace(/\n/g, ' · ')}</p>` : ''}${p.notes ? `<p class="note">${esc(p.notes)}</p>` : ''}
-    <div class="btns">${p.build ? `<button class="sm" data-bopen="${esc(p.id)}">Open in builder</button>` : ''}${p.planId ? `<a class="sm" href="#plan-${esc(p.planId)}" style="display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px">Open plan</a>` : ''}${p.design ? `<button class="sm" data-open="${esc(p.id)}">Open design</button>` : ''}${p.parts ? `<button class="sm" data-open="${esc(p.id)}">Open cut list</button>` : ''}<button class="sm" data-edit="${esc(p.id)}">Edit</button><button class="sm red" data-del="${esc(p.id)}">Delete</button></div></article>`).join('')
+    <div class="btns">${p.build ? `<button class="sm" data-bopen="${esc(p.id)}">Open in builder</button>` : ''}${p.planId ? `<a class="sm" href="#plan-${esc(p.planId)}" style="display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px">Open plan</a>` : ''}${p.design ? `<button class="sm" data-open="${esc(p.id)}">Open design</button>` : ''}${p.parts ? `<button class="sm" data-open="${esc(p.id)}">Open cut list</button>` : ''}${store === 'cloud' ? `<button class="sm" data-share="${esc(p.id)}">Share</button>` : ''}<button class="sm" data-edit="${esc(p.id)}">Edit</button><button class="sm red" data-del="${esc(p.id)}">Delete</button></div></article>`).join('')
     : `<p class="empty">${LIB.some(x => x.kind === 'project') ? 'Nothing matches.' : 'No projects yet. Save a design or cut list, or add one with the form.'}</p>`;
   const sets = LIB.filter(x => x.kind === 'setting').sort((a, b) => (b.updated || 0) - (a.updated || 0));
   $('settingsList').innerHTML = sets.length ? sets.map(s => `<article class="card" data-sid="${esc(s.id)}"><h3 style="font-size:18px">${esc(s.name)}</h3><div class="meta"><span>${esc(s.machine)}</span></div>
@@ -5400,6 +5444,7 @@ function renderLib() {
 }
 function confirmDel(btn, id) { if (btn.dataset.sure) { delItem(id); return; } btn.dataset.sure = '1'; btn.textContent = 'Tap again to delete'; setTimeout(() => { if (btn.isConnected) { delete btn.dataset.sure; btn.textContent = 'Delete'; } }, 3000); }
 $('libList').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.share) { openShare(b.dataset.share); return; }
   if (b.dataset.bopen) { const it = LIB.find(x => x.id === b.dataset.bopen); if (it && it.build) { S.build = Object.assign({}, BDEF, it.build); persist(); location.hash = 'build'; route(); } return; }
   const id = b.dataset.open || b.dataset.edit || b.dataset.del, p = LIB.find(x => x.id === id); if (!p) return;
   if (b.dataset.del) return confirmDel(b, id);
@@ -6265,7 +6310,7 @@ function route() { let h = location.hash.slice(1);
   const vv = h === 'build' ? 'build' : v;
   for (const a of $('nav').querySelectorAll('a')) { if (a.dataset.v.split(' ').includes(vv)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   if (v === 'plan') scrollTo(0, 0); }
-addEventListener('hashchange', route);
+addEventListener('hashchange', () => route());
 
 /* ---------- My shop ---------- */
 function openShop() { $('sUnits').value = S.units; $('sLaser').value = S.laserType || S.l.type; $('sWatts').value = S.l.watts; $('sRpm').value = S.f.rpm; $('sMax').value = S.f.max; $('sBit').value = String(S.bitD) in { '0.125': 1, '0.25': 1, '0.375': 1, '0.5': 1 } ? String(S.bitD) : '0.25'; $('shopDlg').showModal(); }
@@ -6283,6 +6328,275 @@ $('welcome').hidden = !!S.shopSet;
 
 $('pSpecies').value = 'maple';
 syncCutInputs(); syncDesignInputs(); syncCalcInputs(); renderLib(); renderKey(); renderWoods(); renderBF(); route();
+
+/* ---------- Grain & Kerf accounts: sign in, sync, shared shop inventory, sharing ---------- */
+const GKSB = { url: 'https://bpxwrqnzxgdalptdoplu.supabase.co', key: 'sb_publishable_pOOTKdJzq4KDqIfEAJJUdA_L0a99Xbo' }; /*GKSB*/
+const AC = { s: null, shops: [], shop: null, known: new Set(), shared: [], poll: null, busy: 0, mode: 'in', pendingJoin: null, pendingView: null };
+const acOn = () => !!(GKSB.url && GKSB.key); window.acOn = acOn;
+const acMe = () => AC.s && AC.s.user && AC.s.user.id;
+const acSave = () => { try { if (AC.s) localStorage.setItem('gk.sess', JSON.stringify(AC.s)); else localStorage.removeItem('gk.sess'); } catch (e) {} };
+try { AC.s = JSON.parse(localStorage.getItem('gk.sess') || 'null'); } catch (e) { AC.s = null; }
+const appURL = () => location.origin + location.pathname;
+async function acFetch(path, opt = {}, auth = true) {
+  const h = Object.assign({ apikey: GKSB.key, 'Content-Type': 'application/json' }, opt.headers || {});
+  if (auth && AC.s) { await acFresh(); if (AC.s) h.Authorization = 'Bearer ' + AC.s.access_token; }
+  if (!h.Authorization && !/^sb_publishable_/.test(GKSB.key)) h.Authorization = 'Bearer ' + GKSB.key;
+  const r = await fetch(GKSB.url + path, Object.assign({}, opt, { headers: h }));
+  const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) { j = txt; }
+  if (!r.ok) { const m = j && (j.msg || j.message || j.error_description || j.error) || ('Error ' + r.status); const e = new Error(String(m)); e.status = r.status; e.body = j; throw e; }
+  return j;
+}
+const authCall = (path, body) => acFetch('/auth/v1/' + path, { method: 'POST', body: JSON.stringify(body) }, false);
+const rpc = (fn, args = {}, anon = false) => acFetch('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(args) }, !anon);
+function acSetSession(j) {
+  if (!j || !j.access_token) return false;
+  AC.s = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || (Math.floor(Date.now() / 1000) + (+j.expires_in || 3600)), user: j.user ? { id: j.user.id, email: j.user.email } : (AC.s && AC.s.user) };
+  acSave(); return true;
+}
+let acRefreshing = null;
+async function acFresh() {
+  if (!AC.s || AC.s.expires_at - 60 > Date.now() / 1000) return;
+  if (!acRefreshing) acRefreshing = (async () => {
+    try { const j = await authCall('token?grant_type=refresh_token', { refresh_token: AC.s.refresh_token }); acSetSession(j); }
+    catch (e) { if (e.status === 400 || e.status === 401) { AC.s = null; acSave(); acSignedOut('Your sign-in expired. Sign in again.'); } }
+    finally { acRefreshing = null; }
+  })();
+  await acRefreshing;
+}
+/* links that come back from email (confirm sign-up, reset password) arrive in the hash */
+function acHashAuth() {
+  const h = location.hash.slice(1); if (!/access_token=|error_description=/.test(h)) return null;
+  const q = new URLSearchParams(h); try { history.replaceState(null, '', location.pathname + location.search + '#library'); } catch (e) {}
+  if (q.get('error_description')) return { err: q.get('error_description').replace(/\+/g, ' ') };
+  acSetSession({ access_token: q.get('access_token'), refresh_token: q.get('refresh_token'), expires_at: +q.get('expires_at') || 0, expires_in: +q.get('expires_in') || 3600 });
+  return { type: q.get('type') || '' };
+}
+/* ---- turning the cloud store on and off ---- */
+const toRow = it => ({ id: it.id, kind: it.kind, shop_id: /^(stock|used|tools)$/.test(it.kind) ? AC.shop.id : null, data: JSON.parse(JSON.stringify(it)) });
+const fromRow = r => Object.assign({}, r.data, { id: r.id, kind: r.kind, _owner: r.owner_id, _pub: r.public_token || null });
+async function acPull() {
+  const rows = await acFetch('/rest/v1/gk_items?select=id,owner_id,shop_id,kind,data,public_token,updated_at&order=updated_at.desc&limit=5000');
+  const me = acMe(), sid = AC.shop && AC.shop.id;
+  const mine = rows.filter(r => (r.shop_id && r.shop_id === sid) || (!r.shop_id && r.owner_id === me));
+  AC.shared = rows.filter(r => !r.shop_id && r.owner_id !== me && r.kind === 'project').map(fromRow);
+  AC.known = new Set(rows.map(r => r.id));
+  const tl = mine.find(r => r.kind === 'tools');
+  if (tl) { const j = JSON.stringify(tl.data.list || []); if (j !== JSON.stringify(S.tools || [])) { S.tools = JSON.parse(j); try { localStorage.setItem('cnclaser.state', JSON.stringify(S)); } catch (e) {} if (window.renderTools && !$('v-inv').hidden) renderTools(); } acToolsSent = j; }
+  else if (AC.switching) { S.tools = []; acToolsSent = '[]'; if (window.renderTools && !$('v-inv').hidden) renderTools(); }
+  return mine.map(fromRow).filter(x => x.kind !== 'tools');
+}
+async function acStart(fromSignIn) {
+  if (!acOn() || !AC.s) return;
+  try {
+    if (!AC.s.user || !AC.s.user.email) { const u = await acFetch('/auth/v1/user'); AC.s.user = { id: u.id, email: u.email }; acSave(); }
+    AC.shops = await rpc('gk_bootstrap', { p_name: (AC.s.user.name || '') });
+    AC.shop = AC.shops.find(x => x.id === S.acShop) || AC.shops[0];
+    const local = store === 'cloud' ? [] : LIB.slice();
+    let items = await acPull();
+    const flag = 'gk.merged.' + acMe();
+    if (local.length && !localStorage.getItem(flag)) {
+      const have = new Set(items.map(x => x.id)); let n = 0;
+      for (const it of local) if (!have.has(it.id) && /^(stock|used|project|setting)$/.test(it.kind)) { try { await acFetch('/rest/v1/gk_items', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(toRow(it)) }); n++; } catch (e) {} }
+      try { localStorage.setItem(flag, '1'); } catch (e) {}
+      if (n) { items = await acPull(); toast(`Moved ${n} item${n === 1 ? '' : 's'} from this browser into your account`); }
+    }
+    store = 'cloud'; LIB = items; acCache(); renderLib(); acUI(); acToolsChanged();
+    clearInterval(AC.poll); AC.poll = setInterval(() => { if (document.visibilityState === 'visible') acSync(); }, 20000);
+    if (AC.pendingJoin) { const c = AC.pendingJoin; AC.pendingJoin = null; acJoin(c); }
+    if (fromSignIn) toast('Signed in. Your inventory and projects now sync.');
+  } catch (e) {
+    if (e.status === 401) { AC.s = null; acSave(); acSignedOut('Sign in again to sync.'); return; }
+    // offline: keep showing the last copy from this device
+    try { const c = JSON.parse(localStorage.getItem('gk.cache.' + acMe()) || 'null'); if (c) { store = 'cloud'; LIB = c; renderLib(); } } catch (x) {}
+    $('storeNote').textContent = 'Your account can\'t be reached right now. Showing the last copy on this device.';
+  }
+}
+let acToolsSent = null;
+function acToolsChanged() { if (store !== 'cloud' || !AC.shop) return; const j = JSON.stringify(S.tools || []); if (j === acToolsSent) return; acToolsSent = j;
+  const id = 'tools-' + AC.shop.id, row = { data: { id, kind: 'tools', list: JSON.parse(j), updated: Date.now() } }; AC.busy++;
+  (AC.known.has(id) ? acFetch('/rest/v1/gk_items?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) })
+    : acFetch('/rest/v1/gk_items', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ id, kind: 'tools', shop_id: AC.shop.id, data: row.data }) }).then(() => AC.known.add(id)))
+    .catch(() => { acToolsSent = null; }).finally(() => AC.busy--); }
+window.acToolsChanged = acToolsChanged;
+const acCache = () => { try { localStorage.setItem('gk.cache.' + acMe(), JSON.stringify(LIB)); } catch (e) {} };
+async function acSync() {
+  if (store !== 'cloud' || AC.busy) return;
+  try { const sh0 = JSON.stringify(AC.shared), items = await acPull(); if (AC.busy) return; const a = JSON.stringify(items), b = JSON.stringify(LIB); if (a !== b) { LIB = items; acCache(); renderLib(); } else if (sh0 !== JSON.stringify(AC.shared)) renderShared(); } catch (e) {}
+}
+addEventListener('focus', () => acSync()); window.acSync = acSync;
+function acSignedOut(msg) {
+  clearInterval(AC.poll); AC.shared = []; AC.shops = []; AC.shop = null;
+  if (store === 'cloud') { store = 'local'; try { LIB = JSON.parse(localStorage.getItem('cnclaser.lib') || '[]'); } catch (e) { LIB = []; } renderLib(); }
+  acUI(); if (msg) toast(msg);
+}
+async function acPut(it) {
+  const clean = Object.assign({}, it); delete clean._owner; delete clean._pub;
+  const i = LIB.findIndex(x => x.id === it.id), prev = i >= 0 ? LIB[i] : null, keep = prev ? { _owner: prev._owner, _pub: prev._pub } : { _owner: acMe() };
+  const next = Object.assign({}, clean, keep); if (i >= 0) LIB[i] = next; else LIB.push(next); acCache(); renderLib();
+  AC.busy++;
+  try {
+    if (AC.known.has(it.id)) await acFetch('/rest/v1/gk_items?id=eq.' + encodeURIComponent(it.id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ data: clean }) });
+    else { await acFetch('/rest/v1/gk_items', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(toRow(clean)) }); AC.known.add(it.id); }
+  } catch (e) { toast(e.status === 401 || e.status === 403 ? 'You can\'t change that item.' : 'Couldn\'t save to your account. Check your connection.'); setTimeout(acSync, 500); }
+  finally { AC.busy--; }
+}
+async function acDel(id) {
+  LIB = LIB.filter(x => x.id !== id); acCache(); renderLib(); AC.busy++;
+  try { await acFetch('/rest/v1/gk_items?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); AC.known.delete(id); }
+  catch (e) { toast('Couldn\'t delete. Try again.'); setTimeout(acSync, 500); }
+  finally { AC.busy--; }
+}
+/* ---- account dialog ---- */
+function acUI() {
+  const on = acOn(); $('acctBtn').hidden = !on; if (!on) return;
+  const inn = store === 'cloud' && AC.s;
+  $('acctBtn').textContent = inn ? 'Account' : 'Sign in';
+  $('acctOut').hidden = !!inn; $('acctIn').hidden = !inn;
+  if (window.renderInv) renderInvShare();
+  if (!inn) { const up = AC.mode === 'up', fg = AC.mode === 'forgot';
+    $('acctT').textContent = up ? 'Create your account' : fg ? 'Reset your password' : 'Sign in';
+    $('acctNameRow').hidden = !up; $('acctPwRow').hidden = fg; $('acctPw').autocomplete = up ? 'new-password' : 'current-password';
+    $('acctGo').textContent = up ? 'Create account' : fg ? 'Email me a reset link' : 'Sign in';
+    $('acctMode').textContent = up || fg ? 'I have an account' : 'Create an account'; $('acctForgot').hidden = up || fg; return; }
+  $('acctT').textContent = 'Your account';
+  $('acctWho').textContent = 'Signed in as ' + (AC.s.user && AC.s.user.email || '');
+  $('acctShopRow').hidden = AC.shops.length < 2;
+  $('acctShop').innerHTML = AC.shops.map(x => `<option value="${esc(x.id)}"${AC.shop && x.id === AC.shop.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
+  const own = AC.shop && AC.shop.owner_id === acMe();
+  $('acctShopName').value = AC.shop ? AC.shop.name : ''; $('acctShopName').disabled = !own;
+  $('acctLeave').hidden = own;
+  $('acctInvite').innerHTML = AC.shop ? `<p class="note">Invite family or club members: they sign in, then open your invite link or type the code. Everyone in the shop sees and updates the same inventory.</p>
+    <div class="btns"><span class="tag" style="font-size:16px;letter-spacing:.08em">${esc(AC.shop.invite_code)}</span><button type="button" class="sm" id="acctCopyInv">Copy invite link</button>${own ? '<button type="button" class="sm" id="acctNewCode">New code</button>' : ''}</div>` : '';
+  $('acctPublic').checked = !!(AC.shop && AC.shop.public_token);
+  $('acctPublicLink').innerHTML = AC.shop && AC.shop.public_token ? `<div class="btns"><input readonly value="${esc(appURL() + '#view=' + AC.shop.public_token)}" style="flex:1;min-width:200px" onclick="this.select()"><button type="button" class="sm" data-copy="${esc(appURL() + '#view=' + AC.shop.public_token)}">Copy</button></div>` : '';
+  if ($('acctCopyInv')) $('acctCopyInv').onclick = () => acCopy(appURL() + '#join=' + AC.shop.invite_code, 'Invite link copied');
+  if ($('acctNewCode')) $('acctNewCode').onclick = async () => { try { AC.shop.invite_code = await rpc('gk_new_invite', { p_shop: AC.shop.id }); acUI(); toast('New invite code. The old one no longer works.'); } catch (e) { acMsg(e.message); } };
+  acPeople();
+}
+async function acPeople() {
+  if (!AC.shop) return; const own = AC.shop.owner_id === acMe();
+  try { const ppl = await rpc('gk_shop_people', { p_shop: AC.shop.id });
+    const me = ppl.find(p => p.is_me); if (me && document.activeElement !== $('acctMyName')) $('acctMyName').value = me.name === 'Member' ? '' : me.name;
+    $('acctPeople').innerHTML = `<p class="note" style="margin:0">${ppl.length} ${ppl.length === 1 ? 'person' : 'people'} in this shop</p>` + ppl.map(p => `<div class="invrow"><span><b>${esc(p.name)}</b>${p.is_me ? ' (you)' : ''} <span class="note">${p.role === 'owner' ? 'owner' : 'member'}</span></span>${own && !p.is_me ? `<button type="button" class="sm red" data-rmuser="${esc(p.user_id)}">Remove</button>` : ''}</div>`).join('');
+  } catch (e) { $('acctPeople').innerHTML = ''; }
+}
+const acMsg = m => { $('acctMsg').textContent = m || ''; };
+const acCopy = (t, m) => { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(m || 'Copied'), () => prompt('Copy this link:', t)); };
+$('acctBtn').onclick = () => { acMsg(''); acUI(); $('acctDlg').showModal(); };
+$('acctX').onclick = () => $('acctDlg').close();
+$('acctMode').onclick = () => { AC.mode = AC.mode === 'in' ? 'up' : 'in'; acMsg(''); acUI(); };
+$('acctForgot').onclick = () => { AC.mode = 'forgot'; acMsg(''); acUI(); };
+$('acctForm').onsubmit = async e => { e.preventDefault(); acMsg('');
+  const email = $('acctEmail').value.trim(), pw = $('acctPw').value;
+  if (!mark($('acctEmail'), /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) return;
+  if (AC.mode !== 'forgot' && !mark($('acctPw'), pw.length >= 8)) { acMsg('Passwords need at least 8 characters.'); return; }
+  $('acctGo').disabled = true;
+  try {
+    if (AC.mode === 'forgot') { await acFetch('/auth/v1/recover?redirect_to=' + encodeURIComponent(appURL()), { method: 'POST', body: JSON.stringify({ email }) }, false); acMsg('If that email has an account, a reset link is on its way.'); return; }
+    if (AC.mode === 'up') {
+      const j = await acFetch('/auth/v1/signup?redirect_to=' + encodeURIComponent(appURL()), { method: 'POST', body: JSON.stringify({ email, password: pw, data: { name: $('acctName').value.trim() } }) }, false);
+      if (!acSetSession(j)) { acMsg('Check your email and tap the link to finish creating your account.'); return; }
+      AC.s.user.name = $('acctName').value.trim();
+    } else acSetSession(await authCall('token?grant_type=password', { email, password: pw }));
+    $('acctPw').value = ''; await acStart(true); acUI();
+  } catch (x) { acMsg(/invalid login/i.test(x.message) ? 'That email and password don\'t match.' : /not confirmed/i.test(x.message) ? 'Confirm your email first: tap the link we sent you.' : /registered|exists/i.test(x.message) ? 'That email already has an account. Sign in instead.' : x.message); }
+  finally { $('acctGo').disabled = false; }
+};
+$('acctOutBtn').onclick = async () => { try { await acFetch('/auth/v1/logout', { method: 'POST' }); } catch (e) {} try { localStorage.removeItem('gk.cache.' + acMe()); } catch (e) {} AC.s = null; acSave(); $('acctDlg').close(); acSignedOut('Signed out. This browser\'s own copy is showing.'); };
+$('acctShop').onchange = async () => { AC.shop = AC.shops.find(x => x.id === $('acctShop').value); S.acShop = AC.shop.id; persist(); AC.switching = true; LIB = await acPull(); AC.switching = false; acCache(); renderLib(); acUI(); };
+$('acctSave').onclick = async () => { acMsg('');
+  try {
+    const nm = $('acctMyName').value.trim();
+    await acFetch('/rest/v1/gk_profiles?user_id=eq.' + acMe(), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ display_name: nm }) });
+    if (AC.shop && AC.shop.owner_id === acMe() && $('acctShopName').value.trim() && $('acctShopName').value.trim() !== AC.shop.name) {
+      await acFetch('/rest/v1/gk_shops?id=eq.' + AC.shop.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ name: $('acctShopName').value.trim().slice(0, 60) }) }); AC.shop.name = $('acctShopName').value.trim().slice(0, 60); }
+    acUI(); toast('Saved');
+  } catch (e) { acMsg(e.message); } };
+$('acctPublic').onchange = async () => { try { AC.shop.public_token = await rpc('gk_shop_public', { p_shop: AC.shop.id, p_on: $('acctPublic').checked }); acUI(); } catch (e) { acMsg(e.message); $('acctPublic').checked = !$('acctPublic').checked; } };
+$('acctDlg').addEventListener('click', e => { const c = e.target.closest('[data-copy]'); if (c) acCopy(c.dataset.copy, 'Link copied');
+  const r = e.target.closest('[data-rmuser]'); if (r) { if (!r.dataset.sure) { r.dataset.sure = 1; r.textContent = 'Tap again to remove'; return; } rpc('gk_remove_member', { p_shop: AC.shop.id, p_user: r.dataset.rmuser }).then(acPeople, x => acMsg(x.message)); } });
+$('acctJoin').onsubmit = e => { e.preventDefault(); const c = $('acctCode').value.trim(); if (c) acJoin(c); };
+async function acJoin(code) {
+  if (!AC.s || store !== 'cloud') { AC.pendingJoin = code; AC.mode = 'in'; acUI(); $('acctMsg').textContent = 'Sign in or create an account, and you\'ll join the shop straight after.'; if (!$('acctDlg').open) $('acctDlg').showModal(); return; }
+  try { const sh = await rpc('gk_join_shop', { p_code: code }); AC.shops = await rpc('gk_bootstrap', {}); AC.shop = AC.shops.find(x => x.id === sh.id) || AC.shop; S.acShop = AC.shop.id; persist();
+    AC.switching = true; LIB = await acPull(); AC.switching = false; acCache(); renderLib(); $('acctCode').value = ''; acUI(); toast('You joined ' + sh.name); }
+  catch (e) { acMsg(e.message); if (!$('acctDlg').open) { acUI(); $('acctDlg').showModal(); } }
+}
+$('acctLeave').onclick = async () => { const b = $('acctLeave'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to leave'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Leave this shop'; }, 3000); return; }
+  try { await rpc('gk_leave_shop', { p_shop: AC.shop.id }); AC.shops = await rpc('gk_bootstrap', {}); AC.shop = AC.shops[0]; S.acShop = AC.shop.id; persist(); AC.switching = true; LIB = await acPull(); AC.switching = false; acCache(); renderLib(); acUI(); toast('You left the shop'); } catch (e) { acMsg(e.message); } };
+/* ---- inventory banner ---- */
+function renderInvShare() {
+  const el = $('invShare'); if (!el) return; if (!acOn()) { el.hidden = true; return; } el.hidden = false;
+  el.innerHTML = store === 'cloud' && AC.shop ? `Shared shop: <b>${esc(AC.shop.name)}</b>. Everyone you invite sees these same items. <button type="button" class="sm" id="invShareGo">Invite people</button>`
+    : `Saved in this browser only. <button type="button" class="sm" id="invShareGo">Sign in</button> to keep it on every device and share it with family or your club.`;
+  $('invShareGo').onclick = () => $('acctBtn').click();
+}
+{ const _ri = renderInv; renderInv = function () { _ri(); renderInvShare(); }; }
+/* ---- sharing a project ---- */
+let SHARE = null;
+async function openShare(id) {
+  SHARE = LIB.find(x => x.id === id); if (!SHARE) return;
+  $('shareT').textContent = 'Share ' + SHARE.name; $('shareMsg').textContent = ''; $('shareEmail').value = '';
+  $('sharePublic').checked = !!SHARE._pub; shareLinkUI(); $('shareDlg').showModal(); shareWho();
+}
+function shareLinkUI() { const u = SHARE && SHARE._pub ? appURL() + '#view=' + SHARE._pub : ''; $('shareLink').innerHTML = u ? `<div class="btns"><input readonly value="${esc(u)}" style="flex:1;min-width:200px" onclick="this.select()"><button type="button" class="sm" id="shareCopy">Copy</button></div>` : ''; if (u) $('shareCopy').onclick = () => acCopy(u, 'Link copied'); }
+async function shareWho() {
+  try { const w = await rpc('gk_item_shared_with', { p_item: SHARE.id });
+    $('shareWho').innerHTML = w.length ? w.map(x => `<div class="invrow"><span>${esc(x.email)}</span><button type="button" class="sm" data-unshare="${esc(x.user_id)}">Stop sharing</button></div>`).join('') : '<p class="note">Not shared with anyone yet.</p>';
+  } catch (e) { $('shareWho').innerHTML = ''; }
+}
+$('shareX').onclick = () => $('shareDlg').close();
+$('shareForm').onsubmit = async e => { e.preventDefault(); const em = $('shareEmail').value.trim(); if (!mark($('shareEmail'), /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))) return;
+  try { const r = await rpc('gk_share_item', { p_item: SHARE.id, p_email: em });
+    $('shareMsg').textContent = r === 'shared' ? `Shared. It shows under "Shared with me" in ${em}'s library.` : r === 'self' ? 'That\'s your own email.' : `${em} doesn't have a Grain & Kerf account yet. Send them the public link instead, or ask them to sign up first.`;
+    if (r === 'shared') { $('shareEmail').value = ''; shareWho(); } } catch (x) { $('shareMsg').textContent = x.message; } };
+$('shareWho').onclick = async e => { const b = e.target.closest('[data-unshare]'); if (!b) return; try { await acFetch(`/rest/v1/gk_item_shares?item_id=eq.${encodeURIComponent(SHARE.id)}&user_id=eq.${b.dataset.unshare}`, { method: 'DELETE' }); shareWho(); } catch (x) { $('shareMsg').textContent = x.message; } };
+$('sharePublic').onchange = async () => { try { const t = await rpc('gk_item_public', { p_item: SHARE.id, p_on: $('sharePublic').checked }); SHARE._pub = t; const it = LIB.find(x => x.id === SHARE.id); if (it) it._pub = t; shareLinkUI(); } catch (x) { $('shareMsg').textContent = x.message; $('sharePublic').checked = !$('sharePublic').checked; } };
+/* ---- shared with me ---- */
+function renderShared() {
+  const box = $('sharedBox'); if (!box) return; box.hidden = !(store === 'cloud' && AC.shared.length); if (box.hidden) return;
+  $('sharedList').innerHTML = AC.shared.map(p => `<article class="card"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${esc(p.name)}</h3><span class="tag">Shared</span></div>
+    <div class="meta"><span>${esc(p.mode || '')}</span><span>${esc(spName(p.species))}</span></div>${p.notes ? `<p class="note">${esc(p.notes)}</p>` : ''}${p.settings ? `<p class="note">${esc(p.settings)}</p>` : ''}
+    <div class="btns">${p.planId ? `<a class="sm" href="#plan-${esc(p.planId)}" style="display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px">Open plan</a>` : ''}<button class="sm pri" data-copyshared="${esc(p.id)}">Save a copy to my library</button><button class="sm" data-dropshared="${esc(p.id)}">Remove</button></div></article>`).join('');
+}
+$('sharedList').onclick = async e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.copyshared) { const p = AC.shared.find(x => x.id === b.dataset.copyshared); if (!p) return; const c = Object.assign({}, p, { id: uid(), name: p.name, status: p.status || 'Idea', updated: Date.now() }); delete c._owner; delete c._pub; await putItem(c); toast('Saved a copy to your library'); }
+  if (b.dataset.dropshared) { try { await acFetch(`/rest/v1/gk_item_shares?item_id=eq.${encodeURIComponent(b.dataset.dropshared)}&user_id=eq.${acMe()}`, { method: 'DELETE' }); AC.shared = AC.shared.filter(x => x.id !== b.dataset.dropshared); renderShared(); } catch (x) { toast('Couldn\'t remove it. Try again.'); } } };
+{ const _rl2 = renderLib; renderLib = function () { _rl2(); renderShared(); }; }
+/* ---- public read-only links: #view=TOKEN ---- */
+async function acView(token) {
+  if (!acOn()) return; $('viewBody').innerHTML = '<p class="note">Loading…</p>'; $('viewDlg').showModal();
+  try { const r = await rpc('gk_public', { p_token: token }, true);
+    if (!r) { $('viewT').textContent = 'Link not found'; $('viewBody').innerHTML = '<p class="note">This link was turned off or never existed. Ask the person who sent it for a new one.</p>'; return; }
+    if (r.type === 'inventory') { const st = (r.items || []).filter(s => s && s.qty > 0); $('viewT').textContent = r.name + ' inventory';
+      $('viewBody').innerHTML = `<p class="note">A read-only view of what this shop has on hand.</p>` + (st.length ? Object.keys(ICAT).filter(c => st.some(s => s.cat === c)).map(c => `<div class="step" style="margin-top:6px">${esc(ICAT[c])}</div>` + st.filter(s => s.cat === c).map(s => `<div class="invrow"><b>${esc(stockLabel(s))}</b><span>${s.qty} ${esc(stockUnit(s))}</span></div>`).join('')).join('') : '<p class="empty">Nothing in stock right now.</p>'); }
+    else { const p = r.item || {}; $('viewT').textContent = p.name || 'Project';
+      $('viewBody').innerHTML = `<div class="meta"><span>${esc(p.mode || '')}</span><span>${esc(spName(p.species))}</span><span>${esc(p.status || '')}</span></div>${p.notes ? `<p>${esc(p.notes)}</p>` : ''}${p.settings ? `<p class="note"><b>Bits and settings:</b> ${esc(p.settings)}</p>` : ''}${p.files ? `<p class="note"><b>Files:</b> ${esc(p.files).replace(/\n/g, ' · ')}</p>` : ''}
+        <div class="btns">${p.planId ? `<a class="btn pri" href="#plan-${esc(p.planId)}" style="text-decoration:none">Open the free plan</a>` : ''}<button type="button" class="sm" id="viewCopy">Save a copy to my library</button></div>`;
+      $('viewCopy').onclick = async () => { const c = Object.assign({}, p, { id: uid(), kind: 'project', updated: Date.now() }); delete c._owner; delete c._pub; await putItem(c); $('viewDlg').close(); toast('Saved to My projects'); }; }
+  } catch (e) { $('viewT').textContent = 'Couldn\'t open that link'; $('viewBody').innerHTML = '<p class="note">Check your connection and try again.</p>'; }
+}
+$('viewX').onclick = () => $('viewDlg').close();
+{ const _route = route; route = function () { const h = location.hash.slice(1);
+    if (h.startsWith('join=')) { const c = decodeURIComponent(h.slice(5)); try { history.replaceState(null, '', location.pathname + location.search + '#inv'); } catch (e) {} _route(); acJoin(c); return; }
+    if (h.startsWith('view=')) { const t = h.slice(5); try { history.replaceState(null, '', location.pathname + location.search + '#plans'); } catch (e) {} _route(); acView(t); return; }
+    return _route(); }; }
+/* ---- start ---- */
+(async () => {
+  if (!acOn()) return;
+  const back = acHashAuth();
+  acUI();
+  if (back && back.err) { acMsg(back.err); $('acctDlg').showModal(); }
+  if (AC.s) { await acStart(!!back); if (back && back.type === 'recovery') { AC.mode = 'reset'; acPwReset(); } }
+  const h = location.hash.slice(1); if (h.startsWith('join=') || h.startsWith('view=')) route();
+})();
+function acPwReset() {
+  $('acctT').textContent = 'Choose a new password'; $('acctOut').hidden = true; $('acctIn').hidden = true;
+  $('acctMsg').innerHTML = '<form id="acctNewPw" class="row" novalidate><label>New password<input id="acctPw2" type="password" autocomplete="new-password" minlength="8"></label><button class="pri sm" type="submit" style="align-self:end">Save password</button></form>';
+  $('acctDlg').showModal();
+  $('acctNewPw').onsubmit = async e => { e.preventDefault(); const pw = $('acctPw2').value; if (!mark($('acctPw2'), pw.length >= 8)) return;
+    try { await acFetch('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password: pw }) }); $('acctMsg').textContent = 'Password saved.'; AC.mode = 'in'; acUI(); } catch (x) { $('acctMsg').textContent = x.message; } };
+}
 
 /* ---------- platform capabilities light up when available ---------- */
 (async () => {
