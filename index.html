@@ -123,6 +123,8 @@ header{background:var(--walnut) repeating-linear-gradient(176deg,transparent 0 2
 .hero .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
 .why{font-size:14px;color:var(--ink);background:light-dark(#fff8ea,#2e241b);border-radius:8px;padding:6px 8px;margin:0}
 .allh{font-size:28px;margin:6px 0 12px}
+.season{background:linear-gradient(135deg,#2a1d15,#4a2f1f);border-radius:16px;padding:16px 16px 4px;margin:0 0 22px}.season .row-h h2{color:#f4ead8}.season .row-h .note{color:#e9d9bd}.season .rowscroll{margin-bottom:12px}
+.scrapbox .have{display:inline-block;margin-left:6px;width:auto}.scrapbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
 .row-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:4px 0 10px}.row-h h2{font-size:26px}
 .rowscroll{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,260px);gap:14px;overflow-x:auto;padding-bottom:10px;margin-bottom:22px;scroll-snap-type:x proximity}.rowscroll>*{scroll-snap-align:start}
 .pcard{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);transition:transform .15s,box-shadow .15s}
@@ -483,11 +485,12 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
       <div id="invScan" aria-live="polite"></div>
       <h3 style="font-size:22px;margin-top:10px">Add by hand</h3>
       <form id="invForm" class="ctl" novalidate>
-        <div class="row"><label>Type<select id="iCat"><option value="sheet">Sheet goods (4×8)</option><option value="dim">Boards: 2×4, 1×6, 4×4…</option><option value="lumber">Hardwood (board feet)</option><option value="hardware">Hardware</option><option value="finish">Finish and glue</option><option value="other">Other</option></select></label>
+        <div class="row"><label>Type<select id="iCat"><option value="sheet">Sheet goods (4×8)</option><option value="dim">Boards: 2×4, 1×6, 4×4…</option><option value="lumber">Hardwood (board feet)</option><option value="scrap">Offcuts and scraps</option><option value="hardware">Hardware</option><option value="finish">Finish and glue</option><option value="other">Other</option></select></label>
           <label>Quantity<input id="iQty" inputmode="decimal" value="1"></label></div>
         <div class="row" id="iSheetRow"><label>Material<select id="iM"><option value="ply">Plywood</option><option value="mdf">MDF</option><option value="hardboard">Hardboard</option></select></label><label>Thickness<select id="iT"><option value="0.75">3/4"</option><option value="0.5">1/2"</option><option value="0.375">3/8"</option><option value="0.25">1/4"</option></select></label></div>
         <div class="row" id="iDimRow" hidden><label>Size<select id="iDim"><option>2x4</option><option>2x6</option><option>2x8</option><option>2x10</option><option>2x2</option><option>4x4</option><option>1x2</option><option>1x4</option><option>1x6</option><option>1x8</option><option>1x12</option></select></label><label>Length<select id="iL"><option value="96">8 ft</option><option value="120">10 ft</option><option value="144">12 ft</option><option value="72">6 ft</option><option value="48">4 ft</option></select></label></div>
         <label id="iSpRow" hidden>Species<select id="iSp"></select></label>
+        <div class="row" id="iScrapRow" hidden><label><span class="u-len">Length</span><input id="iSL" inputmode="decimal" placeholder="14"></label><label><span class="u-len">Width</span><input id="iSW" inputmode="decimal" placeholder="3 1/2"></label><label><span class="u-len">Thick</span><input id="iST" inputmode="decimal" placeholder="3/4"></label></div>
         <label id="iNameRow" hidden>Name<input id="iName" placeholder="e.g. 2 1/2&quot; exterior screws, 1 lb box"></label>
         <label>Price each (optional)<input id="iCost" inputmode="decimal" placeholder="$"></label>
         <div class="btns"><button class="pri" type="submit">Add to inventory</button></div>
@@ -499,6 +502,7 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
       <p class="hint">Build a plan and press "I built this" on the plan page to take its materials out. Plans show what you already have on their shopping lists.</p>
       <label>Search<input id="invQ" type="search" placeholder="Plywood, cedar, screws"></label>
       <div id="invList" class="lib"></div>
+      <div class="scrapbox" id="scrapBox"><h3 style="font-size:22px;margin:0 0 4px">What can I make from my scraps?</h3><p class="note" style="margin:0 0 10px">Add your offcuts above (type "Offcuts and scraps", with their sizes) and Knotty's matcher checks every plan to see which ones you can cut from what you already have.</p><button class="pri" type="button" id="scrapGo">Find projects for my scraps</button><div id="scrapOut" aria-live="polite"></div></div>
       <h3 style="font-size:22px;margin-top:10px">Built from inventory</h3>
       <div id="invLog" class="lib"></div>
     </div>
@@ -5194,7 +5198,19 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     : ({ walnut: 'walnut-oil-wax', maple: 'maple-clear', cherry: 'cherry-natural', whiteoak: 'white-oak-hardwax', pine: 'pine-no-blotch' })[p.wood] || 'shellac-quick';
     return FINISHES.find(f => f.id === id); };
 
-  const data = { PLANS, CATS, ROOMS, WOODS, EXTRA, KEYQ, SAFETY, SUBS, FINISHES, finishFor };
+
+  // Seasonal collections, shown first on the app home and the website. from/to are MM-DD, inclusive; the first match wins.
+  const SEASONS = [
+    { id: 'gifts', from: '11-15', to: '12-24', title: 'Last-minute gift builds', sub: 'Handmade gifts you can finish in a weekend or less', ids: ['charcuterie-board', 'edge-grain-board', 'coaster-set', 'valet-tray', 'cribbage-board', 'dice-tower', 'knife-strip', 'serving-tray', 'keepsake-box', 'tumbling-tower', 'toy-truck', 'phone-stand', 'ornament-set', 'photo-block', 'watch-stand', 'bottle-opener'] },
+    { id: 'winter', from: '12-25', to: '02-28', title: 'Winter shop projects', sub: 'Too cold to build outside? Make the shop better', ids: ['crosscut-sled', 'router-sled', 'french-cleat-wall', 'clamp-rack', 'tool-cart', 'assembly-table', 'miter-saw-station', 'router-table', 'outfeed-table', 'lumber-rack', 'push-sticks', 'featherboard'] },
+    { id: 'spring', from: '03-01', to: '05-31', title: 'Spring garden builds', sub: 'Get them built before planting time', ids: ['raised-bed', 'planter-box', 'potting-bench', 'garden-bench', 'birdhouse', 'trellis-planter', 'tall-planter', 'elevated-planter', 'window-box', 'bird-feeder', 'bat-house', 'planter-bench'] },
+    { id: 'fathers', from: '06-01', to: '06-21', title: "Father's Day builds", sub: 'Gifts for the dad who has everything (except this)', ids: ['valet-tray', 'tool-tote', 'mallet', 'watch-stand', 'bottle-opener', 'cribbage-board', 'wine-caddy', 'headphone-stand', 'knife-strip', 'chess-board', 'desk-organizer', 'cornhole-boards'] },
+    { id: 'summer', from: '06-22', to: '08-31', title: 'Summer outdoor builds', sub: 'Furniture and games for the deck, patio and yard', ids: ['adirondack-chair', 'picnic-table', 'cornhole-boards', 'patio-table', 'outdoor-coffee-table', 'porch-swing', 'deck-box', 'garden-arbor', 'planter-bench', 'tumbling-tower', 'tic-tac-toe', 'birdhouse'] },
+    { id: 'fall', from: '09-01', to: '11-14', title: 'Fall builds: back to school and cozy home', sub: 'Desks, shelves and cozy projects for cooler days', ids: ['writing-desk', 'monitor-stand', 'desk-organizer', 'bookshelf', 'floating-shelves', 'blanket-ladder', 'coat-rack', 'firewood-rack', 'nightstand', 'lantern', 'recipe-box', 'bookends'] }];
+  const seasonFor = (d) => { d = d || new Date(); const md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    return SEASONS.find(s => s.from <= s.to ? md >= s.from && md <= s.to : md >= s.from || md <= s.to) || SEASONS[0]; };
+
+  const data = { PLANS, CATS, ROOMS, WOODS, EXTRA, KEYQ, SAFETY, SUBS, FINISHES, finishFor, SEASONS, seasonFor };
   if (typeof module !== 'undefined' && module.exports) module.exports = data; else root.WP = data;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -5601,8 +5617,9 @@ function renderPlans() {
 function homeRows() {
   const P = WP.PLANS, row = (title, items, sub) => items.length ? `<div class="row-h"><h2>${esc(title)}</h2>${sub ? `<span class="note">${esc(sub)}</span>` : ''}</div><div class="rowscroll">${items.map(p => cardHTML(p, true)).join('')}</div>` : '';
   const going = P.filter(p => { const d = (S.progress[p.id] || []).filter(Boolean).length; return d > 0 && d < p.steps.length; });
-  return row('Pick up where you left off', going) + row('Your favourites', P.filter(p => isFav(p.id)), 'Tap ♥ on any plan to save it')
-    + row('Gifts you can make this weekend', P.filter(p => p.rooms.includes('gifts') && HRS(p.time) <= 16).sort((a, b) => HRS(a.time) - HRS(b.time)).slice(0, 14))
+  const SE = WP.seasonFor ? WP.seasonFor() : null, seP = SE ? SE.ids.map(planById).filter(Boolean) : [];
+  return row('Pick up where you left off', going) + (seP.length ? `<div class="season">${row((SE.id === 'gifts' ? '🎁 ' : '') + SE.title, seP, SE.sub)}</div>` : '') + row('Your favourites', P.filter(p => isFav(p.id)), 'Tap ♥ on any plan to save it')
+    + (SE && SE.id === 'gifts' ? '' : row('Gifts you can make this weekend', P.filter(p => p.rooms.includes('gifts') && HRS(p.time) <= 16).sort((a, b) => HRS(a.time) - HRS(b.time)).slice(0, 14)))
     + row('Great first projects', P.filter(p => p.level === 'Beginner' && HRS(p.time) <= 8 && p.rooms.some(r => r !== 'jigs')).slice(0, 14))
     + row('Shop jigs', P.filter(p => p.rooms.includes('jigs')).slice(0, 14)) + row('Outdoor and garden', P.filter(p => p.rooms.includes('outdoor')).slice(0, 14));
 }
@@ -6133,14 +6150,14 @@ Reply with only the JSON.`;
 $('aiStop').onclick = () => aiCtl && aiCtl.abort();
 
 /* ---------- Inventory: receipts in, builds out ---------- */
-const ICAT = { sheet: 'Sheet goods', dim: 'Boards', lumber: 'Hardwood', hardware: 'Hardware', finish: 'Finish and glue', tool: 'Tools', other: 'Other' };
+const ICAT = { sheet: 'Sheet goods', dim: 'Boards', lumber: 'Hardwood', scrap: 'Offcuts and scraps', hardware: 'Hardware', finish: 'Finish and glue', tool: 'Tools', other: 'Other' };
 const MATN = m => m === 'ply' ? 'Plywood' : m === 'mdf' ? 'MDF' : m === 'hardboard' ? 'Hardboard' : m;
 const isDim = m => /^\d+x\d+$/.test(m || '');
 const STOCK = () => LIB.filter(x => x.kind === 'stock');
 const r2 = v => Math.round(v * 100) / 100;
-const stockLabel = s => s.cat === 'sheet' ? `${dimTxt(s.T)} ${MATN(s.m)}, 4×8` : s.cat === 'dim' ? `${s.m.replace('x', '×')} × ${Math.round(s.L / 12 * 10) / 10} ft${s.sp ? ' ' + spName(s.sp) : ''}` : s.cat === 'lumber' ? spName(s.sp) : s.name;
-const stockUnit = s => s.cat === 'sheet' ? 'sheets' : s.cat === 'lumber' ? 'bd ft' : s.cat === 'dim' ? 'boards' : (s.unit || 'each');
-const stockKey = s => s.cat === 'sheet' ? 'sheet|' + s.m + '|' + (+s.T).toFixed(3) : s.cat === 'lumber' ? 'lumber|' + s.sp : s.cat === 'dim' ? 'dim|' + s.m + '|' + s.L : s.cat + '|' + String(s.name || '').toLowerCase().trim();
+const stockLabel = s => s.cat === 'scrap' ? `${spName(s.sp)} ${dimTxt(s.L).replace(/"$/, '')} × ${dimTxt(s.W).replace(/"$/, '')} × ${dimTxt(s.T)}` : s.cat === 'sheet' ? `${dimTxt(s.T)} ${MATN(s.m)}, 4×8` : s.cat === 'dim' ? `${s.m.replace('x', '×')} × ${Math.round(s.L / 12 * 10) / 10} ft${s.sp ? ' ' + spName(s.sp) : ''}` : s.cat === 'lumber' ? spName(s.sp) : s.name;
+const stockUnit = s => s.cat === 'scrap' ? 'pieces' : s.cat === 'sheet' ? 'sheets' : s.cat === 'lumber' ? 'bd ft' : s.cat === 'dim' ? 'boards' : (s.unit || 'each');
+const stockKey = s => s.cat === 'scrap' ? ['scrap', s.sp, (+s.L).toFixed(3), (+s.W).toFixed(3), (+s.T).toFixed(3)].join('|') : s.cat === 'sheet' ? 'sheet|' + s.m + '|' + (+s.T).toFixed(3) : s.cat === 'lumber' ? 'lumber|' + s.sp : s.cat === 'dim' ? 'dim|' + s.m + '|' + s.L : s.cat + '|' + String(s.name || '').toLowerCase().trim();
 const words = s => String(s).toLowerCase().replace(/[^a-z0-9/" .-]/g, ' ').split(/\s+/).filter(w => w.length >= 4 || /\d/.test(w));
 const sizeToks = s => (String(s).toLowerCase().match(/(?<![\w\/])\d+(?:[ -]\d+\/\d+|\/\d+)?\s*(?:"|in\b|inch|mm)/g) || []).map(t => t.replace(/\s*(inch|in\b|")/, '"').replace(/\s+/g, ' ').trim());
 const hwScore = (a, b) => { const sa = sizeToks(a), sb = sizeToks(b); if (sa.length && sb.length && !sa.some(t => sb.includes(t))) return 0; const A = new Set(words(a)); return words(b).filter(w => A.has(w)).length; };
@@ -6170,6 +6187,67 @@ function renderInv() {
   const logs = LIB.filter(x => x.kind === 'used').sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 12);
   $('invLog').innerHTML = logs.length ? logs.map(l => `<div class="card" data-lid="${esc(l.id)}"><div class="invrow"><div><b>${esc(l.plan)}</b><div class="note">${esc(new Date(l.updated).toLocaleDateString())} · ${esc(l.takes.map(t => `${t.qty} ${t.unit} ${t.name}`).join(', '))}</div></div><button class="sm" type="button" data-undo>Put back</button></div></div>`).join('') : '<p class="empty">Nothing built from inventory yet.</p>';
 }
+
+/* ---------- Scrap-bin matcher: which plans can be cut from the offcuts you have ---------- */
+const BOARDW = { whiteoak: 'white-oak' };
+function scrapMatch() {
+  const SC = STOCK().filter(s => s.cat === 'scrap' && s.qty > 0 && s.L > 0 && s.W > 0 && s.T > 0), KERF = 0.125;
+  const isSheet = sp => sp === 'birchply' || sp === 'mdf';
+  const fitsMat = (pt, sc, plan) => {
+    const m = pt.m || 'solid';
+    if (m === 'ply') return sc.sp === 'birchply' && Math.abs(sc.T - pt.T) < 0.04;
+    if (m === 'mdf' || m === 'hardboard') return sc.sp === 'mdf' && Math.abs(sc.T - pt.T) < 0.04;
+    return !isSheet(sc.sp) && sc.T + 0.01 >= pt.T;  // solid or 2x stock: any solid wood at least as thick (plane it down)
+  };
+  const out = [];
+  for (const p of WP.PLANS) {
+    const parts = []; for (const pt of p.parts) for (let i = 0; i < pt.qty; i++) parts.push(pt);
+    if (!parts.length || parts.length > 40) continue;
+    parts.sort((a, b) => b.L * b.W - a.L * a.W);
+    // each scrap piece is a set of free rectangles (guillotine cuts)
+    const bins = []; SC.forEach(s => { for (let i = 0; i < Math.min(s.qty, 20); i++) bins.push({ s, free: [{ L: s.L, W: s.W }], used: false }); });
+    let placed = 0, vol = 0, volAll = 0, exact = 0; const miss = [], from = new Map();
+    for (const pt of parts) {
+      volAll += pt.L * pt.W * pt.T;
+      let best = null;
+      for (const b of bins) { if (!fitsMat(pt, b.s, p)) continue;
+        b.free.forEach((f, fi) => { for (const rot of pt.grain === false ? [0, 1] : [0]) { const L = (rot ? pt.W : pt.L) + KERF, W = (rot ? pt.L : pt.W) + KERF;
+          if (L <= f.L + KERF && W <= f.W + KERF) { const score = (b.used ? 0 : 1000) + Math.min(f.L - L, f.W - W) + (b.s.sp === p.wood ? -500 : 0); if (!best || score < best.score) best = { b, fi, L, W, score }; } } }); }
+      if (!best) { miss.push(pt); continue; }
+      const f = best.b.free.splice(best.fi, 1)[0]; best.b.used = true;
+      if (f.L - best.L > 0.5) best.b.free.push({ L: f.L - best.L, W: f.W });
+      if (f.W - best.W > 0.5) best.b.free.push({ L: Math.min(best.L, f.L), W: f.W - best.W });
+      placed++; vol += pt.L * pt.W * pt.T; if (best.b.s.sp === p.wood) exact++;
+      from.set(best.b.s, (from.get(best.b.s) || 0) + 1);
+    }
+    const frac = vol / volAll;
+    if (frac >= 0.6) out.push({ p, all: !miss.length, frac, exact: exact / parts.length, miss, uses: [...from.entries()] });
+  }
+  out.sort((a, b) => b.all - a.all || b.frac - a.frac || b.exact - a.exact || HRS(a.p.time) - HRS(b.p.time));
+  // end/edge-grain board from the hardwood scraps: count 1 1/2"-wide strips at least 12" long
+  const strips = {}; SC.filter(s => !isSheet(s.sp) && s.L >= 12 && s.T >= 0.75).forEach(s => { strips[s.sp] = (strips[s.sp] || 0) + Math.floor((s.W + KERF) / 1.5) * s.qty; });
+  return { SC, out, strips };
+}
+function renderScraps() {
+  const box = $('scrapOut'); if (!box) return;
+  const { SC, out, strips } = scrapMatch();
+  if (!SC.length) { box.innerHTML = '<p class="empty" style="margin-top:10px">No offcuts in your inventory yet. Add a few with the form: choose "Offcuts and scraps", pick the wood and type the length, width and thickness.</p>'; return; }
+  const full = out.filter(x => x.all).slice(0, 12), near = out.filter(x => !x.all).slice(0, 6);
+  const nStrips = Object.values(strips).reduce((a, b) => a + b, 0), boardSp = Object.keys(strips).sort((a, b) => strips[b] - strips[a]);
+  const usesTxt = x => x.uses.map(([s, n]) => `${n} part${n > 1 ? 's' : ''} from the ${stockLabel(s)}`).join('; ');
+  let h = `<p class="note" style="margin:12px 0 8px">Checked ${WP.PLANS.length} plans against ${SC.reduce((a, s) => a + s.qty, 0)} offcuts, allowing 1/8" for each saw cut. Thicker pieces count, since you can plane them down.</p>`;
+  if (nStrips >= 8) h += `<div class="card" style="margin:0 0 10px"><b>A scrap-wood cutting board</b><div class="note">Your ${esc(boardSp.map(spName).join(', '))} offcuts that are 12" or longer rip into about ${nStrips} strips. Turned on edge, that's an edge-grain board about ${fmtL(Math.min(nStrips, 24) * 0.75)}${U() ? ' mm' : '"'} wide.</div><button class="sm" type="button" id="scrapBoard" style="margin-top:8px">Design it in the cutting board designer</button></div>`;
+  h += full.length ? `<h4 style="margin:6px 0">You can make these from what you have</h4>` + full.map(x => `<div class="card" style="margin:0 0 8px"><a href="#plan-${x.p.id}"><b>${esc(x.p.name)}</b></a> <span class="have ok">All parts</span><div class="note">${esc(x.p.time)} · ${esc(x.p.level)}${x.exact < 1 ? ` · the plan calls for ${esc(spName(x.p.wood))}; some parts would be a different wood` : ''}</div><div class="note">${esc(usesTxt(x))}</div></div>`).join('')
+    : '<p class="note">No plan can be cut entirely from these yet. Add more offcuts, or see the close ones below.</p>';
+  if (near.length) h += `<h4 style="margin:12px 0 6px">Almost: you'd need a little more wood</h4>` + near.map(x => `<div class="card" style="margin:0 0 8px"><a href="#plan-${x.p.id}"><b>${esc(x.p.name)}</b></a> <span class="have">${Math.round(x.frac * 100)}% from scraps</span><div class="note">Still need: ${esc([...new Set(x.miss.map(m => `${x.miss.filter(z => z === m).length} × ${m.name} ${fmtL(m.L)} × ${fmtL(m.W)} × ${fmtL(m.T)}${U() ? ' mm' : '"'}`))].join(', '))}</div></div>`).join('');
+  box.innerHTML = h;
+  const sb = $('scrapBoard'); if (sb) sb.onclick = () => {
+    const pal = boardSp.map(id => BOARDW[id] || id).filter(id => window.GKBoard && GKBoard.WOODS.some(w => w[0] === id)).slice(0, 4);
+    S.board = { mode: 'edge', cols: Math.max(8, Math.min(nStrips, 24)), w: 0.75, L: 16, T: 1.25, kerf: 0.125, pal: pal.length >= 2 ? pal : ['maple', 'walnut', 'cherry'], cur: 0, preset: 'chaos', grid: null };
+    persist(); BD = null; $('boardMount').innerHTML = ''; location.hash = 'board'; scrollTo(0, 0);
+  };
+}
+$('scrapGo').onclick = renderScraps;
 $('invQ').oninput = renderInv;
 $('invList').onclick = async e => { const b = e.target.closest('button'); if (!b) return; const s = STOCK().find(x => x.id === b.closest('[data-sid]').dataset.sid); if (!s) return;
   if (b.dataset.rm !== undefined) { if (confirmRm(s)) await delItem(s.id); return; }
@@ -6181,14 +6259,16 @@ $('invLog').onclick = async e => { const b = e.target.closest('[data-undo]'); if
   await delItem(l.id); toast('Put back into inventory'); };
 /* by-hand form */
 $('iSp').innerHTML = CL.SPECIES.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
-const iSync = () => { const c = $('iCat').value; $('iSheetRow').hidden = c !== 'sheet'; $('iDimRow').hidden = c !== 'dim'; $('iSpRow').hidden = c !== 'lumber'; $('iNameRow').hidden = /sheet|dim|lumber/.test(c);
-  $('iQty').previousSibling.textContent = c === 'lumber' ? 'Board feet' : c === 'sheet' ? 'Sheets' : c === 'dim' ? 'Boards' : 'Quantity'; };
+const iSync = () => { const c = $('iCat').value; $('iSheetRow').hidden = c !== 'sheet'; $('iDimRow').hidden = c !== 'dim'; $('iSpRow').hidden = c !== 'lumber' && c !== 'scrap'; $('iScrapRow').hidden = c !== 'scrap'; $('iNameRow').hidden = /sheet|dim|lumber|scrap/.test(c); document.querySelectorAll('#iScrapRow .u-len').forEach((x, i) => { x.textContent = ['Length', 'Width', 'Thick'][i] + (U() ? ' (mm)' : ' (in)'); });
+  $('iQty').previousSibling.textContent = c === 'scrap' ? 'Pieces' : c === 'lumber' ? 'Board feet' : c === 'sheet' ? 'Sheets' : c === 'dim' ? 'Boards' : 'Quantity'; };
 $('iCat').onchange = iSync; iSync();
 $('invForm').onsubmit = async e => { e.preventDefault(); const c = $('iCat').value, q = num($('iQty').value), cost = num($('iCost').value);
-  if (!mark($('iQty'), q > 0)) return; if (!/sheet|dim|lumber/.test(c) && !mark($('iName'), $('iName').value.trim())) return;
+  if (!mark($('iQty'), q > 0)) return; if (!/sheet|dim|lumber|scrap/.test(c) && !mark($('iName'), $('iName').value.trim())) return;
+  const toIn = v => U() ? v / 25.4 : v, sL = toIn(num($('iSL').value)), sW = toIn(num($('iSW').value)), sT = toIn(num($('iST').value));
+  if (c === 'scrap' && !(mark($('iSL'), sL > 0) & mark($('iSW'), sW > 0) & mark($('iST'), sT > 0))) return;
   const it = { cat: c, qty: r2(q), cost: cost > 0 ? cost : null, src: 'Added by hand' };
-  if (c === 'sheet') Object.assign(it, { m: $('iM').value, T: +$('iT').value }); else if (c === 'dim') Object.assign(it, { m: $('iDim').value, L: +$('iL').value }); else if (c === 'lumber') it.sp = $('iSp').value; else it.name = $('iName').value.trim();
-  await mergeStock(it); $('iName').value = ''; $('iCost').value = ''; $('iQty').value = '1'; toast('Added to inventory'); };
+  if (c === 'sheet') Object.assign(it, { m: $('iM').value, T: +$('iT').value }); else if (c === 'dim') Object.assign(it, { m: $('iDim').value, L: +$('iL').value }); else if (c === 'lumber') it.sp = $('iSp').value; else if (c === 'scrap') Object.assign(it, { sp: $('iSp').value, L: r2(Math.max(sL, sW)), W: r2(Math.min(sL, sW)), T: r2(sT) }); else it.name = $('iName').value.trim();
+  await mergeStock(it); if (c === 'scrap') { $('iSL').value = ''; $('iSW').value = ''; $('iST').value = ''; } $('iName').value = ''; $('iCost').value = ''; $('iQty').value = '1'; toast('Added to inventory'); };
 /* receipt reading */
 let invFileSel = null, invCtl = null, SCAN = [];
 $('invFile').onchange = e => { invFileSel = e.target.files[0] || null; $('invPickTxt').innerHTML = invFileSel ? `<b>${esc(invFileSel.name)}</b><br><span class="note">Tap to choose a different file</span>` : '<b>Choose a receipt photo or PDF</b>'; };
@@ -6295,7 +6375,7 @@ $('useGo').onclick = async () => { if (!USE) return; const takes = [];
   if (!takes.length) { toast('Nothing taken out'); return; }
   await putItem({ id: uid(), kind: 'used', plan: USE.p.name, pid: USE.p.id, takes: JSON.parse(JSON.stringify(takes)), updated: Date.now() });
   toast('Inventory updated for ' + USE.p.name); if (CUR) showPlan(CUR); };
-{ const _rl = renderLib; renderLib = function () { COSTC.clear(); _rl(); renderInv(); }; }
+{ const _rl = renderLib; renderLib = function () { COSTC.clear(); _rl(); renderInv(); if ($('scrapOut') && $('scrapOut').innerHTML) renderScraps(); }; }
 
 /* ---------- Build mode: one step at a time, big ---------- */
 let BM = null, wake = null;
