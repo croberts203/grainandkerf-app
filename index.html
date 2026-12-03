@@ -125,6 +125,11 @@ header{background:var(--walnut) repeating-linear-gradient(176deg,transparent 0 2
 .allh{font-size:28px;margin:6px 0 12px}
 .season{background:linear-gradient(135deg,#2a1d15,#4a2f1f);border-radius:16px;padding:16px 16px 4px;margin:0 0 22px}.season .row-h h2{color:#f4ead8}.season .row-h .note{color:#e9d9bd}.season .rowscroll{margin-bottom:12px}
 .scrapbox .have{display:inline-block;margin-left:6px;width:auto}.scrapbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.resize{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--panel)}.resize summary{cursor:pointer}.resize .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 6px}
+.track{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}.track.on{background:var(--panel);border-color:#2a1d15}.track .trh{display:flex;justify-content:space-between;align-items:center;gap:10px}.track .trh select{width:auto;min-height:36px}
+.trs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.trs span{display:block;font-size:13px;color:var(--mute)}.trph{display:inline-flex;align-items:center;cursor:pointer}
+.trpics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0}.trpics figure{margin:0;position:relative}.trpics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.trpics figcaption{font-size:12px;color:var(--mute)}.trpics .x{position:absolute;top:4px;right:4px;min-height:0;width:26px;height:26px;padding:0;border-radius:50%;background:#000a;color:#fff;border:0;cursor:pointer}
+.linkbtn{background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
 .row-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:4px 0 10px}.row-h h2{font-size:26px}
 .rowscroll{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,260px);gap:14px;overflow-x:auto;padding-bottom:10px;margin-bottom:22px;scroll-snap-type:x proximity}.rowscroll>*{scroll-snap-align:start}
 .pcard{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);transition:transform .15s,box-shadow .15s}
@@ -1174,6 +1179,19 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     return out;
   }
 
+  /* ---------- share links: the whole design in the URL ---------- */
+  function encode(s) {
+    const R = s.mode === 'edge' ? 1 : s.rows, o = { m: s.mode === 'edge' ? 1 : 0, c: s.cols, r: s.rows, w: s.w, h: s.h, t: s.t, L: s.L, T: s.T, k: s.kerf, p: s.pal, g: s.grid.slice(0, R).map(r => r.slice(0, s.cols).join('')).join('.'), n: s.preset };
+    return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decode(code) {
+    try { const o = JSON.parse(decodeURIComponent(escape(atob(code.replace(/-/g, '+').replace(/_/g, '/'))))); const pal = (o.p || []).filter(id => WN[id]).slice(0, 4); if (pal.length < 2) return null;
+      const num = (v, a, b, d) => (isFinite(+v) ? Math.min(b, Math.max(a, +v)) : d), cols = Math.round(num(o.c, 2, 30, 8)), rows = Math.round(num(o.r, 2, 40, 10));
+      const grid = String(o.g || '').split('.').slice(0, 40).map(r => r.slice(0, cols).split('').map(ch => Math.min(pal.length - 1, +ch || 0)));
+      return { mode: o.m ? 'edge' : 'end', cols, rows, w: num(o.w, 0.25, 4, 1.5), h: num(o.h, 0.5, 3, 1.5), t: num(o.t, 1, 3, 1.75), L: num(o.L, 6, 48, 18), T: num(o.T, 0.5, 2.5, 1.25), kerf: num(o.k, 0.0625, 0.25, 0.125), pal, cur: 0, preset: typeof o.n === 'string' ? o.n : 'custom', grid };
+    } catch (e) { return null; }
+  }
+
   /* ---------- UI ---------- */
   const CSS = `
 .bd{--bdi:var(--ink,#1e1915);--bdm:var(--mute,#6b6157);--bdl:var(--line,#e3dcd2);--bdp:var(--panel,#f7f3ed);color:var(--bdi);font-size:16px}
@@ -1227,7 +1245,9 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
   function mount(el, opt) {
     opt = opt || {};
     if (!document.getElementById('bd-css')) { const st = document.createElement('style'); st.id = 'bd-css'; st.textContent = CSS; document.head.appendChild(st); }
-    let s = Object.assign({}, DEF, (opt.load && opt.load()) || {});
+    let s = Object.assign({}, DEF, (opt.load && opt.load()) || {}), shared = false;
+    const hm = /[#&]board=([A-Za-z0-9_-]+)/.exec(location.hash);
+    if (hm) { const d = decode(hm[1]); if (d) { s = Object.assign({}, DEF, d); shared = true; } try { history.replaceState(null, '', location.pathname + location.search + (opt.hashAfter || '')); } catch (e) {} }
     s.pal = (s.pal || DEF.pal).filter(id => WN[id]).slice(0, 4); if (s.pal.length < 2) s.pal = DEF.pal.slice();
     const clampN = (v, a, b, d) => { v = +v; return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
     function sizeGrid() { const R = s.mode === 'edge' ? 1 : s.rows, g = s.grid || [];
@@ -1260,7 +1280,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
       </div>
       <div class="bd-out bd-print">
         <div class="bd-res"></div>
-        <div class="acts"><button type="button" class="sm pri" data-act="print">Print the plan</button><button type="button" class="sm" data-act="copy">Copy cut list &amp; steps</button></div>
+        <div class="acts"><button type="button" class="sm pri" data-act="print">Print the plan</button><button type="button" class="sm" data-act="copy">Copy cut list &amp; steps</button><button type="button" class="sm" data-act="share">🔗 Share this design</button><button type="button" class="sm" data-act="png">Save as a picture</button></div><div class="bd-share" hidden></div>
       </div></div>`;
     const $ = q => el.querySelector(q), $$ = q => [...el.querySelectorAll(q)];
     const cv = $('.bd-cv'), ctx = cv.getContext('2d');
@@ -1390,6 +1410,11 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
       if (a === 'mirrory') { for (let r = 0; r < Math.floor(s.rows / 2); r++) s.grid[s.rows - 1 - r] = s.grid[r].slice(); s.preset = 'custom'; return render(true); }
       if (a === 'swap') { s.grid = s.grid.map(r => r.map(v => (v === 0 ? 1 : v === 1 ? 0 : v))); s.preset = 'custom'; return render(true); }
       if (a === 'print') { document.body.classList.add('bd-printing'); const off = () => { document.body.classList.remove('bd-printing'); removeEventListener('afterprint', off); }; addEventListener('afterprint', off); setTimeout(() => { try { window.print(); } catch (x) {} setTimeout(off, 1500); }, 50); return; }
+      if (a === 'share') { const u = (opt.shareBase || 'https://grainandkerf.com/board-designer/') + '#board=' + encode(s), box = $('.bd-share');
+        box.hidden = false; box.innerHTML = `<p class="note" style="margin:10px 0 4px">Anyone with this link sees your exact pattern, woods and sizes, with the cut list and steps:</p><input readonly value="${esc(u)}" style="width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--bdl);border-radius:8px" onfocus="this.select()">`;
+        try { if (navigator.share && matchMedia('(pointer:coarse)').matches) { navigator.share({ title: 'My cutting board design', url: u }).catch(() => {}); } else navigator.clipboard.writeText(u).then(() => { b.textContent = 'Link copied'; setTimeout(() => { b.textContent = '🔗 Share this design'; }, 1800); }, () => {}); } catch (x) {}
+        return; }
+      if (a === 'png') { try { cv.toBlob(bl => { const u = URL.createObjectURL(bl), l = document.createElement('a'); l.href = u; l.download = `cutting-board-${s.mode}-grain.png`; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); }, 'image/png'); } catch (x) {} return; }
       if (a === 'copy') { const { P, S, cut } = results(), W = id => WN[id] || id;
         const txt = [`Cutting board design (${s.mode === 'end' ? 'end grain' : 'edge grain'}): ${frac(P.fin.W)} × ${frac(P.fin.L)} × ${frac(P.fin.T)}`, '', 'CUT LIST', ...cut.map(c => `${c.qty} × ${W(c.sp)}  ${frac(c.w)} W × ${frac(c.t)} T × ${frac(c.L)} L${c.panels ? '  (panel ' + c.panels.join(', ') + ')' : ''}`), '', 'STEPS', ...S.map((x, i) => `${i + 1}. ${x[0]}: ${x[1].replace(/<[^>]+>/g, '')}`)].join('\n');
         const done = () => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy cut list & steps'; }, 1500); };
@@ -1417,11 +1442,13 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     const stop = () => { if (painting) { painting = false; save(); } };
     cv.addEventListener('pointerup', stop); cv.addEventListener('pointercancel', stop);
     let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (el.offsetParent) draw(); }, 120); });
+    if (shared) s.tip = false;
     render(true);
+    if (shared) { const h = $('.bd-hint'); if (h) h.insertAdjacentHTML('afterbegin', '<span class="tipbox" style="display:block;margin:0 0 6px"><b>Shared design.</b> Someone sent you this pattern. Change anything you like: it saves as your own copy.</span>'); }
     return { redraw: () => draw() };
   }
 
-  root.GKBoard = { mount, planEnd, planEdge, WOODS };
+  root.GKBoard = { mount, planEnd, planEdge, WOODS, encode, decode };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
 <script>/* Grain & Kerf weekly email sign-up. Any <form class="gk-signup" data-source="..."> on the page. */
@@ -5523,6 +5550,7 @@ function renderLib() {
     .filter(p => (!st || p.status === st) && (!q || [p.name, spName(p.species), p.files, p.settings, p.notes].join(' ').toLowerCase().includes(q)));
   $('libList').innerHTML = projects.length ? projects.map(p => `<article class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h3>${esc(p.name)}</h3><span class="tag">${esc(p.status)}</span></div>
     <div class="meta"><span>${esc(p.mode)}</span><span>${esc(spName(p.species))}</span>${p.updated ? `<span>${esc(new Date(p.updated).toLocaleDateString())}</span>` : ''}</div>
+    ${p.track ? (() => { const pl = planById(p.planId), n = pl ? pl.steps.length : 0, d = (p.track.prog || []).filter(Boolean).length; return `<div class="bar" style="margin:6px 0"><i style="width:${n ? Math.round(d / n * 100) : 0}%"></i></div><p class="note">${d} of ${n} steps · ${hrs(trackSecs(p.track))} in the shop${p.track.photos && p.track.photos.length ? ` · ${p.track.photos.length} photo${p.track.photos.length > 1 ? 's' : ''}` : ''}${p.track.run ? ' · timer running' : ''}</p>${p.track.photos && p.track.photos.length ? `<img src="${p.track.photos[p.track.photos.length - 1].src}" alt="" style="width:100%;max-height:160px;object-fit:cover;border-radius:10px">` : ''}`; })() : ''}
     ${p.files ? `<p class="note">${esc(p.files).replace(/\n/g, ' · ')}</p>` : ''}${p.notes ? `<p class="note">${esc(p.notes)}</p>` : ''}
     <div class="btns">${p.build ? `<button class="sm" data-bopen="${esc(p.id)}">Open in builder</button>` : ''}${p.planId ? `<a class="sm" href="#plan-${esc(p.planId)}" style="display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px">Open plan</a>` : ''}${p.design ? `<button class="sm" data-open="${esc(p.id)}">Open design</button>` : ''}${p.parts ? `<button class="sm" data-open="${esc(p.id)}">Open cut list</button>` : ''}${store === 'cloud' ? `<button class="sm" data-share="${esc(p.id)}">Share</button>` : ''}<button class="sm" data-edit="${esc(p.id)}">Edit</button><button class="sm red" data-del="${esc(p.id)}">Delete</button></div></article>`).join('')
     : `<p class="empty">${LIB.some(x => x.kind === 'project') ? 'Nothing matches.' : 'No projects yet. Save a design or cut list, or add one with the form.'}</p>`;
@@ -5588,11 +5616,11 @@ const SHEETP = { 'ply|0.75': 65, 'ply|0.5': 52, 'ply|0.375': 45, 'ply|0.25': 32,
 const DIMP = { '2x2': 3.5, '2x4': 4.5, '2x6': 7.5, '2x8': 10, '2x10': 14, '2x12': 18, '4x4': 13, '1x2': 3, '1x3': 4, '1x4': 6, '1x6': 9, '1x8': 13, '1x10': 17, '1x12': 22 };
 const BFP = { maple: 7, walnut: 13, cherry: 9, whiteoak: 9, redoak: 6.5, pine: 3.5, poplar: 5, ash: 6.5, cedar: 5, padauk: 16, basswood: 6, hickory: 7, sapele: 10, wenge: 22 };
 const COSTC = new Map();
-function planCost(p) { if (COSTC.has(p.id)) return COSTC.get(p.id); const sh = CL.shopping(p.parts, p.wood), st = STOCK(); let t = 0, mine = 0;
+function planCost(p) { const ck = p.resized ? p.id + JSON.stringify(p.parts) : p.id; if (COSTC.has(ck)) return COSTC.get(ck); const sh = CL.shopping(p.parts, p.wood), st = STOCK(); let t = 0, mine = 0;
   for (const x of sh.sheets) { const own = st.find(s => s.cat === 'sheet' && s.m === x.m && Math.abs(s.T - x.T) < .02 && s.cost > 0); if (own) mine++; t += (own ? own.cost : SHEETP[x.m + '|' + (+x.T)] || (x.m === 'ply' ? 50 : 30)) * x.count; }
   for (const x of sh.lumber) { const own = st.find(s => s.cat === 'lumber' && s.sp === x.sp && s.cost > 0); if (own) mine++; t += (own ? own.cost : BFP[x.sp] || 8) * x.bf; }
   for (const x of sh.sticks) { const own = st.find(s => s.cat === 'dim' && s.m === x.m && s.cost > 0); if (own) mine++; t += (own ? own.cost * 96 / own.L : (DIMP[x.m] || 8) * (p.wood === 'cedar' ? 1.7 : 1)) * x.count; }
-  const r = { t: Math.max(1, Math.round(t)), mine }; COSTC.set(p.id, r); return r; }
+  const r = { t: Math.max(1, Math.round(t)), mine }; COSTC.set(ck, r); return r; }
 const HRS = t => { t = String(t).toLowerCase(); const n = parseFloat(t) || 1; return /hour/.test(t) ? n : /afternoon/.test(t) ? 4 * n : /\bday/.test(t) ? 8 * n : /weekend/.test(t) ? 16 * n : 10; };
 const LVN = { Beginner: 0, Intermediate: 1, Advanced: 2 };
 S.favs = Array.isArray(S.favs) ? S.favs : [];
@@ -5654,8 +5682,83 @@ $('catChips').onclick = e => { const b = e.target.closest('[data-cat]'); if (!b)
 $('subChips').onclick = e => { const b = e.target.closest('[data-sub]'); if (!b) return; S.sub = b.dataset.sub; renderPlans(); persist(); };
 $('planQ').oninput = renderPlans; $('planLvl').onchange = renderPlans; $('planType').onchange = renderPlans;
 
+
+/* ---------- Resize any plan: stretch it to a new overall width, depth or height ----------
+   Parts that span most of a direction grow or shrink by the difference; parts that don't keep their size and move with their side.
+   Stock thickness never changes, so joinery and sheet sizes stay right. */
+function asmExt(asm) { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const b of asm) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], b[1 + k]); hi[k] = Math.max(hi[k], b[1 + k] + b[4 + k]); } return { lo, size: hi.map((h, k) => h - lo[k]) }; }
+function resizePlan(base, rs) {
+  if (!base.asm || !base.asm.length || !rs) return base;
+  const E = asmExt(base.asm), want = [rs.W, rs.D, rs.H].map((v, k) => (v > 0 ? Math.min(E.size[k] * 2, Math.max(E.size[k] * 0.5, v)) : E.size[k]));
+  if (want.every((v, k) => Math.abs(v - E.size[k]) < 0.01)) return base;
+  const asm = base.asm.map(b => b.slice());
+  for (let k = 0; k < 3; k++) { const d = want[k] - E.size[k]; if (Math.abs(d) < 0.01) continue; const mid = E.lo[k] + E.size[k] / 2;
+    const cover = {}; for (const b of base.asm) cover[b[0]] = (cover[b[0]] || 0) + b[4 + k];
+    for (const b of asm) { const dim = b[4 + k], c = b[1 + k] + dim / 2, s = want[k] / E.size[k];
+      if (dim >= E.size[k] * 0.5) b[4 + k] = Math.max(0.25, dim + d);
+      else if (cover[b[0]] >= E.size[k] * 0.8 && base.asm.filter(x => x[0] === b[0]).length > 2) { b[1 + k] = E.lo[k] + (b[1 + k] - E.lo[k]) * s; b[4 + k] = dim * s; }  // boards laid side by side (a top, slats): each gets wider or narrower
+      else if (Math.abs(c - mid) < E.size[k] * 0.08) b[1 + k] += d / 2;
+      else if (c > mid) b[1 + k] += d; } }
+  const miss = [];
+  const parts = base.parts.map(pt => {
+    const i = base.asm.findIndex(b => b[0] === pt.name); if (i < 0) { miss.push(pt.name); return Object.assign({}, pt); }
+    const o = base.asm[i].slice(4, 7), n = asm[i].slice(4, 7), used = [false, false, false];
+    const pick = v => { let bi = -1, be = 1e9; o.forEach((x, k) => { if (!used[k] && Math.abs(x - v) < be) { be = Math.abs(x - v); bi = k; } }); if (bi < 0 || be > 0.06) return null; used[bi] = true; return bi; };
+    const kT = pick(pt.T), kL = pick(pt.L), kW = pick(pt.W);
+    if (kT == null || kL == null || kW == null) { miss.push(pt.name); return Object.assign({}, pt); }
+    const r = v => Math.round(v * 16) / 16;
+    return Object.assign({}, pt, { L: r(n[kL]), W: r(n[kW]) });
+  });
+  const f = v => fmtL(v) + (U() ? ' mm' : '"');
+  return Object.assign({}, base, { parts, asm, resized: true, base, resizeMiss: [...new Set(miss)], size: `${f(want[0])} W × ${f(want[2])} H × ${f(want[1])} D (resized)` });
+}
+function resizeHTML(p) {
+  const base = p.base || p; if (!base.asm || !base.asm.length) return '';
+  const E = asmExt(base.asm), cur = p.resized ? asmExt(p.asm).size : E.size, v = x => U() ? Math.round(x * 25.4) : Math.round(x * 16) / 16, u = U() ? 'mm' : 'in';
+  return `<details class="resize"${p.resized ? ' open' : ''}><summary><b>↔ Resize this plan</b> <span class="note">${p.resized ? 'resized: the cut list, shopping list, cutting plan and 3D view all use your sizes' : 'change the width, depth or height and the cut list follows'}</span></summary>
+    <div class="row3"><label>Width (${u})<input id="rzW" inputmode="decimal" value="${v(cur[0])}"></label><label>Depth (${u})<input id="rzD" inputmode="decimal" value="${v(cur[1])}"></label><label>Height (${u})<input id="rzH" inputmode="decimal" value="${v(cur[2])}"></label></div>
+    <div class="btns"><button class="pri sm" type="button" id="rzGo">Resize</button>${p.resized ? '<button class="sm" type="button" id="rzOff">Back to the original size</button>' : ''}</div>
+    <p class="note" style="margin:6px 0 0">Original: ${esc(base.size)}. Parts that run the full width, depth or height get longer or shorter; legs, rails and stock thickness stay as designed. You can go from half to double each size.${p.resized ? ' Measurements written in the steps are for the original size, so go by the cut list.' : ''}${p.resizeMiss && p.resizeMiss.length ? ` <b>Check by hand:</b> ${esc(p.resizeMiss.join(', '))} (not in the 3D model, so not resized).` : ''}</p></details>`;
+}
+function hookResize(p) {
+  const go = $('rzGo'); if (!go) return; const base = p.base || p;
+  go.onclick = () => { const toIn = x => { const n = num(x); return n > 0 ? (U() ? n / 25.4 : n) : 0; };
+    S.resize = S.resize || {}; S.resize[base.id] = { W: toIn($('rzW').value), D: toIn($('rzD').value), H: toIn($('rzH').value) }; persist(); renderPlan(base.id); toast('Plan resized'); };
+  const off = $('rzOff'); if (off) off.onclick = () => { if (S.resize) delete S.resize[base.id]; persist(); renderPlan(base.id); };
+}
+
+/* ---------- "I'm building this": a build tracker per plan (status, timer, photos, notes, steps). Saved as a project, so it syncs and can be shared. ---------- */
+const trackOf = id => LIB.find(x => x.kind === 'project' && x.planId === id && x.track);
+const hrs = s => { s = Math.round(s / 60); return s < 60 ? s + ' min' : Math.floor(s / 60) + ' h ' + (s % 60 ? (s % 60) + ' min' : ''); };
+function trackSecs(t) { return (t.secs || 0) + (t.run ? (Date.now() - t.run) / 1000 : 0); }
+function trackHTML(p) {
+  if (p.custom) return ''; const it = trackOf(p.id);
+  if (!it) return `<div class="track"><button class="pri" type="button" id="trStart">🔨 I'm building this</button> <span class="note">Track your progress, time and photos. It saves to My projects${store === 'cloud' ? ' and syncs to your other devices' : ''}.</span></div>`;
+  const t = it.track, n = p.steps.length, done = (t.prog || []).filter(Boolean).length;
+  return `<div class="track on"><div class="trh"><b>🔨 Your build</b><select id="trStatus" aria-label="Build status">${['Building', 'Paused', 'Done'].map(s => `<option${it.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+    <div class="trs"><div><span>Started</span><b>${esc(new Date(t.started).toLocaleDateString())}</b></div><div><span>Steps</span><b>${done} of ${n}</b></div><div><span>Time in the shop</span><b id="trTime">${hrs(trackSecs(t))}</b></div></div>
+    <div class="btns"><button class="sm${t.run ? '' : ' pri'}" type="button" id="trTimer">${t.run ? '⏸ Stop the timer' : '▶ Start the timer'}</button><label class="sm trph">📷 Add a photo<input type="file" id="trPhoto" accept="image/*" capture="environment" hidden></label>${it._owner ? '' : ''}</div>
+    ${t.photos && t.photos.length ? `<div class="trpics">${t.photos.map((ph, i) => `<figure><img src="${ph.src}" alt="Build photo ${i + 1}"><button type="button" class="x" data-trdel="${i}" aria-label="Remove photo ${i + 1}">×</button><figcaption>${esc(new Date(ph.at).toLocaleDateString())}</figcaption></figure>`).join('')}</div>` : ''}
+    <label class="note" style="display:block;margin-top:8px">Notes<textarea id="trNotes" placeholder="What worked, what you'd change, the finish you used">${esc(t.notes || '')}</textarea></label>
+    <p class="note" style="margin:6px 0 0">Tick the steps below as you go. ${store === 'cloud' ? 'Share it from My projects.' : 'Sign in to sync it to your other devices and share it.'} <button type="button" class="linkbtn" id="trStop">Stop tracking</button></p></div>`;
+}
+async function saveTrack(it, ch) { const n = Object.assign({}, it, ch, { updated: Date.now() }); n.track = Object.assign({}, it.track, ch.track || {}); await putItem(n); return n; }
+function shrinkPhoto(file) { return new Promise((res, rej) => { const img = new Image(), u = URL.createObjectURL(file); img.onload = () => { const s = Math.min(1, 720 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.72)); }; img.onerror = rej; img.src = u; }); }
+let trTick = null;
+function hookTrack(p) {
+  clearInterval(trTick);
+  const st = $('trStart'); if (st) st.onclick = async () => { await putItem({ id: uid(), kind: 'project', name: p.name, mode: 'Build', status: 'Building', species: p.wood, planId: p.id, files: '', settings: '', notes: p.size, track: { started: Date.now(), prog: (S.progress[p.id] || []).slice(), secs: 0, run: null, photos: [], notes: '' }, updated: Date.now() }); toast('Build started. Good luck!'); renderPlan(p.id); };
+  const it = trackOf(p.id); if (!it || !$('trStatus')) return;
+  $('trStatus').onchange = async e => { await saveTrack(it, { status: e.target.value, track: e.target.value === 'Done' && it.track.run ? { secs: trackSecs(it.track), run: null } : {} }); renderPlan(p.id); };
+  $('trTimer').onclick = async () => { const t = it.track; await saveTrack(it, { track: t.run ? { secs: trackSecs(t), run: null } : { run: Date.now() } }); renderPlan(p.id); };
+  $('trNotes').onchange = e => saveTrack(it, { track: { notes: e.target.value.slice(0, 4000) } });
+  $('trPhoto').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const src = await shrinkPhoto(f); const ph = (it.track.photos || []).concat([{ src, at: Date.now() }]).slice(-6); await saveTrack(it, { track: { photos: ph } }); toast((it.track.photos || []).length >= 6 ? 'Photo added (keeps your 6 latest)' : 'Photo added'); renderPlan(p.id); } catch (x) { toast('That photo could not be read'); } };
+  document.querySelectorAll('[data-trdel]').forEach(b => b.onclick = async () => { const ph = it.track.photos.slice(); ph.splice(+b.dataset.trdel, 1); await saveTrack(it, { track: { photos: ph } }); renderPlan(p.id); });
+  $('trStop').onclick = async e => { const b = e.target; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again: this deletes the timer, photos and notes'; return; } await delItem(it.id); renderPlan(p.id); };
+  if (it.track.run) trTick = setInterval(() => { const el = $('trTime'); if (!el) return clearInterval(trTick); el.textContent = hrs(trackSecs(it.track)); }, 30000);
+}
 let V3 = null; S.art = S.art || '3d';
-function renderPlan(id) { const p = planById(id); if (!p) { location.hash = 'plans'; return; } $('buildForm').hidden = true; showPlan(p); }
+function renderPlan(id) { const b = planById(id); if (!b) { location.hash = 'plans'; return; } $('buildForm').hidden = true; const p = S.resize && S.resize[id] ? resizePlan(b, S.resize[id]) : b; showPlan(p); }
 function drawArt(p) {
   const has3d = !!(p.asm && p.asm.length), mode = has3d ? S.art : 'parts';
   $('artSeg').hidden = !has3d; $('artSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.art === mode));
@@ -5667,6 +5770,7 @@ let CUR = null;
 $('artSeg').onclick = e => { const b = e.target.closest('[data-art]'); if (!b || !CUR) return; S.art = b.dataset.art; persist(); drawArt(CUR); };
 $('explode').oninput = () => { if (V3) V3.ex = +$('explode').value / 100; };
 function showPlan(p) { if (!CUR || CUR.id !== p.id) $('explode').value = 0; CUR = p;
+  const TRK = p.custom ? null : trackOf(p.id); if (TRK && TRK.track.prog) S.progress[p.id] = TRK.track.prog.slice();
   const shop = CL.shopping(p.parts, p.wood), prog = S.progress[p.id] || [], done = prog.filter(Boolean).length, NE = planNeeds(p);
   const nf = (c, i) => NE.filter(n => n.cat === c)[i], hwN = h => NE.find(n => n.cat === 'hw' && n.label === h);
   const cp = cutPlanFor(p), cpG = (k, f) => cp.groups.filter(g => g.kind === k && f(g));
@@ -5679,6 +5783,8 @@ function showPlan(p) { if (!CUR || CUR.id !== p.id) $('explode').value = 0; CUR 
     <h2 style="font-size:clamp(32px,4.5vw,46px)">${esc(p.name)}</h2>
     <p style="margin:0">${esc(p.blurb)}</p>${buildVid(p)}
     <div class="facts"><div><span>Finished size</span><b>${esc(p.size)}</b></div><div><span>Time</span><b>${esc(p.time)}</b></div><div><span>Wood</span><b>${esc(spName(p.wood))}</b></div><div><span>Parts</span><b>${p.parts.reduce((a, x) => a + x.qty, 0)}</b></div><div><span>Est. wood cost</span><b>~$${planCost(p).t}</b><span>${planCost(p).mine ? 'uses your receipt prices' : 'typical store prices, wood only'}</span></div></div>
+    ${p.custom ? '' : resizeHTML(p)}
+    ${trackHTML(p)}
     <div class="btns"><button class="pri" id="pBuildMode" type="button">▶ Start build mode</button>${p.custom ? '' : `<button type="button" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" class="favbtn">♥ Favourite</button>`}</div>
     ${shopHTML(p.id, shopLines.concat((p.hardware || []).map(h => esc(h) + haveTag(hwN(h)))))}
     ${window.suggestHTML ? suggestHTML(p) : ''}
@@ -5696,8 +5802,8 @@ function showPlan(p) { if (!CUR || CUR.id !== p.id) $('explode').value = 0; CUR 
     <div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="font-size:28px">Steps</h2><button type="button" class="sm" onclick="document.getElementById('pBuildMode').click()">▶ Build mode</button></div>
     <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><div class="bar" style="flex:1"><i style="width:${Math.round(done / p.steps.length * 100)}%"></i></div><span class="note">${done} of ${p.steps.length} done</span></div>
     <ol class="checks">${p.steps.map((t, i) => `<li class="${prog[i] ? 'done' : ''}"><input type="checkbox" data-st="${i}" ${prog[i] ? 'checked' : ''} aria-label="Step ${i + 1} done"><span><b>${i + 1}.</b> ${esc(t)}</span></li>`).join('')}</ol></div>`;
-  $('planBody').querySelector('.checks').onchange = e => { const i = +e.target.dataset.st; const a = S.progress[p.id] = (S.progress[p.id] || []).slice(); a[i] = e.target.checked; persist(); showPlan(p); };
-  $('pBuilt').onclick = () => openUse(p); $('pBuildMode').onclick = () => openBM(p);
+  $('planBody').querySelector('.checks').onchange = async e => { const i = +e.target.dataset.st; const a = S.progress[p.id] = (S.progress[p.id] || []).slice(); a[i] = e.target.checked; persist(); const tk = !p.custom && trackOf(p.id); if (tk) await saveTrack(tk, { track: { prog: a.slice() }, status: a.filter(Boolean).length === p.steps.length ? 'Done' : tk.status === 'Done' ? 'Building' : tk.status }); showPlan(p); };
+  $('pBuilt').onclick = () => openUse(p); $('pBuildMode').onclick = () => openBM(p); hookResize(p); hookTrack(p);
   $('pTpl').onclick = () => openTpl(p); $('pCncAll').onclick = () => cncGo(p); wireCnc(p); $('planBody').querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => openTpl(p));
   $('pPdf').onclick = () => { const b = planPDF(p), n = slug(p.name) + '-plan.pdf'; deliver(n, b, [], ['Open the PDF and print it on Letter paper. Tick the boxes as you work.']); };
   if ($('pToCnc')) $('pToCnc').onclick = () => { S.parts = sheetParts(p); S.plan = PLANS[p.id] ? p.id : 'custom'; S.jobName = p.name; S.sheet = 0; syncCutInputs(); persist(); location.hash = 'cut'; toast('Sheet parts loaded'); };
@@ -5906,7 +6012,7 @@ function planPDF(p) {
 
 /* ---------- optimized cutting plan + full-size templates ---------- */
 const CPC = new Map();
-function cutPlanFor(p) { CP.setUnits(S.units); const k = (p.custom ? JSON.stringify(p.parts) + p.wood : p.id) + '|' + S.units; if (!CPC.has(k)) { let r; try { r = CP.plan(p); } catch (e) { console.warn('cutting plan', e); r = { groups: [], notes: [], oversize: [], legend: [], yield: 1 }; } CPC.set(k, r); } return CPC.get(k); }
+function cutPlanFor(p) { CP.setUnits(S.units); const k = (p.custom || p.resized ? JSON.stringify(p.parts) + p.wood : p.id) + '|' + S.units; if (!CPC.has(k)) { let r; try { r = CP.plan(p); } catch (e) { console.warn('cutting plan', e); r = { groups: [], notes: [], oversize: [], legend: [], yield: 1 }; } CPC.set(k, r); } return CPC.get(k); }
 const cpCol = p => it => partCol(p.parts.find(x => x.name === it.name) || p.parts[0], p);
 function cutPlanHTML(p, cp) {
   if (!cp.groups.length) return '';
@@ -6405,7 +6511,7 @@ applyTheme();
 const CHANNEL = 'https://www.youtube.com/@grainandkerf';
 const APP_VIDEOS = {"plans": {"id": "CQpbQX2F5r4", "at": "2026-12-02T14:00:00Z", "t": "How to find a plan"}, "plan": {"id": "kjyPz6P9AvA", "at": "2026-12-09T14:00:00Z", "t": "How to read a plan"}, "board": {"id": "N63NGzI9wLE", "at": "2026-12-16T14:00:00Z", "t": "Design your own cutting board"}, "cut": {"id": "08xtyk6Nc-k", "at": "2026-12-23T14:00:00Z", "t": "Send a plan to your CNC"}, "calc": {"id": "k5cpO1qL2Is", "at": "2026-12-30T14:00:00Z", "t": "Using the calculators"}, "finishes": {"id": "95Jore-PDQI", "at": "2027-01-06T14:00:00Z", "t": "Finish recipes"}};   // view -> app how-to video
 function appVid(v) { const sec = $('v-' + v), x = APP_VIDEOS[v]; if (!sec) return; let el = sec.querySelector(':scope > .appvid'); if (!x) { if (el) el.remove(); return; }
-  if (!el) { el = document.createElement('p'); el.className = 'note appvid'; el.style.cssText = 'margin:0 0 10px;font-size:14px'; sec.prepend(el); }
+  if (!el) { el = document.createElement('p'); el.className = 'note appvid'; el.style.cssText = 'margin:0 0 10px;font-size:14px;grid-column:1/-1'; sec.prepend(el); }
   const at = new Date(x.at); el.innerHTML = Date.now() >= at ? `<a class="vid" href="https://youtu.be/${x.id}" target="_blank" rel="noopener">▶ Watch: ${esc(x.t)} (app how-to video)</a>` : `▶ App how-to video "${esc(x.t)}" premieres ${at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} on <a href="${CHANNEL}" target="_blank" rel="noopener">Grain &amp; Kerf</a>.`; }
 const CPLAN_VIDEO = {"id": "nCLPRXF8nGA", "at": "2027-01-13T14:00:00Z", "t": "Cutting plans, full-size templates & CNC files"};
 const howVid = x => { const at = new Date(x.at); return Date.now() >= at ? `<a class="vid" href="https://youtu.be/${x.id}" target="_blank" rel="noopener">▶ Watch: ${esc(x.t)} (app how-to video)</a>` : `▶ App how-to video "${esc(x.t)}" premieres ${at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} on <a href="${CHANNEL}" target="_blank" rel="noopener">Grain &amp; Kerf</a>`; };
@@ -6451,6 +6557,7 @@ function route() { let h = location.hash.slice(1);
   let v = VIEWS.includes(h) ? h : 'plans';
   if (h.startsWith('room-')) { const r = h.slice(5); if (WP.ROOMS.some(x => x[0] === r)) { S.cat = r; persist(); } }
   if (h.startsWith('plan-')) { v = 'plan'; renderPlan(h.slice(5)); }
+  if (h.startsWith('board=')) { v = 'board'; BD = null; $('boardMount').innerHTML = ''; }
   if (h === 'safety' || h.startsWith('safety-')) { v = 'safety'; renderSafety(h.slice(7)); }
   if (h === 'finishes' || h.startsWith('finishes-')) { v = 'finishes'; renderFinishes(h.slice(9)); }
   if (h === 'build') { v = 'plan'; $('buildForm').hidden = false; renderBuildForm(); showPlan(genPlan(S.build)); }
@@ -6460,7 +6567,7 @@ function route() { let h = location.hash.slice(1);
   appVid(v);
   if (v === 'inv' && window.renderTools) renderTools();
   if (v === 'calc') renderCalcRecipe();
-  if (v === 'board') { if (!BD && window.GKBoard) BD = GKBoard.mount($('boardMount'), { load: () => S.board, save: x => { S.board = x; persist(); }, planLink: id => '#plan-' + id }); else if (BD) BD.redraw(); }
+  if (v === 'board') { if (!BD && window.GKBoard) BD = GKBoard.mount($('boardMount'), { load: () => S.board, save: x => { S.board = x; persist(); }, planLink: id => '#plan-' + id, hashAfter: '#board' }); else if (BD) BD.redraw(); }
   const vv = h === 'build' ? 'build' : v;
   for (const a of $('nav').querySelectorAll('a')) { if (a.dataset.v.split(' ').includes(vv)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   if (v === 'plan') scrollTo(0, 0); }
