@@ -577,6 +577,7 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
     </div></fieldset>
     <label>Your name (shown to people in your shop)<input id="acctMyName" maxlength="60"></label>
     <div class="btns"><button type="button" id="acctSave" class="pri">Save</button><button type="button" id="acctOutBtn">Sign out</button></div>
+    <details class="note" style="margin-top:6px"><summary>Delete my account</summary><p style="margin:8px 0">This permanently deletes your account, your synced plans, inventory, builds and photos, and any shop you own (with its inventory). It can't be undone. Your phone or browser keeps its own copy until you clear it.</p><button type="button" class="red sm" id="acctDel">Delete my account and data</button></details>
   </div>
   <p class="note" id="acctMsg" aria-live="polite"></p>
 </div></dialog>
@@ -6818,6 +6819,9 @@ $('acctForm').onsubmit = async e => { e.preventDefault(); acMsg('');
   } catch (x) { acMsg(/invalid login/i.test(x.message) ? 'That email and password don\'t match.' : /not confirmed/i.test(x.message) ? 'Confirm your email first: tap the link we sent you.' : /registered|exists/i.test(x.message) ? 'That email already has an account. Sign in instead.' : x.message); }
   finally { $('acctGo').disabled = false; }
 };
+$('acctDel').onclick = async e => { const b = e.target; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to delete everything for good'; return; }
+  b.disabled = true; try { await rpc('gk_delete_account'); try { localStorage.removeItem('gk.cache.' + acMe()); } catch (x) {} AC.s = null; acSave(); $('acctDlg').close(); acSignedOut('Your account and its data were deleted.'); }
+  catch (x) { b.disabled = false; $('acctMsg').textContent = 'Could not delete it from here (' + x.message + '). Email chris@grainandkerf.com from your account email and it will be deleted within 7 days.'; } };
 $('acctOutBtn').onclick = async () => { try { await acFetch('/auth/v1/logout', { method: 'POST' }); } catch (e) {} try { localStorage.removeItem('gk.cache.' + acMe()); } catch (e) {} AC.s = null; acSave(); $('acctDlg').close(); acSignedOut('Signed out. This browser\'s own copy is showing.'); };
 $('acctShop').onchange = async () => { AC.shop = AC.shops.find(x => x.id === $('acctShop').value); S.acShop = AC.shop.id; persist(); AC.switching = true; LIB = await acPull(); AC.switching = false; acCache(); renderLib(); acUI(); };
 $('acctSave').onclick = async () => { acMsg('');
