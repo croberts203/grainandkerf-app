@@ -39,7 +39,8 @@ details.adv>summary small{font-weight:400;color:var(--mute);margin-left:auto;tex
 details.adv[open]{padding-bottom:14px}details.adv .row,details.adv .chk{margin-top:10px}
 #v-plan>.pic{position:static}
 nav .sh{display:none}@media(max-width:700px){nav .lg{display:none}nav .sh{display:inline}nav .sh.two{display:inline-block;font-size:11px;line-height:1.1;text-align:center}}
-@media(max-width:700px){header h1{padding-right:96px}nav a{white-space:nowrap;font-size:14px}}@media(max-width:430px){nav a{font-size:12.5px;padding:10px 2px}}@media(max-width:700px){.stack td.r{text-align:left}#v-plan>.pic{order:0}}
+@media(max-width:700px){header h1{padding-right:96px}nav a{white-space:nowrap;font-size:14px}}
+@media(max-width:700px){nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav::-webkit-scrollbar{display:none}nav a{flex:0 0 auto;padding-left:10px;padding-right:10px}}@media(max-width:430px){nav a{font-size:12.5px;padding:10px 2px}}@media(max-width:700px){.stack td.r{text-align:left}#v-plan>.pic{order:0}}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.chips button{flex:none;border-radius:99px}.chips a{flex:none;white-space:nowrap}#safeChips{flex-wrap:wrap}.chips button[aria-pressed=true]{background:var(--walnut);color:var(--tan);border-color:transparent}
 .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:18px}.toolbar label{flex:1 1 220px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
@@ -6623,6 +6624,7 @@ function route() { let h = location.hash.slice(1);
   if (v === 'board') { if (!BD && window.GKBoard) BD = GKBoard.mount($('boardMount'), { load: () => S.board, save: x => { S.board = x; persist(); }, planLink: id => '#plan-' + id, hashAfter: '#board' }); else if (BD) BD.redraw(); }
   const vv = h === 'build' ? 'build' : v;
   for (const a of $('nav').querySelectorAll('a')) { if (a.dataset.v.split(' ').includes(vv)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  { const cur = $('nav').querySelector('[aria-current=page]'); if (cur && matchMedia('(max-width:700px)').matches) try { cur.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }
   if (v === 'plan') scrollTo(0, 0); }
 addEventListener('hashchange', () => route());
 
