@@ -1,8 +1,15 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.grainandkerf.plans",
-        "sha256_cert_fingerprints": ["B1:4F:F2:37:DA:DB:C5:3E:10:5A:8E:EB:A2:D3:35:96:95:60:0D:5A:2F:7C:4F:64:D7:63:6A:A3:C8:EF:B5:AF"]
-      }
-    }]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.grainandkerf.plans",
+      "sha256_cert_fingerprints": [
+        "B1:4F:F2:37:DA:DB:C5:3E:10:5A:8E:EB:A2:D3:35:96:95:60:0D:5A:2F:7C:4F:64:D7:63:6A:A3:C8:EF:B5:AF",
+        "72:05:E3:76:E8:CC:0F:D1:A6:5D:F5:C5:9C:32:D8:26:91:F3:53:E8:AA:1B:B7:F4:27:FC:94:41:4F:03:E5:BE"
+      ]
+    }
+  }
+]
