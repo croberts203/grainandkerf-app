@@ -1,14 +1,8 @@
-[
- {
-  "relation": [
-   "delegate_permission/common.handle_all_urls"
-  ],
-  "target": {
-   "namespace": "android_app",
-   "package_name": "com.grainandkerf.plans",
-   "sha256_cert_fingerprints": [
-    "REPLACE_WITH_THE_SHA256_FINGERPRINT_FROM_PLAY_CONSOLE_APP_SIGNING"
-   ]
-  }
- }
-]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.grainandkerf.plans",
+        "sha256_cert_fingerprints": ["B1:4F:F2:37:DA:DB:C5:3E:10:5A:8E:EB:A2:D3:35:96:95:60:0D:5A:2F:7C:4F:64:D7:63:6A:A3:C8:EF:B5:AF"]
+      }
+    }]
