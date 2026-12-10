@@ -199,7 +199,7 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
 .sugg{margin-top:14px}.sugg h4{font-size:15px;margin:10px 0 2px;color:var(--mute);font-weight:600}
 .cmts{margin:28px 0}.cform{display:grid;gap:8px;max-width:640px;margin:10px 0 16px}.cform input,.cform textarea{font:inherit;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px}.cmt{padding:10px 0;border-top:1px solid var(--line,#ddd)}.finbox{margin:16px 0;padding:14px 16px;border:1px solid var(--line,#ddd);border-left:4px solid #b07a3c;border-radius:12px}.finbox ol{padding-left:20px}#finList{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;align-items:start}.fincard{border:1px solid var(--line,#ddd);border-radius:14px;padding:14px 18px;background:var(--card,transparent)}.fincard summary{cursor:pointer}.fincard summary .note{display:block;margin-top:3px;font-weight:400}.fincard h4{margin:12px 0 4px}.fincard ol,.fincard ul{padding-left:20px}
 </style>
-</head>
+<meta name="theme-color" content="#2a1d15"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"></head>
 <body>
 <header>
   <div class="brand"><svg class="seal" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" aria-hidden="true">
@@ -6939,5 +6939,5 @@ function acPwReset() {
 })();
 }
 </script>
-</body>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script></body>
 </html>
