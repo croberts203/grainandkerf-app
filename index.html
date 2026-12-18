@@ -123,7 +123,12 @@ header{background:var(--walnut) repeating-linear-gradient(176deg,transparent 0 2
 .ask{display:flex;gap:8px;flex-wrap:wrap}.ask input{flex:1 1 280px;min-height:52px;font-size:17px;border-radius:12px;background:var(--bg)}.ask button{min-height:52px;border-radius:12px;padding:0 22px;font-size:16px}
 .hero .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
 .why{font-size:14px;color:var(--ink);background:light-dark(#fff8ea,#2e241b);border-radius:8px;padding:6px 8px;margin:0}
-.allh{font-size:28px;margin:6px 0 12px}
+.allh{font-size:28px;margin:6px 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}.allh .back{font-size:16px;font-weight:600}.allh .note{font-size:16px;font-weight:400}
+.gtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 24px}@media(max-width:700px){.gtiles{grid-template-columns:repeat(2,1fr);gap:12px}}
+.gtile{border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;background:var(--bg);display:grid;grid-template-rows:auto 1fr}.gtile:hover{border-color:var(--mute)}.gtile:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.gtile .art{background:var(--panel);aspect-ratio:16/10;display:grid;place-items:center;padding:8px;font-size:40px}.gtile .art img,.gtile .art svg{width:100%;height:100%;object-fit:contain}
+@media(max-width:700px){#planGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#planGrid .pcard .blurb{display:none}#planGrid .pcard h3{font-size:16px;line-height:1.25;margin:2px 0}#planGrid .pcard .bd{padding:8px 10px 10px}#planGrid .pcard .meta{font-size:12px;gap:4px}#planGrid .pcard .meta>span:first-child{display:none}#planGrid .pcard .note{font-size:13px}#planGrid .pcard .art{padding:6px}}
+.gtile .gt{padding:10px 12px 12px}.gtile b{display:block;font-size:17px;line-height:1.25}.gtile .note{font-size:14px}
 .season{background:linear-gradient(135deg,#2a1d15,#4a2f1f);border-radius:16px;padding:16px 16px 4px;margin:0 0 22px}.season .row-h h2{color:#f4ead8}.season .row-h .note{color:#e9d9bd}.season .rowscroll{margin-bottom:12px}
 .scrapbox .have{display:inline-block;margin-left:6px;width:auto}.scrapbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
 .resize{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--panel)}.resize summary{cursor:pointer}.resize .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 6px}
@@ -258,9 +263,11 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
     </div>
   </div>
   <div id="rows"></div>
+  <div id="groups"></div>
   <h2 class="allh" id="allH">All plans</h2>
   <div class="chips" id="subChips" role="group" aria-label="Subcategory" style="margin:-4px 0 14px"></div>
   <div class="grid" id="planGrid"></div>
+  <div class="btns" id="moreWrap" style="justify-content:center;margin:18px 0 26px"></div>
   <div class="weekly" id="weekly"><div><h2>Get one project a week</h2><p class="note" style="margin:0">A plan, a jig or a shop tip in your inbox every week, with the cut list and steps. Free, no spam, unsubscribe in one click.</p></div>
     <form class="gk-signup" data-source="app" novalidate><label class="gk-vh" for="gkem-app">Email address</label><input id="gkem-app" type="email" required autocomplete="email" placeholder="you@example.com"><input class="gk-hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit" class="pri">Sign me up</button><p class="gk-msg" role="status" aria-live="polite"></p></form></div>
 </section>
@@ -5634,19 +5641,44 @@ S.favs = Array.isArray(S.favs) ? S.favs : [];
 const isFav = id => S.favs.includes(id);
 function cardHTML(p, small, why) { const done = (S.progress[p.id] || []).filter(Boolean).length, c = planCost(p);
   return `<div class="pcard${small ? ' small' : ''}"><a class="pc-link" href="#plan-${p.id}"><div class="art"${p.asm ? ` data-thumb="${p.id}">` : `>${partsArt(p, false)}`}</div><div class="bd"><div class="meta"><span>${esc(p.rooms.map(r => ROOMN[r]).join(' · '))}</span><span class="lvl">${esc(p.level)}</span>${done ? `<span>${done}/${p.steps.length} done</span>` : ''}</div><h3>${esc(p.name)}</h3><p class="note">${esc(p.time)} · ${esc(spName(p.wood))} · <span class="cost">~$${c.t}</span></p>${why ? `<p class="why">${esc(why)}</p>` : `<p class="blurb" style="margin:0;font-size:15px">${esc(p.blurb)}</p>`}</div></a><button class="fav" type="button" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="${isFav(p.id) ? 'Remove from' : 'Add to'} favourites: ${esc(p.name)}">♥</button></div>`; }
+/* Plans home: group tiles instead of one long list; a group or search shows 24 plans at a time */
+const GROUPX = { first: { n: 'Great first projects', f: p => p.level === 'Beginner' && HRS(p.time) <= 8 && p.rooms.some(r => r !== 'jigs') } };
+const GRP_EMO = { gifts: '🎁', kitchen: '🍳', living: '🛋️', bedroom: '🛏️', outdoor: '🌲', shop: '🪚', jigs: '📐', first: '🔰' };
+const inGroup = (p, k) => k === 'all' || (GROUPX[k] ? GROUPX[k].f(p) : p.rooms.includes(k));
+const grpName = k => GROUPX[k] ? GROUPX[k].n : ROOMN[k];
+const GROUPS = () => [...WP.ROOMS.filter(r => r[0] !== 'all').map(r => r[0]), ...Object.keys(GROUPX)];
+const PAGE = 24; let shown = PAGE, pageKey = '', allOpen = false;
+function groupTiles() {
+  const used = new Set();
+  return `<div class="row-h"><h2>Browse plans</h2><span class="note">Pick a group</span></div><div class="gtiles">${GROUPS().map(k => { const ps = WP.PLANS.filter(p => inGroup(p, k)), ok = p => p.asm && !used.has(p.id);
+    const rep = ps.find(p => ok(p) && p.rooms[0] === k) || ps.find(ok) || ps.find(p => p.asm); if (rep) used.add(rep.id);
+    return `<a class="gtile" href="#room-${k}"><div class="art"${rep ? ` data-thumb="${rep.id}"` : ''}>${GRP_EMO[k] || '🪵'}</div><div class="gt"><b>${GRP_EMO[k] ? GRP_EMO[k] + ' ' : ''}${esc(grpName(k))}</b><span class="note">${ps.length} plans</span></div></a>`; }).join('')}</div>` + pathHTML();
+}
 function renderPlans() {
-  if (!ROOMN[S.cat]) S.cat = 'all';
-  $('catChips').innerHTML = WP.ROOMS.map(([k, n]) => `<button class="sm" type="button" data-cat="${k}" aria-pressed="${S.cat === k}">${esc(n)} <span class="note">${k === 'all' ? WP.PLANS.length : WP.PLANS.filter(p => p.rooms.includes(k)).length}</span></button>`).join('');
+  if (!ROOMN[S.cat] && !GROUPX[S.cat]) S.cat = 'all';
+  $('catChips').innerHTML = [...WP.ROOMS.map(r => r[0]), ...Object.keys(GROUPX)].map(k => `<button class="sm" type="button" data-cat="${k}" aria-pressed="${S.cat === k}">${esc(k === 'all' ? 'All' : grpName(k))} <span class="note">${WP.PLANS.filter(p => inGroup(p, k)).length}</span></button>`).join('');
   const q = $('planQ').value.trim().toLowerCase(), lv = $('planLvl').value, ty = $('planType').value, so = $('planSort').value;
   const SUBL = (WP.SUBS || {})[S.cat] || []; if (!SUBL.some(x => x[0] === S.sub)) S.sub = '';
-  $('subChips').innerHTML = SUBL.length ? `<button class="sm" type="button" data-sub="" aria-pressed="${!S.sub}">All ${esc(ROOMN[S.cat].toLowerCase())}</button>` + SUBL.map(([k, n, ids]) => `<button class="sm" type="button" data-sub="${k}" aria-pressed="${S.sub === k}">${esc(n)} <span class="note">${ids.length}</span></button>`).join('') : '';
+  $('subChips').innerHTML = SUBL.length ? `<button class="sm" type="button" data-sub="" aria-pressed="${!S.sub}">All ${esc(grpName(S.cat).toLowerCase())}</button>` + SUBL.map(([k, n, ids]) => `<button class="sm" type="button" data-sub="${k}" aria-pressed="${S.sub === k}">${esc(n)} <span class="note">${ids.length}</span></button>`).join('') : '';
   const subIds = S.sub ? new Set(SUBL.find(x => x[0] === S.sub)[2]) : null;
-  let list = WP.PLANS.filter(p => (!subIds || subIds.has(p.id)) && (S.cat === 'all' || p.rooms.includes(S.cat)) && (!ty || p.cat === ty) && (!lv || p.level === lv) && (!q || [p.name, p.blurb, CATN[p.cat], p.rooms.map(r => ROOMN[r]).join(' '), spName(p.wood)].join(' ').toLowerCase().includes(q)));
+  let list = WP.PLANS.filter(p => (!subIds || subIds.has(p.id)) && inGroup(p, S.cat) && (!ty || p.cat === ty) && (!lv || p.level === lv) && (!q || [p.name, p.blurb, CATN[p.cat], p.rooms.map(r => ROOMN[r]).join(' '), spName(p.wood)].join(' ').toLowerCase().includes(q)));
   if (so === 'quick') list = list.slice().sort((a, b) => HRS(a.time) - HRS(b.time)); else if (so === 'easy') list = list.slice().sort((a, b) => LVN[a.level] - LVN[b.level] || HRS(a.time) - HRS(b.time));
   else if (so === 'cost') list = list.slice().sort((a, b) => planCost(a).t - planCost(b).t); else if (so === 'az') list = list.slice().sort((a, b) => a.name.localeCompare(b.name)); else if (so === 'fav') list = list.slice().sort((a, b) => isFav(b.id) - isFav(a.id));
-  const home = S.cat === 'all' && !q && !lv && !ty;
-  $('rows').innerHTML = home ? homeRows() : ''; $('allH').textContent = home ? 'All plans' : `${list.length} plan${list.length === 1 ? '' : 's'}`;
-  $('planGrid').innerHTML = list.length ? list.map(p => cardHTML(p)).join('') : '<p class="empty">No plans match. Try another category or search, or ask Knotty above.</p>';
+  const home = S.cat === 'all' && !q && !lv && !ty, grid = !home || allOpen;
+  const key = [S.cat, S.sub, q, lv, ty, so, allOpen].join('|'); if (key !== pageKey) { pageKey = key; shown = PAGE; }
+  $('catChips').hidden = home; $('subChips').hidden = !SUBL.length; $('rows').hidden = $('groups').hidden = !home; $('planGrid').hidden = !grid;
+  $('rows').innerHTML = home ? homeRows() : ''; $('groups').innerHTML = home ? groupTiles() : '';
+  const back = '<a class="back" href="#plans">← All groups</a>';
+  $('allH').hidden = !grid; $('allH').innerHTML = home ? `All ${list.length} plans <a class="back" href="#plans" id="allClose">Hide</a>` : S.cat !== 'all' ? `${back}<span>${GRP_EMO[S.cat] || ''} ${esc(grpName(S.cat))}</span><span class="note">${list.length} plan${list.length === 1 ? '' : 's'}</span>` : `${back}<span>${list.length} plan${list.length === 1 ? '' : 's'}</span>`;
+  $('planGrid').innerHTML = !grid ? '' : list.length ? list.slice(0, shown).map(p => cardHTML(p)).join('') : '<p class="empty">No plans match. Try another group or search, or ask Knotty above.</p>';
+  const left = list.length - shown;
+  $('moreWrap').innerHTML = !grid ? `<button type="button" id="allOpen">See all ${WP.PLANS.length} plans</button>` : left > 0 ? `<button type="button" id="showMore">Show ${Math.min(PAGE, left)} more <span class="note">(${left} left)</span></button>` : '';
+  $('moreWrap').hidden = !$('moreWrap').innerHTML;
+  if ($('allOpen')) $('allOpen').onclick = () => { allOpen = true; renderPlans(); $('allH').scrollIntoView({ behavior: 'smooth' }); };
+  $('allH').querySelectorAll('a.back:not(#allClose)').forEach(x => x.onclick = e => { e.preventDefault(); $('planQ').value = ''; $('planLvl').value = ''; $('planType').value = ''; S.sub = '';
+    if (location.hash !== '#plans') location.hash = 'plans'; else { S.cat = 'all'; persist(); renderPlans(); } setTimeout(() => $('groups').scrollIntoView({ behavior: 'smooth' }), 30); });
+  if ($('allClose')) $('allClose').onclick = e => { e.preventDefault(); allOpen = false; renderPlans(); $('groups').scrollIntoView({ behavior: 'smooth' }); };
+  if ($('showMore')) $('showMore').onclick = () => { const y = scrollY; shown += PAGE; renderPlans(); scrollTo(0, y); };
   hookThumbs($('v-plans')); renderMulti();
 }
 
@@ -5671,10 +5703,7 @@ function homeRows() {
   const P = WP.PLANS, row = (title, items, sub) => items.length ? `<div class="row-h"><h2>${esc(title)}</h2>${sub ? `<span class="note">${esc(sub)}</span>` : ''}</div><div class="rowscroll">${items.map(p => cardHTML(p, true)).join('')}</div>` : '';
   const going = P.filter(p => { const d = (S.progress[p.id] || []).filter(Boolean).length; return d > 0 && d < p.steps.length; });
   const SE = WP.seasonFor ? WP.seasonFor() : null, seP = SE ? SE.ids.map(planById).filter(Boolean) : [];
-  return row('Pick up where you left off', going) + pathHTML() + (seP.length ? `<div class="season">${row((SE.id === 'gifts' ? '🎁 ' : '') + SE.title, seP, SE.sub)}</div>` : '') + row('Your favourites', P.filter(p => isFav(p.id)), 'Tap ♥ on any plan to save it')
-    + (SE && SE.id === 'gifts' ? '' : row('Gifts you can make this weekend', P.filter(p => p.rooms.includes('gifts') && HRS(p.time) <= 16).sort((a, b) => HRS(a.time) - HRS(b.time)).slice(0, 14)))
-    + row('Great first projects', P.filter(p => p.level === 'Beginner' && HRS(p.time) <= 8 && p.rooms.some(r => r !== 'jigs')).slice(0, 14))
-    + row('Shop jigs', P.filter(p => p.rooms.includes('jigs')).slice(0, 14)) + row('Outdoor and garden', P.filter(p => p.rooms.includes('outdoor')).slice(0, 14));
+  return row('Pick up where you left off', going) + row('Your favourites', P.filter(p => isFav(p.id)), 'Tap ♥ on any plan to save it') + (seP.length ? `<div class="season">${row((SE.id === 'gifts' ? '🎁 ' : '') + SE.title, seP, SE.sub)}</div>` : '');
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-fav]'); if (!b) return; e.preventDefault(); const id = b.dataset.fav;
   S.favs = isFav(id) ? S.favs.filter(x => x !== id) : S.favs.concat(id); persist();
@@ -5703,7 +5732,7 @@ Reply with only JSON: {"intro":"one friendly sentence","picks":[{"id":"","why":"
     $('askClear').onclick = () => { $('askOut').innerHTML = ''; $('askQ').value = ''; };
   } catch (err) { const c = err && err.code; $('askOut').innerHTML = c === 'cancelled' || (err && err.name === 'AbortError') ? '' : `<p class="warn">${c === 'rate_limited' ? 'Too many requests just now. Try again in a minute.' : 'Knotty couldn\'t answer that one. Try the search box instead.'}</p>`; }
 };
-$('catChips').onclick = e => { const b = e.target.closest('[data-cat]'); if (!b) return; S.cat = b.dataset.cat; S.sub = ''; renderPlans(); persist(); };
+$('catChips').onclick = e => { const b = e.target.closest('[data-cat]'); if (!b) return; S.sub = ''; location.hash = b.dataset.cat === 'all' ? 'plans' : 'room-' + b.dataset.cat; };
 $('subChips').onclick = e => { const b = e.target.closest('[data-sub]'); if (!b) return; S.sub = b.dataset.sub; renderPlans(); persist(); };
 $('planQ').oninput = renderPlans; $('planLvl').onchange = renderPlans; $('planType').onchange = renderPlans;
 
@@ -6610,7 +6639,8 @@ const VIEWS = ['plans', 'plan', 'board', 'wood', 'cut', 'engrave', 'calc', 'inv'
 function route() { let h = location.hash.slice(1);
   if (h.startsWith('cnc-add=')) { const pr = GKCNC.decode(h.slice(8)); h = 'plans'; try { history.replaceState(null, '', location.pathname + location.search + '#plans'); } catch (e) {} if (pr) setTimeout(() => openCnc(pr, true, true), 250); else toast('That machine link looks broken'); }
   let v = VIEWS.includes(h) ? h : 'plans';
-  if (h.startsWith('room-')) { const r = h.slice(5); if (WP.ROOMS.some(x => x[0] === r)) { S.cat = r; persist(); } }
+  if (h.startsWith('room-')) { const r = h.slice(5); if (WP.ROOMS.some(x => x[0] === r) || GROUPX[r]) { if (S.cat !== r) S.sub = ''; S.cat = r; persist(); } }
+  if (h === 'plans' || h === '') { if (S.cat !== 'all') { S.cat = 'all'; S.sub = ''; persist(); } }
   if (h.startsWith('plan-')) { v = 'plan'; renderPlan(h.slice(5)); }
   if (h.startsWith('board=')) { v = 'board'; BD = null; $('boardMount').innerHTML = ''; }
   if (h === 'safety' || h.startsWith('safety-')) { v = 'safety'; renderSafety(h.slice(7)); }
@@ -6626,7 +6656,10 @@ function route() { let h = location.hash.slice(1);
   const vv = h === 'build' ? 'build' : v;
   for (const a of $('nav').querySelectorAll('a')) { if (a.dataset.v.split(' ').includes(vv)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   { const cur = $('nav').querySelector('[aria-current=page]'); if (cur && matchMedia('(max-width:700px)').matches) try { cur.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }
-  if (v === 'plan') scrollTo(0, 0); }
+  if (v === 'plan') scrollTo(0, 0);
+  if (h.startsWith('room-') && !/^plan-/.test(lastH)) { const tb = $('v-plans').querySelector('.toolbar'); if (tb) setTimeout(() => scrollTo(0, Math.max(0, tb.getBoundingClientRect().top + scrollY - 8)), 0); }
+  lastH = h; }
+let lastH = '';
 addEventListener('hashchange', () => route());
 
 /* ---------- My shop ---------- */
