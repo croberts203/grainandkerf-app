@@ -152,7 +152,7 @@ dialog.wide{max-width:min(980px,96vw);width:100%}
 .fav[aria-pressed=true]{color:var(--cut);border-color:var(--cut)}
 .cost{font-weight:600;color:var(--ink)}
 .searchrow{display:flex;gap:8px;align-items:end;flex:1 1 320px}.searchrow label{flex:1}
-.morefilters{display:flex;gap:12px;flex:2 1 520px}.morefilters label{flex:1 1 150px}
+.morefilters{display:flex;flex-wrap:wrap;gap:12px;flex:2 1 520px}.morefilters label{flex:1 1 130px}
 @media(min-width:701px){#filtBtn{display:none}}
 @media(max-width:700px){.morefilters{display:none;flex-basis:100%;flex-wrap:wrap}.morefilters.open{display:flex}#filtBtn[aria-expanded=true]{background:var(--walnut);color:var(--tan)}}
 .bm{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding:max(18px,3vw)}
@@ -257,9 +257,11 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;flex-basis:100%;justify-content:space-between"><div class="chips" id="catChips" role="group" aria-label="Room"></div><span style="display:inline-flex;gap:8px;flex-wrap:wrap"><button type="button" class="sm" id="multiBtn" hidden style="min-height:44px"></button><a href="#build" class="sm" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--walnut);color:var(--tan);text-decoration:none;font-weight:600">+ Build your own plan</a></span></div>
     <div class="searchrow"><label>Search plans<input id="planQ" type="search" placeholder="Bench, cutting board, sled…"></label><button type="button" id="filtBtn" aria-expanded="false" aria-controls="moreF">Filters</button></div>
     <div class="morefilters" id="moreF">
-    <label>Type<select id="planType"><option value="">Any</option><option value="furniture">Furniture</option><option value="woodworking">Woodworking</option><option value="jigs">Jigs</option><option value="workbenches">Benches &amp; shop furniture</option></select></label>
+    <label>Time<select id="planTime"><option value="">Any</option><option value="1">An hour or so</option><option value="4">An afternoon</option><option value="8">A day</option><option value="16">A weekend</option><option value="99">Longer projects</option></select></label>
+    <label>Budget<select id="planCost"><option value="">Any</option><option value="25">Under $25</option><option value="50">Under $50</option><option value="100">Under $100</option><option value="200">Under $200</option></select></label>
     <label>Skill<select id="planLvl"><option value="">Any</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
     <label>Sort<select id="planSort"><option value="">Featured</option><option value="quick">Quickest first</option><option value="easy">Easiest first</option><option value="cost">Lowest cost first</option><option value="az">A to Z</option><option value="fav">Favourites first</option></select></label>
+    <button type="button" class="sm" id="filtClear" hidden style="align-self:end;min-height:44px">Clear filters</button>
     </div>
   </div>
   <div id="rows"></div>
@@ -5657,11 +5659,12 @@ function groupTiles() {
 function renderPlans() {
   if (!ROOMN[S.cat] && !GROUPX[S.cat]) S.cat = 'all';
   $('catChips').innerHTML = [...WP.ROOMS.map(r => r[0]), ...Object.keys(GROUPX)].map(k => `<button class="sm" type="button" data-cat="${k}" aria-pressed="${S.cat === k}">${esc(k === 'all' ? 'All' : grpName(k))} <span class="note">${WP.PLANS.filter(p => inGroup(p, k)).length}</span></button>`).join('');
-  const q = $('planQ').value.trim().toLowerCase(), lv = $('planLvl').value, ty = $('planType').value, so = $('planSort').value;
+  const q = $('planQ').value.trim().toLowerCase(), lv = $('planLvl').value, tm = +$('planTime').value || 0, bu = +$('planCost').value || 0, so = $('planSort').value, ty = tm || bu ? 'f' : '';
+  const nF = [lv, tm, bu].filter(Boolean).length; $('filtBtn').textContent = nF ? `Filters (${nF})` : 'Filters'; $('filtClear').hidden = !nF;
   const SUBL = (WP.SUBS || {})[S.cat] || []; if (!SUBL.some(x => x[0] === S.sub)) S.sub = '';
   $('subChips').innerHTML = SUBL.length ? `<button class="sm" type="button" data-sub="" aria-pressed="${!S.sub}">All ${esc(grpName(S.cat).toLowerCase())}</button>` + SUBL.map(([k, n, ids]) => `<button class="sm" type="button" data-sub="${k}" aria-pressed="${S.sub === k}">${esc(n)} <span class="note">${ids.length}</span></button>`).join('') : '';
   const subIds = S.sub ? new Set(SUBL.find(x => x[0] === S.sub)[2]) : null;
-  let list = WP.PLANS.filter(p => (!subIds || subIds.has(p.id)) && inGroup(p, S.cat) && (!ty || p.cat === ty) && (!lv || p.level === lv) && (!q || [p.name, p.blurb, CATN[p.cat], p.rooms.map(r => ROOMN[r]).join(' '), spName(p.wood)].join(' ').toLowerCase().includes(q)));
+  let list = WP.PLANS.filter(p => (!subIds || subIds.has(p.id)) && inGroup(p, S.cat) && (!tm || (tm === 99 ? HRS(p.time) > 16 : HRS(p.time) <= tm)) && (!bu || planCost(p).t < bu) && (!lv || p.level === lv) && (!q || [p.name, p.blurb, CATN[p.cat], p.rooms.map(r => ROOMN[r]).join(' '), spName(p.wood)].join(' ').toLowerCase().includes(q)));
   if (so === 'quick') list = list.slice().sort((a, b) => HRS(a.time) - HRS(b.time)); else if (so === 'easy') list = list.slice().sort((a, b) => LVN[a.level] - LVN[b.level] || HRS(a.time) - HRS(b.time));
   else if (so === 'cost') list = list.slice().sort((a, b) => planCost(a).t - planCost(b).t); else if (so === 'az') list = list.slice().sort((a, b) => a.name.localeCompare(b.name)); else if (so === 'fav') list = list.slice().sort((a, b) => isFav(b.id) - isFav(a.id));
   const home = S.cat === 'all' && !q && !lv && !ty, grid = !home || allOpen;
@@ -5675,7 +5678,7 @@ function renderPlans() {
   $('moreWrap').innerHTML = !grid ? `<button type="button" id="allOpen">See all ${WP.PLANS.length} plans</button>` : left > 0 ? `<button type="button" id="showMore">Show ${Math.min(PAGE, left)} more <span class="note">(${left} left)</span></button>` : '';
   $('moreWrap').hidden = !$('moreWrap').innerHTML;
   if ($('allOpen')) $('allOpen').onclick = () => { allOpen = true; renderPlans(); $('allH').scrollIntoView({ behavior: 'smooth' }); };
-  $('allH').querySelectorAll('a.back:not(#allClose)').forEach(x => x.onclick = e => { e.preventDefault(); $('planQ').value = ''; $('planLvl').value = ''; $('planType').value = ''; S.sub = '';
+  $('allH').querySelectorAll('a.back:not(#allClose)').forEach(x => x.onclick = e => { e.preventDefault(); $('planQ').value = ''; $('planLvl').value = ''; $('planTime').value = ''; $('planCost').value = ''; S.sub = '';
     if (location.hash !== '#plans') location.hash = 'plans'; else { S.cat = 'all'; persist(); renderPlans(); } setTimeout(() => $('groups').scrollIntoView({ behavior: 'smooth' }), 30); });
   if ($('allClose')) $('allClose').onclick = e => { e.preventDefault(); allOpen = false; renderPlans(); $('groups').scrollIntoView({ behavior: 'smooth' }); };
   if ($('showMore')) $('showMore').onclick = () => { const y = scrollY; shown += PAGE; renderPlans(); scrollTo(0, y); };
@@ -5734,7 +5737,8 @@ Reply with only JSON: {"intro":"one friendly sentence","picks":[{"id":"","why":"
 };
 $('catChips').onclick = e => { const b = e.target.closest('[data-cat]'); if (!b) return; S.sub = ''; location.hash = b.dataset.cat === 'all' ? 'plans' : 'room-' + b.dataset.cat; };
 $('subChips').onclick = e => { const b = e.target.closest('[data-sub]'); if (!b) return; S.sub = b.dataset.sub; renderPlans(); persist(); };
-$('planQ').oninput = renderPlans; $('planLvl').onchange = renderPlans; $('planType').onchange = renderPlans;
+$('planQ').oninput = renderPlans; $('planLvl').onchange = renderPlans; $('planTime').onchange = renderPlans; $('planCost').onchange = renderPlans;
+$('filtClear').onclick = () => { $('planLvl').value = ''; $('planTime').value = ''; $('planCost').value = ''; $('planSort').value = ''; renderPlans(); };
 
 
 /* ---------- Resize any plan: stretch it to a new overall width, depth or height ----------
