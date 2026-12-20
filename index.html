@@ -231,7 +231,7 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
   <p>by Grain &amp; Kerf Woodworking · plans and cut lists · wood ID · CNC &amp; laser files · ask Knotty</p></div></div>
   <div class="hbtns"><button class="sm" id="themeBtn" type="button" aria-label="Colour theme: automatic">Auto theme</button><button class="sm" id="shopOpen" type="button">My shop</button><button class="sm" id="acctBtn" type="button" hidden>Sign in</button></div>
   <nav id="nav" aria-label="Sections">
-    <a href="#plans" data-v="plans plan build">Plans</a><a href="#board" data-v="board"><span class="lg">Cutting board designer</span><span class="sh two">Cutting<br>boards</span></a><a href="#wood" data-v="wood"><span class="lg">Wood ID</span><span class="sh">Wood</span></a><a href="#cut" data-v="cut engrave"><span class="lg">CNC &amp; Laser</span><span class="sh">Make</span></a><a href="#calc" data-v="calc"><span class="lg">Calculators</span><span class="sh">Calcs</span></a><a href="#inv" data-v="inv"><span class="lg">Inventory</span><span class="sh">Stock</span></a><a href="#finishes" data-v="finishes"><span class="lg">Finishes</span><span class="sh">Finish</span></a><a href="#safety" data-v="safety">Safety</a><a href="#library" data-v="library">Library</a>
+    <a href="#plans" data-v="plans plan build">Plans</a><a href="#board" data-v="board"><span class="lg">Cutting board designer</span><span class="sh two">Cutting<br>boards</span></a><a href="#turning" data-v="turning"><span class="lg">Turning</span><span class="sh">Turning</span></a><a href="#wood" data-v="wood"><span class="lg">Wood ID</span><span class="sh">Wood</span></a><a href="#cut" data-v="cut engrave"><span class="lg">CNC &amp; Laser</span><span class="sh">Make</span></a><a href="#calc" data-v="calc"><span class="lg">Calculators</span><span class="sh">Calcs</span></a><a href="#inv" data-v="inv"><span class="lg">Inventory</span><span class="sh">Stock</span></a><a href="#finishes" data-v="finishes"><span class="lg">Finishes</span><span class="sh">Finish</span></a><a href="#safety" data-v="safety">Safety</a><a href="#library" data-v="library">Library</a>
   </nav>
 </header>
 <main>
@@ -459,6 +459,15 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
   <div><h2 style="font-size:clamp(30px,4vw,42px);margin-bottom:6px">Cutting board designer</h2>
   <p class="note" style="margin:0 0 20px;max-width:60em">Pick a pattern or paint your own, choose your woods and sizes, and get the cut list, the panels to glue up and every step in order to build it.</p>
   <div id="boardMount"></div></div>
+</section>
+<section id="v-turning" class="view wide" hidden>
+  <div><h2 style="font-size:clamp(30px,4vw,42px);margin-bottom:6px">Wood turning</h2>
+  <p class="note" style="margin:0 0 6px;max-width:60em">Lathe projects with full steps, and a segmented turning designer: pick a shape, paint a pattern ring by ring, and get the saw angle, the cut list for every ring and the glue-up order.</p>
+  <p class="note" style="margin:0 0 18px"><a href="#safety-lathe">Read the lathe safety guide</a> before you start. Always wear a full face shield at the lathe.</p>
+  <div id="turnPlans"></div>
+  <h2 style="font-size:clamp(26px,3.4vw,34px);margin:28px 0 6px">Segmented turning designer</h2>
+  <p class="note" style="margin:0 0 18px;max-width:60em">Bowls, vases and hollow forms built from rings of mitred segments. Everything updates as you change the shape, the woods or the pattern.</p>
+  <div id="turnMount"></div></div>
 </section>
 <section id="v-safety" class="view wide" hidden>
   <div class="hero" style="margin-bottom:18px"><div class="hero-t"><h2>Power tool safety</h2><p>Read the guide for each tool before you use it, and watch the Grain &amp; Kerf Woodworking video. Your tool's manual comes first: follow it where it differs.</p></div>
@@ -1465,6 +1474,398 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
   }
 
   root.GKBoard = { mount, planEnd, planEdge, WOODS, encode, decode };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* Grain & Kerf segmented turning designer.
+ * Shared by the app (Turning tab) and grainandkerf.com/turning/.
+ * GKTurn.mount(el, { load: () => state|null, save: state => void, hashAfter: '#turning' })
+ * Units: inches. A vessel is a solid base disc plus rings of mitred segments, stacked and turned.
+ */
+(function (root) {
+  'use strict';
+
+  const WOODS = [
+    ['maple', 'Hard maple', '#ead7af'], ['walnut', 'Black walnut', '#5b3b27'], ['cherry', 'Black cherry', '#b0643f'],
+    ['padauk', 'Padauk', '#c4492c'], ['purpleheart', 'Purpleheart', '#71345c'], ['yellowheart', 'Yellowheart', '#e1b840'],
+    ['white-oak', 'White oak', '#cba978'], ['ash', 'White ash', '#e4d1a6'], ['hickory', 'Hickory', '#d3b68e'],
+    ['mahogany', 'Mahogany', '#8e4b2f'], ['sapele', 'Sapele', '#9b4f2d'], ['bloodwood', 'Bloodwood', '#8b211d'],
+    ['wenge', 'Wenge', '#3c2b21'], ['beech', 'Beech', '#dcb98f'], ['zebrawood', 'Zebrawood', '#c9a46b']];
+  const WN = Object.fromEntries(WOODS.map(w => [w[0], w[1]]));
+  const WC = Object.fromEntries(WOODS.map(w => [w[0], w[2]]));
+
+  const SHAPES = [
+    ['bowl', 'Bowl', { H: 4.5, D: 8, rim: 7.5, foot: 4, belly: 0.75 }],
+    ['open', 'Open bowl', { H: 3, D: 10, rim: 10, foot: 4.5, belly: 1 }],
+    ['vase', 'Vase', { H: 9, D: 6, rim: 3.5, foot: 3.5, belly: 0.4 }],
+    ['hollow', 'Hollow form', { H: 7.5, D: 7.5, rim: 2.75, foot: 3, belly: 0.5 }],
+    ['vessel', 'Straight vessel', { H: 6, D: 5, rim: 5, foot: 5, belly: 0.5 }],
+    ['platter', 'Platter', { H: 2.25, D: 12, rim: 12, foot: 5.5, belly: 1 }]];
+
+  const DEF = { shape: 'bowl', H: 4.5, D: 8, rim: 7.5, foot: 4, belly: 0.75, ringH: 0.75, segs: 12, wall: 0.3125, kerf: 0.125, offset: true,
+    pal: ['maple', 'walnut', 'padauk'], base: 0, cur: 1, preset: 'feature', grid: null, phase: 0 };
+
+  // pattern presets: f(c, r, C, R, n) -> wood index. c = segment, r = ring (0 = bottom ring above the base)
+  const PRESETS = [
+    ['feature', 'Feature band', (c, r, C, R, n) => (r === Math.floor(R / 2) ? Math.min(2, n - 1) : r % 2)],
+    ['bands', 'Alternating rings', (c, r) => r % 2],
+    ['checker', 'Checker', (c, r) => (c + r) % 2],
+    ['staves', 'Staves', c => c % 2],
+    ['spiral', 'Spiral', (c, r, C) => ((c - r + C * 10) % 4 === 0 ? 1 : 0)],
+    ['zigzag', 'Zigzag', (c, r) => ((Math.abs((c % 6) - 3) + r) % 4 === 0 ? 1 : 0)],
+    ['diamonds', 'Diamonds', (c, r, C, R, n) => { const k = (Math.abs((c % 6) - 3) + Math.abs((r % 6) - 3)); return k === 3 ? 1 : k === 1 && n > 2 ? 2 : 0; }],
+    ['rimband', 'Rim and foot bands', (c, r, C, R, n) => (r === R - 1 || r === 0 ? 1 : r === R - 2 && n > 2 ? 2 : 0)],
+    ['dots', 'Dots', (c, r) => (c % 3 === 1 && r % 2 === 1 ? 1 : 0)],
+    ['solid', 'Blank (paint your own)', () => 0]];
+
+  const CSS = `
+.td{--tdi:var(--ink,#1e1915);--tdm:var(--mute,#6b6157);--tdl:var(--line,#e3dcd2);--tdp:var(--panel,#f7f3ed);color:var(--tdi);font-size:16px}
+.td *{box-sizing:border-box}.td [hidden]{display:none!important}.td h3{font-size:22px;margin:26px 0 10px}
+.td-grid{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);grid-template-areas:'ctl view' 'ctl res';grid-template-rows:auto 1fr;gap:20px 28px;align-items:start}.td-panel{grid-area:ctl}.td-view{grid-area:view}.td-out{grid-area:res}
+.td-panel{background:var(--tdp);border:1px solid var(--tdl);border-radius:14px;padding:18px}
+.td-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.td label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--tdm);margin:0;font-weight:500}
+.td label.f input,.td label.f select{font:inherit;font-size:16px;color:var(--tdi);background:var(--bg,#fff);border:1px solid var(--tdl);border-radius:8px;padding:8px 10px;min-height:40px;width:100%}
+.td label.ck{display:flex;gap:8px;align-items:center;font-size:15px;margin:0 0 12px;cursor:pointer}.td label.ck input{width:20px;height:20px;accent-color:#2a1d15}
+.td-lbl{font-size:14px;color:var(--tdm);margin:4px 0 6px;font-weight:500}.td-lbl span{font-weight:400}
+.td-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin:0 0 12px;padding:2px}
+.td-gal button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 3px;border:1px solid var(--tdl);border-radius:10px;background:var(--bg,#fff);color:var(--tdi);font:500 12px/1.15 inherit;font-family:inherit;cursor:pointer;min-height:0}
+.td-gal button[aria-pressed=true]{border-color:#2a1d15;box-shadow:0 0 0 2px #2a1d15 inset}
+.td-gal svg{width:54px;height:54px;display:block}
+.td-sw{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}.td-sw .w{display:flex;align-items:center;gap:8px}
+.td-sw button.pick{width:38px;height:38px;border-radius:8px;border:2px solid transparent;cursor:pointer;flex:none;padding:0;min-height:0}
+.td-sw button.pick[aria-pressed=true]{border-color:var(--tdi);box-shadow:0 0 0 2px var(--tdp) inset}
+.td-sw select{flex:1;font:inherit;font-size:15px;padding:7px 8px;border:1px solid var(--tdl);border-radius:8px;background:var(--bg,#fff);color:var(--tdi);min-height:38px}
+.td-sw .x{border:0;background:none;color:var(--tdm);font-size:20px;cursor:pointer;padding:4px 6px;min-height:0}
+.td .tools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.td .tools button,.td .sm{font:600 14px inherit;font-family:inherit;padding:7px 11px;border-radius:8px;border:1px solid var(--tdl);background:var(--bg,#fff);color:var(--tdi);cursor:pointer;min-height:36px}
+.td .pri{background:#2a1d15;color:#f4ead8;border-color:#2a1d15}
+.td-views{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.td-cv{width:100%;background:#efe7da;border-radius:14px;border:1px solid var(--tdl);display:block;touch-action:none}
+.td-cv.side{cursor:grab}.td-cv.flat{cursor:crosshair}
+.td .cap{font-size:13px;color:var(--tdm);margin:4px 2px 0}
+.td .note{font-size:14px;color:var(--tdm);margin:6px 0 0}
+.td-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0 0}
+.td-stats div{background:var(--tdp);border:1px solid var(--tdl);border-radius:10px;padding:10px 12px}.td-stats span{display:block;font-size:13px;color:var(--tdm)}.td-stats b{font-size:18px}
+.td table{width:100%;border-collapse:collapse;font-size:15px}.td th,.td td{text-align:left;padding:8px;border-bottom:1px solid var(--tdl);vertical-align:top}.td th{font-size:13px;color:var(--tdm);font-weight:600}.td td.n{text-align:right;white-space:nowrap}
+.td .tbl{overflow-x:auto}
+.td .chip{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1px solid #0002}
+.td ol.td-steps{list-style:none;counter-reset:s;padding:0;margin:0}
+.td ol.td-steps li{counter-increment:s;position:relative;padding:12px 14px 12px 54px;border:1px solid var(--tdl);border-radius:12px;margin:0 0 10px;background:var(--bg,#fff)}
+.td ol.td-steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;background:#2a1d15;color:#f4ead8;font-weight:700;display:grid;place-items:center;font-size:14px}
+.td ol.td-steps b{display:block;margin-bottom:2px}
+.td ol.td-steps label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin:0;font-weight:400;color:inherit}
+.td ol.td-steps input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:#2a1d15}
+.td ol.td-steps input:checked~div{opacity:.55;text-decoration:line-through}
+.td .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.td .how figure{margin:0;background:var(--tdp);border:1px solid var(--tdl);border-radius:12px;padding:12px 14px}
+.td .how figcaption{font-size:14px;color:var(--tdm);margin:0 0 8px}.td .how figcaption b{color:var(--tdi);font-size:15px}.td .how svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.td .warn{border-left:4px solid #e0301e;background:#e0301e14;padding:10px 14px;border-radius:0 8px 8px 0;font-size:15px;margin:12px 0 0}
+.td .tipbox{border-left:4px solid #2a1d15;background:var(--tdp);padding:10px 14px;border-radius:0 8px 8px 0;font-size:15px;margin:10px 0 0}
+.td .acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+@media(max-width:820px){.td-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:'view' 'ctl' 'res';grid-template-rows:auto}.td-views{grid-template-columns:minmax(0,1fr)}}
+@media print{body.td-printing *{visibility:hidden!important}body.td-printing .td-print,body.td-printing .td-print *{visibility:visible!important}body.td-printing .td-grid{display:block}body.td-printing .td-panel{display:none}.td .acts,.td ol.td-steps input{display:none!important}}
+`;
+
+  function frac(v) { // nearest 1/16"
+    if (!isFinite(v)) return '';
+    let n = Math.round(v * 16), whole = Math.floor(n / 16), f = n % 16;
+    if (!f) return whole + '"';
+    let d = 16; while (f % 2 === 0) { f /= 2; d /= 2; }
+    return (whole ? whole + ' ' : '') + f + '/' + d + '"';
+  }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const up16 = v => Math.ceil(v * 16 - 1e-6) / 16;
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const shade = (h, k) => { const c = hex(h); return `rgb(${c.map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(',')})`; };
+
+  function encode(s) {
+    const o = { v: 1, sh: s.shape, H: s.H, D: s.D, r: s.rim, f: s.foot, b: s.belly, h: s.ringH, n: s.segs, w: s.wall, k: s.kerf, o: s.offset ? 1 : 0, p: s.pal, bs: s.base, pr: s.preset, g: s.grid.map(r => r.join('')).join('.') };
+    const b = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+    return b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decode(t) {
+    try {
+      const o = JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/')))));
+      return { shape: o.sh, H: o.H, D: o.D, rim: o.r, foot: o.f, belly: o.b, ringH: o.h, segs: o.n, wall: o.w, kerf: o.k, offset: !!o.o, pal: o.p, base: o.bs || 0, preset: o.pr, grid: String(o.g || '').split('.').map(r => r.split('').map(Number)) };
+    } catch (e) { return null; }
+  }
+
+  // outer radius at height z: rises from the foot to the widest point (belly), then eases to the rim
+  function radius(s, z) {
+    const H = s.H, zb = Math.max(0, Math.min(1, s.belly)) * H, R = s.D / 2, f = s.foot / 2, rim = s.rim / 2;
+    if (z <= zb) return zb <= 0 ? R : f + (R - f) * Math.sin(Math.min(1, z / zb) * Math.PI / 2);
+    return H - zb <= 0 ? R : R - (R - rim) * (1 - Math.cos(Math.min(1, (z - zb) / (H - zb)) * Math.PI / 2));
+  }
+
+  // all the numbers: rings, segment sizes, strips per wood
+  function plan(s) {
+    const h = s.ringH, R = Math.max(2, Math.round(s.H / h)), H = R * h, n = s.segs, allow = 0.125, tn = Math.tan(Math.PI / n);
+    const rs = Object.assign({}, s, { H });
+    const rings = [], warn = [];
+    const bMax = Math.max(radius(rs, 0), radius(rs, h));
+    const base = { d: up16(2 * (bMax + allow)), sp: s.pal[s.base] || s.pal[0] };
+    for (let k = 1; k < R; k++) {
+      const z0 = k * h, z1 = z0 + h; let ro = 0, ri = 1e9;
+      for (let i = 0; i <= 8; i++) { const z = z0 + h * i / 8, r = radius(rs, z); ro = Math.max(ro, r); ri = Math.min(ri, r - s.wall); }
+      const Ro = ro + allow, Ri = Math.max(0.25, ri - allow), row = s.grid[k - 1] || [];
+      const Lo = 2 * Ro * tn, Li = 2 * Ri * tn, w = up16(Ro - Ri);
+      const count = {}; for (let c = 0; c < n; c++) { const sp = s.pal[row[c]] || s.pal[0]; count[sp] = (count[sp] || 0) + 1; }
+      rings.push({ k, z0, z1, Ro, Ri, Lo, Li, w, count, dOut: 2 * ro });
+    }
+    // strips: each wood is milled to ring height + 1/16" (for flattening) at the widest ring it is used in
+    const woods = {};
+    for (const g of rings) for (const sp in g.count) {
+      const W = woods[sp] || (woods[sp] = { sp, w: 0, len: 0, segs: 0 }); W.w = Math.max(W.w, g.w); W.segs += g.count[sp];
+      W.len += g.count[sp] * ((g.Lo + g.Li) / 2 + s.kerf); }
+    for (const sp in woods) { const W = woods[sp]; W.len = Math.ceil((W.len * 1.15 + 4) / 2) * 2; W.T = up16(h + 0.0625); W.bf = W.len * W.w * W.T / 144; }
+    const bw = woods[base.sp] || (woods[base.sp] = { sp: base.sp, w: 0, len: 0, segs: 0, T: up16(h + 0.0625), bf: 0 });
+    bw.base = base.d; bw.bf += base.d * base.d * bw.T / 144;
+    const small = rings.filter(g => g.Li < 0.4), wide = rings.filter(g => g.w > 3.5), tiny = rings.filter(g => g.Lo < 0.6);
+    if (tiny.length) warn.push(`Ring${tiny.length > 1 ? 's' : ''} ${tiny.map(g => g.k).join(', ')}: segments under 5/8" long are hard to cut and clamp safely. Use fewer segments or a bigger diameter.`);
+    if (wide.length) warn.push(`Ring${wide.length > 1 ? 's' : ''} ${wide.map(g => g.k).join(', ')} need strips wider than 3 1/2" because the wall flares a lot in one ring. Use a thinner ring height, or glue a narrower ring inside it.`);
+    if (small.length) warn.push(`Ring${small.length > 1 ? 's' : ''} ${small.map(g => g.k).join(', ')} close up almost to the centre. Make those a solid disc instead of segments, or open the rim a little.`);
+    if (s.rim / 2 - s.wall < 0.6) warn.push('The opening is very small for hollowing. You will need hollowing tools with a bent shaft, or glue the top rings on after hollowing the lower part.');
+    return { R, H, h, n, rings, base, woods: Object.values(woods), warn, ang: 180 / n };
+  }
+
+  function mount(el, opt) {
+    opt = opt || {};
+    if (!document.getElementById('td-css')) { const st = document.createElement('style'); st.id = 'td-css'; st.textContent = CSS; document.head.appendChild(st); }
+    let s = Object.assign({}, DEF, (opt.load && opt.load()) || {}), shared = false;
+    const hm = /[#&]turn=([A-Za-z0-9_-]+)/.exec(location.hash);
+    if (hm) { const d = decode(hm[1]); if (d) { s = Object.assign({}, DEF, d); shared = true; } try { history.replaceState(null, '', location.pathname + location.search + (opt.hashAfter || '')); } catch (e) {} }
+    s.pal = (s.pal || DEF.pal).filter(id => WN[id]).slice(0, 4); if (s.pal.length < 2) s.pal = DEF.pal.slice();
+    const nRings = () => Math.max(1, Math.round(s.H / s.ringH) - 1);
+    function sizeGrid() { const g = s.grid || [], R = nRings();
+      s.grid = Array.from({ length: R }, (_, r) => Array.from({ length: s.segs }, (_, c) => { const v = (g[r] || [])[c]; return v != null && v < s.pal.length ? v : 0; })); }
+    function applyPreset(id) { const p = PRESETS.find(x => x[0] === id) || PRESETS[0], R = nRings(); s.preset = p[0];
+      s.grid = Array.from({ length: R }, (_, r) => Array.from({ length: s.segs }, (_, c) => Math.min(s.pal.length - 1, p[2](c, r, s.segs, R, s.pal.length)))); }
+    if (!s.grid) applyPreset(s.preset); else sizeGrid();
+    const save = () => { try { const o = JSON.parse(JSON.stringify(s)); delete o.phase; opt.save && opt.save(o); } catch (e) {} };
+
+    el.classList.add('td');
+    el.innerHTML = `<div class="td-grid">
+      <div class="td-panel">
+        <div class="td-lbl">Shape</div>
+        <div class="td-gal" data-g="shape" role="group" aria-label="Shape"></div>
+        <div class="td-row"><label class="f">Height (in)<input type="number" data-k="H" min="1.5" max="16" step="0.25"></label><label class="f">Widest diameter (in)<input type="number" data-k="D" min="2" max="16" step="0.25"></label></div>
+        <div class="td-row"><label class="f">Rim diameter (in)<input type="number" data-k="rim" min="1" max="16" step="0.25"></label><label class="f">Foot diameter (in)<input type="number" data-k="foot" min="1" max="12" step="0.25"></label></div>
+        <div class="td-row"><label class="f">Widest point (% of height)<input type="number" data-k="bellyP" min="0" max="100" step="5"></label><label class="f">Wall when turned (in)<input type="number" data-k="wall" min="0.1875" max="0.75" step="0.0625"></label></div>
+        <div class="td-row"><label class="f">Ring height (in)<input type="number" data-k="ringH" min="0.25" max="1.5" step="0.125"></label><label class="f">Segments per ring<select data-k="segs">${[6, 8, 10, 12, 14, 16, 18, 20, 24].map(v => `<option>${v}</option>`).join('')}</select></label></div>
+        <label class="ck"><input type="checkbox" data-k="offset"> Offset each ring by half a segment (brick joints)</label>
+        <div class="td-lbl">Pattern <span>(tap one to start from it)</span></div>
+        <div class="td-gal" data-g="pat" role="group" aria-label="Patterns"></div>
+        <div class="td-lbl">Woods <span>(tap one, then tap segments on the flat pattern to paint)</span></div>
+        <div class="td-sw"></div>
+        <button type="button" class="sm" data-act="addwood">+ Add a wood</button>
+        <div class="td-row" style="margin-top:12px"><label class="f">Base disc wood<select data-k="base"></select></label><label class="f">Saw kerf (in)<input type="number" data-k="kerf" min="0.0625" max="0.25" step="0.03125"></label></div>
+        <div class="tools"><button type="button" data-act="fill">Fill with selected</button><button type="button" data-act="flip">Flip pattern upside down</button><button type="button" data-act="shift">Twist rings</button></div>
+      </div>
+      <div class="td-view td-print">
+        <div class="td-views"><div><canvas class="td-cv side" aria-label="Preview of the turned piece. Drag sideways to spin it."></canvas><p class="cap">Drag to spin it</p></div>
+          <div><canvas class="td-cv flat" aria-label="Flat pattern: each row is a ring, each square is a segment. Tap or drag to paint."></canvas><p class="cap">Flat pattern: rim at the top, base at the bottom. Tap or drag to paint.</p></div></div>
+        <div class="td-hint"></div>
+        <div class="td-stats"></div>
+      </div>
+      <div class="td-out td-print">
+        <div class="td-res"></div>
+        <div class="acts"><button type="button" class="sm pri" data-act="print">Print the plan</button><button type="button" class="sm" data-act="copy">Copy cut list &amp; steps</button><button type="button" class="sm" data-act="share">🔗 Share this design</button></div>
+        <div class="td-share" hidden></div>
+      </div></div>`;
+    const $ = q => el.querySelector(q), $$ = q => [...el.querySelectorAll(q)];
+    const cvS = $('.td-cv.side'), cxS = cvS.getContext('2d'), cvF = $('.td-cv.flat'), cxF = cvF.getContext('2d');
+
+    function shapeIcon(v) {
+      const t = Object.assign({}, s, v), W = 54, sc = 46 / Math.max(t.H, t.D), pts = [];
+      for (let i = 0; i <= 20; i++) { const z = t.H * i / 20; pts.push([radius(t, z) * sc, z * sc]); }
+      const L = pts.map(p => `${(W / 2 - p[0]).toFixed(1)},${(50 - p[1]).toFixed(1)}`), Rr = pts.slice().reverse().map(p => `${(W / 2 + p[0]).toFixed(1)},${(50 - p[1]).toFixed(1)}`);
+      return `<svg viewBox="0 0 ${W} 54" aria-hidden="true"><polygon points="${L.concat(Rr).join(' ')}" fill="#b98d5e" stroke="#5b3b27" stroke-width="1"/></svg>`;
+    }
+    function patIcon(p) {
+      const R = 6, C = 12, cw = 54 / C, ch = 54 / R, n = s.pal.length; let o = '';
+      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const v = Math.min(n - 1, p[2](c, r, C, R, n)), x = (c + (s.offset && r % 2 ? 0.5 : 0)) % C;
+        o += `<rect x="${(x * cw).toFixed(2)}" y="${((R - 1 - r) * ch).toFixed(2)}" width="${(cw + .3).toFixed(2)}" height="${(ch + .3).toFixed(2)}" fill="${WC[s.pal[v]]}"/>`; }
+      return `<svg viewBox="0 0 54 54" aria-hidden="true">${o}</svg>`;
+    }
+    function controls() {
+      $('[data-g=shape]').innerHTML = SHAPES.map(x => `<button type="button" data-shape="${x[0]}" aria-pressed="${x[0] === s.shape}">${shapeIcon(x[2])}<span>${esc(x[1])}</span></button>`).join('')
+        + (s.shape === 'custom' ? `<button type="button" aria-pressed="true">${shapeIcon({})}<span>Your shape</span></button>` : '');
+      $('[data-g=pat]').innerHTML = PRESETS.filter(p => p[0] !== 'solid').map(p => `<button type="button" data-preset="${p[0]}" aria-pressed="${p[0] === s.preset}">${patIcon(p)}<span>${esc(p[1])}</span></button>`).join('')
+        + (s.preset === 'custom' ? `<button type="button" aria-pressed="true" data-preset="custom"><svg viewBox="0 0 54 54"><rect width="54" height="54" fill="${WC[s.pal[s.cur]]}"/><text x="27" y="34" font-size="20" text-anchor="middle" fill="#fff">✎</text></svg><span>Your design</span></button>` : '');
+      const vals = { H: s.H, D: s.D, rim: s.rim, foot: s.foot, bellyP: Math.round(s.belly * 100), wall: s.wall, ringH: s.ringH, kerf: s.kerf };
+      for (const k in vals) { const i = $(`[data-k=${k}]`); if (i && document.activeElement !== i) i.value = vals[k]; }
+      $('[data-k=segs]').value = s.segs; $('[data-k=offset]').checked = !!s.offset;
+      $('.td-sw').innerHTML = s.pal.map((id, i) => `<div class="w"><button type="button" class="pick" data-pick="${i}" aria-pressed="${s.cur === i}" style="background:${WC[id]}" aria-label="Paint with ${esc(WN[id])}"></button>
+        <select data-wood="${i}" aria-label="Wood ${i + 1}">${WOODS.map(w => `<option value="${w[0]}"${w[0] === id ? ' selected' : ''}>${esc(w[1])}</option>`).join('')}</select>${s.pal.length > 2 ? `<button type="button" class="x" data-del="${i}" aria-label="Remove ${esc(WN[id])}">×</button>` : ''}</div>`).join('');
+      $('[data-act=addwood]').hidden = s.pal.length >= 4;
+      $('[data-k=base]').innerHTML = s.pal.map((id, i) => `<option value="${i}"${i === s.base ? ' selected' : ''}>${esc(WN[id])}</option>`).join('');
+    }
+
+    // ---- side preview: the turned piece seen from slightly above, built from its segments
+    function drawSide() {
+      const P = plan(s), H = P.H, h = P.h, n = s.segs, R = P.R, rs = Object.assign({}, s, { H });
+      const W = cvS.clientWidth || 420, dpr = window.devicePixelRatio || 1, el2 = 0.38, ce = Math.cos(el2), se = Math.sin(el2);
+      const Rmax = Math.max(...Array.from({ length: 41 }, (_, i) => radius(rs, H * i / 40)));
+      const sc = Math.min((W - 40) / (2 * Rmax), 340 / (H * ce + 2 * Rmax * se)), Hc = Math.round((H * ce + 2 * Rmax * se) * sc + 46);
+      cvS.width = W * dpr; cvS.height = Hc * dpr; cvS.style.height = Hc + 'px'; cxS.setTransform(dpr, 0, 0, dpr, 0, 0); cxS.clearRect(0, 0, W, Hc);
+      const ox = W / 2, oy = Hc - 22 - Rmax * se * sc;
+      const pj = (r, a, z) => [ox + r * Math.sin(a) * sc, oy - (z * ce - r * Math.cos(a) * se) * sc];
+      const colOf = (k, c) => k === 0 ? s.pal[s.base] || s.pal[0] : s.pal[(s.grid[k - 1] || [])[c]] || s.pal[0];
+      const segA = (k, c) => ((c + (s.offset && k % 2 ? 0.5 : 0)) / n) * 2 * Math.PI + s.phase;
+      const quad = (p, fill) => { cxS.beginPath(); cxS.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) cxS.lineTo(p[i][0], p[i][1]); cxS.closePath(); cxS.fillStyle = fill; cxS.fill(); cxS.strokeStyle = fill; cxS.lineWidth = 0.7; cxS.stroke(); };
+      const SUB = 4, inner = z => Math.max(0.05, radius(rs, z) - s.wall);
+      // shadow
+      cxS.fillStyle = '#00000018'; cxS.beginPath(); cxS.ellipse(ox + 6, oy + 4, radius(rs, 0) * sc * 1.05, radius(rs, 0) * sc * se * 1.05 + 3, 0, 0, 7); cxS.fill();
+      // inside: floor and the back half of the inner wall, seen through the opening
+      const fl = h; cxS.save();
+      const rimR = inner(H);
+      cxS.beginPath(); for (let i = 0; i <= 64; i++) { const a = i / 64 * 2 * Math.PI, q = pj(rimR, a, H); i ? cxS.lineTo(q[0], q[1]) : cxS.moveTo(q[0], q[1]); } cxS.clip();
+      for (let k = R - 1; k >= 1; k--) for (let c = 0; c < n; c++) for (let j = 0; j < SUB; j++) {
+        const a0 = segA(k, c) + (j / SUB) * 2 * Math.PI / n, a1 = segA(k, c) + ((j + 1) / SUB) * 2 * Math.PI / n, am = (a0 + a1) / 2; if (Math.cos(am) > 0.05) continue;
+        const z0 = Math.max(fl, k * h), z1 = (k + 1) * h; if (z1 <= z0) continue;
+        quad([pj(inner(z0), a0, z0), pj(inner(z0), a1, z0), pj(inner(z1), a1, z1), pj(inner(z1), a0, z1)], shade(WC[colOf(k, c)], 0.5 + 0.18 * Math.sin(am + 0.8)));
+      }
+      cxS.beginPath(); for (let i = 0; i <= 48; i++) { const a = i / 48 * 2 * Math.PI, q = pj(inner(fl), a, fl); i ? cxS.lineTo(q[0], q[1]) : cxS.moveTo(q[0], q[1]); } cxS.fillStyle = shade(WC[colOf(0, 0)], 0.62); cxS.fill();
+      cxS.restore();
+      // outside: the front half of every ring, base first
+      for (let k = 0; k < R; k++) { const z0 = k * h, z1 = (k + 1) * h, segN = k === 0 ? 1 : n;
+        for (let c = 0; c < segN; c++) { const A0 = k === 0 ? 0 : segA(k, c), span = k === 0 ? 2 * Math.PI : 2 * Math.PI / n, sub = k === 0 ? 48 : SUB;
+          for (let j = 0; j < sub; j++) { const a0 = A0 + span * j / sub, a1 = A0 + span * (j + 1) / sub, am = (a0 + a1) / 2; if (Math.cos(am) < -0.05) continue;
+            const lit = 0.62 + 0.38 * Math.max(0, Math.cos(am) * 0.7 - Math.sin(am) * 0.45);
+            quad([pj(radius(rs, z0), a0, z0), pj(radius(rs, z0), a1, z0), pj(radius(rs, z1), a1, z1), pj(radius(rs, z1), a0, z1)], shade(WC[colOf(k, c)], lit)); }
+          if (k > 0 && Math.cos(A0) > 0) { cxS.strokeStyle = 'rgba(0,0,0,.28)'; cxS.lineWidth = 0.8; cxS.beginPath(); const p0 = pj(radius(rs, z0), A0, z0), p1 = pj(radius(rs, z1), A0, z1); cxS.moveTo(p0[0], p0[1]); cxS.lineTo(p1[0], p1[1]); cxS.stroke(); } }
+        cxS.strokeStyle = 'rgba(0,0,0,.22)'; cxS.lineWidth = 0.8; cxS.beginPath();
+        for (let i = 0; i <= 32; i++) { const a = -Math.PI / 2 + i / 32 * Math.PI, q = pj(radius(rs, z1), a, z1); i ? cxS.lineTo(q[0], q[1]) : cxS.moveTo(q[0], q[1]); } if (k < R - 1) cxS.stroke(); }
+      // rim: the top of the wall
+      for (let c = 0; c < n; c++) for (let j = 0; j < SUB; j++) { const k = R - 1, a0 = segA(k, c) + (j / SUB) * 2 * Math.PI / n, a1 = segA(k, c) + ((j + 1) / SUB) * 2 * Math.PI / n;
+        quad([pj(radius(rs, H), a0, H), pj(radius(rs, H), a1, H), pj(inner(H), a1, H), pj(inner(H), a0, H)], shade(WC[colOf(k, c)], 1.05)); }
+      cxS.fillStyle = '#6b6157'; cxS.font = '13px system-ui, sans-serif'; cxS.textAlign = 'center';
+      cxS.fillText(`${frac(H)} tall · ${frac(2 * Rmax)} across`, W / 2, Hc - 6);
+    }
+
+    // ---- flat pattern editor: rows are rings (rim at top), squares are segments
+    let geo = null;
+    function drawFlat() {
+      const n = s.segs, R = s.grid.length, W = cvF.clientWidth || 360, dpr = window.devicePixelRatio || 1;
+      const cw = Math.min(30, (W - 70) / (n + 0.5)), ch = Math.max(14, Math.min(28, cw * s.ringH / 0.75)), Hc = Math.round((R + 1) * ch + 34);
+      cvF.width = W * dpr; cvF.height = Hc * dpr; cvF.style.height = Hc + 'px'; cxF.setTransform(dpr, 0, 0, dpr, 0, 0); cxF.clearRect(0, 0, W, Hc);
+      const ox = 50 + (W - 60 - (n + 0.5) * cw) / 2, oy = 12; geo = { ox, oy, cw, ch, n, R };
+      cxF.font = '11px system-ui, sans-serif'; cxF.textAlign = 'right'; cxF.textBaseline = 'middle';
+      for (let r = 0; r < R; r++) { const y = oy + (R - 1 - r) * ch, sh = s.offset && (r + 1) % 2 ? cw / 2 : 0;
+        cxF.fillStyle = '#6b6157'; cxF.fillText(r === R - 1 ? 'Rim' : 'Ring ' + (r + 1), ox - 6, y + ch / 2);
+        for (let c = 0; c < n; c++) { const x = ox + sh + c * cw; cxF.fillStyle = WC[s.pal[s.grid[r][c]] || s.pal[0]]; cxF.fillRect(x, y, cw - 1, ch - 1); } }
+      const yb = oy + R * ch; cxF.fillStyle = '#6b6157'; cxF.fillText('Base', ox - 6, yb + ch / 2);
+      cxF.fillStyle = WC[s.pal[s.base] || s.pal[0]]; cxF.fillRect(ox, yb, n * cw + (s.offset ? cw / 2 : 0) - 1, ch - 1);
+      cxF.textAlign = 'center'; cxF.fillStyle = '#6b6157'; cxF.fillText(`${n} segments around · ${R} rings + base`, W / 2, Hc - 10);
+    }
+    function cellAt(e) { if (!geo) return null; const b = cvF.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+      const rr = Math.floor((y - geo.oy) / geo.ch); if (rr < 0 || rr > geo.R) return null; if (rr === geo.R) return { base: true };
+      const r = geo.R - 1 - rr, sh = s.offset && (r + 1) % 2 ? geo.cw / 2 : 0, c = Math.floor((x - geo.ox - sh) / geo.cw); return c >= 0 && c < geo.n ? { r, c } : null; }
+
+    function results() {
+      const P = plan(s), n = s.segs, ang = P.ang;
+      const nm = id => WN[id] || id, chip = id => `<span class="chip" style="background:${WC[id]}"></span>`;
+      const segsTotal = P.rings.length * n;
+      $('.td-stats').innerHTML = `<div><span>Finished size</span><b>${frac(P.H)} × ${frac(Math.max(...P.rings.map(g => g.dOut), s.foot))}</b></div><div><span>Rings</span><b>${P.rings.length} + base</b></div><div><span>Segments</span><b>${segsTotal}</b></div><div><span>Saw angle</span><b>${ang % 1 ? ang.toFixed(2) : ang}°</b></div><div><span>Wood</span><b>${P.woods.reduce((a, w) => a + w.bf, 0).toFixed(1)} bd ft</b></div>`;
+      const ringRows = P.rings.slice().reverse().map(g => `<tr><td>${g.k === P.rings.length ? 'Rim (' + g.k + ')' : g.k}</td><td>${Object.entries(g.count).map(([sp, c]) => `${chip(sp)}${c} ${esc(nm(sp))}`).join('<br>')}</td><td class="n">${frac(g.Lo)}</td><td class="n">${frac(g.Li)}</td><td class="n">${frac(g.w)}</td><td class="n">${frac(2 * g.Ro)}</td></tr>`).join('');
+      const tbl = `<div class="tbl"><table><thead><tr><th>Ring</th><th>Segments</th><th class="n">Long side</th><th class="n">Short side</th><th class="n">Strip width</th><th class="n">Ring across</th></tr></thead><tbody>${ringRows}
+        <tr><td>Base</td><td>${chip(P.base.sp)}Solid disc, ${esc(nm(P.base.sp))}</td><td class="n" colspan="3">${frac(P.base.d)} square, ${frac(up16(s.ringH + 0.0625))} thick</td><td class="n">${frac(P.base.d)}</td></tr></tbody></table></div>`;
+      const shop = `<div class="tbl"><table><thead><tr><th>Wood</th><th class="n">Mill strips to</th><th class="n">Total strip length</th><th class="n">Segments</th><th class="n">Board feet</th></tr></thead><tbody>${P.woods.map(w => `<tr><td>${chip(w.sp)}${esc(nm(w.sp))}${w.base ? ` <span class="note">(+ base ${frac(w.base)} square)</span>` : ''}</td><td class="n">${w.w ? frac(w.T) + ' × ' + frac(w.w) : '–'}</td><td class="n">${w.len ? w.len + '"' : '–'}</td><td class="n">${w.segs}</td><td class="n">${w.bf.toFixed(2)}</td></tr>`).join('')}</tbody></table></div>
+        <p class="note">Strip lengths include 15% spare and the saw kerf. Buy a little extra of each: a test ring always eats a few segments.</p>`;
+      const ex = P.rings.reduce((a, g) => (g.w > a.w ? g : a), P.rings[0]);
+      const S = [
+        ['Mill the strips', `Plane every strip to exactly ${frac(up16(s.ringH + 0.0625))} thick and rip it to the widths in the table. The extra 1/16" is for flattening each ring. Consistent thickness matters more than anything else.`],
+        ['Set the saw to ' + (ang % 1 ? ang.toFixed(2) : ang) + '°', `Each segment end is cut ${ang % 1 ? ang.toFixed(2) : ang}° off square (180 ÷ ${n}). Use a segment sled or a miter saw with a stop block. Cut two test segments, then a full test ring of ${n}, and adjust until it closes with no gap. Small errors multiply by ${2 * n}.`],
+        ['Cut the segments', `For each ring, set the stop to that ring's long side and cut, flipping the strip over between cuts so the trapezoids nest. Cut the colours each ring needs and keep every ring in its own labelled bag.`],
+        ['Glue each ring', `Lay out each ring in pattern order using the flat pattern. Glue it as two half rings, sand the joining faces flat on a sanding board so the halves meet perfectly, then glue the halves together with a band clamp or hose clamp.`],
+        ['Flatten the rings', `Flatten both faces of every ring on a disc sander, a sanding board or on the lathe, until it sits dead flat with no light under a straightedge. Flat rings give invisible glue lines.`],
+        ['Glue the base', `Cut the ${esc(nm(P.base.sp))} base disc round on the bandsaw and glue it to a waste block screwed to a faceplate. True its face on the lathe.`],
+        ['Stack the rings', `Glue on one ring at a time, bottom to top, centred on the one below${s.offset ? ' and turned half a segment so the joints are staggered like bricks' : ' with the joints lined up, so the segments form straight staves'}. Use the tailstock or a press to clamp, and let each joint set before the next.`],
+        ['Turn it', `Turn the outside to shape first, then hollow it to an even ${frac(s.wall)} wall, checking with calipers. Light cuts, a sharp gouge and a moderate speed: a segmented piece has a lot of end grain.`],
+        ['Finish', `Sand through the grits with the lathe slowed down, part it off the waste block, and finish it. A food-safe oil suits a bowl that will be used.`]];
+      const steps = `<ol class="td-steps">${S.map((x, i) => `<li><label><input type="checkbox" data-step="${i}"><div><b>${esc(x[0])}</b>${x[1]}</div></label></li>`).join('')}</ol>`;
+      const sc = Math.min(120 / Math.max(ex.Lo, 0.5), 90 / Math.max(ex.w, 0.25));
+      const Lo = ex.Lo * sc, Li = ex.Li * sc, Wd = ex.w * sc, off = (Lo - Li) / 2, VW = 230, x0 = (VW - Lo) / 2, a2 = ang % 1 ? ang.toFixed(2) : ang;
+      const seg = `<svg viewBox="0 0 ${VW} ${Wd + 50}" width="${VW}"><g transform="translate(${x0},22)"><polygon points="0,0 ${Lo},0 ${Lo - off},${Wd} ${off},${Wd}" fill="${WC[s.pal[1]]}" stroke="#2a1d15" stroke-width="1"/>
+        <line x1="0" y1="0" x2="0" y2="${Wd}" stroke="#6b6157" stroke-dasharray="3 3"/><path d="M0,${Math.min(Wd, 26)} A${Math.min(Wd, 26)},${Math.min(Wd, 26)} 0 0 0 ${off * Math.min(Wd, 26) / Wd},${Math.min(Wd, 26) * Wd / Math.hypot(off, Wd)}" fill="none" stroke="#e0301e" stroke-width="1.2"/></g>
+        <text x="${VW / 2}" y="14" font-size="12" text-anchor="middle" fill="#2a1d15">long side ${frac(ex.Lo)}</text><text x="${VW / 2}" y="${Wd + 40}" font-size="12" text-anchor="middle" fill="#2a1d15">short side ${frac(ex.Li)} · width ${frac(ex.w)}</text>
+        <text x="${x0 - 6}" y="${22 + Wd / 2 + 4}" font-size="13" font-weight="700" text-anchor="end" fill="#e0301e">${a2}°</text></svg>`;
+      let ring = ''; const rr = 70, ri = rr * ex.Ri / ex.Ro, row = s.grid[ex.k - 1] || [];
+      for (let c = 0; c < n; c++) { const a0 = c / n * 2 * Math.PI, a1 = (c + 1) / n * 2 * Math.PI, A = rr / Math.cos(Math.PI / n), Bi = ri / Math.cos(Math.PI / n);
+        const p = [[A * Math.cos(a0), A * Math.sin(a0)], [A * Math.cos(a1), A * Math.sin(a1)], [Bi * Math.cos(a1), Bi * Math.sin(a1)], [Bi * Math.cos(a0), Bi * Math.sin(a0)]];
+        ring += `<polygon points="${p.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${WC[s.pal[row[c]] || s.pal[0]]}" stroke="#2a1d15" stroke-width=".8"/>`; }
+      ring += `<circle r="${rr}" fill="none" stroke="#e0301e" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+      const strip = (() => { const k = 280 / (5 * (ex.Lo + ex.Li) / 2 + 5 * s.kerf), L = ex.Lo * k, l = ex.Li * k, w = ex.w * k, o = (L - l) / 2; let x = 0, o2 = '';
+        for (let i = 0; i < 5; i++) { const up = i % 2 === 0, pts = up ? [[x, 0], [x + L, 0], [x + L - o, w], [x + o, w]] : [[x + o, 0], [x + L - o, 0], [x + L, w], [x, w]];
+          o2 += `<polygon points="${pts.map(q => q.join(',')).join(' ')}" fill="${WC[s.pal[1]]}" stroke="#2a1d15" stroke-width=".8"/>`; x += (L + l) / 2 + s.kerf * k; }
+        return `<svg viewBox="-4 -4 ${x + 8} ${w + 8}" width="${Math.min(300, x + 8)}"><rect x="-2" y="0" width="${x + 4}" height="${w}" fill="none" stroke="#6b6157" stroke-dasharray="3 3"/>${o2}</svg>`; })();
+      const how = `<h3>How to make it</h3><div class="how">
+        <figure><figcaption><b>One segment from ring ${ex.k}</b> (the widest strip). Both ends cut at ${ang % 1 ? ang.toFixed(2) : ang}°. Every ring uses the same angle, only the lengths change.</figcaption>${seg}</figure>
+        <figure><figcaption><b>Ring ${ex.k} glued up.</b> ${n} segments. The red line is the finished outside after turning.</figcaption><svg viewBox="-84 -84 168 168" width="170">${ring}</svg></figure>
+        <figure><figcaption><b>Cutting a strip.</b> Flip the strip over after every cut so the segments nest with no waste between them.</figcaption>${strip}</figure></div>`;
+      $('.td-res').innerHTML = (P.warn.length ? `<div class="warn">${P.warn.map(esc).join('<br>')}</div>` : '') + how + `<h3>Cut list by ring</h3>${tbl}<h3>Wood to buy</h3>${shop}<h3>Step by step</h3>${steps}`;
+      return { P, S };
+    }
+
+    function render(all) { if (all) controls(); drawSide(); drawFlat(); results(); save();
+      $('.td-hint').innerHTML = s.tip !== false ? '<p class="tipbox"><b>Design your own:</b> pick a shape, then a wood on the left, and tap segments on the flat pattern to paint them. The cut list, the saw angle and the steps update as you go.</p>' : ''; }
+
+    el.addEventListener('click', e => {
+      const t = e.target.closest('button'); if (!t || !el.contains(t)) return;
+      if (t.dataset.shape) { const x = SHAPES.find(v => v[0] === t.dataset.shape); Object.assign(s, x[2]); s.shape = x[0]; if (s.preset !== 'custom') applyPreset(s.preset); else sizeGrid(); return render(true); }
+      if (t.dataset.preset && t.dataset.preset !== 'custom') { applyPreset(t.dataset.preset); return render(true); }
+      if (t.dataset.pick != null) { s.cur = +t.dataset.pick; return controls(); }
+      if (t.dataset.del != null) { const i = +t.dataset.del; s.pal.splice(i, 1); s.grid = s.grid.map(r => r.map(v => (v === i ? 0 : v > i ? v - 1 : v))); if (s.base >= s.pal.length) s.base = 0; s.cur = Math.min(s.cur, s.pal.length - 1); return render(true); }
+      const a = t.dataset.act; if (!a) return;
+      if (a === 'addwood') { const nx = WOODS.find(w => !s.pal.includes(w[0])); if (nx && s.pal.length < 4) { s.pal.push(nx[0]); s.cur = s.pal.length - 1; } return render(true); }
+      if (a === 'fill') { s.grid = s.grid.map(r => r.map(() => s.cur)); s.preset = 'custom'; return render(true); }
+      if (a === 'flip') { s.grid.reverse(); s.preset = 'custom'; return render(true); }
+      if (a === 'shift') { s.grid = s.grid.map((r, i) => r.map((_, c) => r[(c + i) % r.length])); s.preset = 'custom'; return render(true); }
+      if (a === 'print') { document.body.classList.add('td-printing'); const off = () => { document.body.classList.remove('td-printing'); removeEventListener('afterprint', off); }; addEventListener('afterprint', off); setTimeout(() => { try { window.print(); } catch (x) {} setTimeout(off, 1500); }, 50); return; }
+      if (a === 'copy') { const { P, S } = results(); const txt = [`Segmented ${(SHAPES.find(x => x[0] === s.shape) || ['', 'piece'])[1].toLowerCase()}: ${frac(P.H)} tall, ${P.rings.length} rings of ${s.segs} segments, saw angle ${P.ang % 1 ? P.ang.toFixed(2) : P.ang}°`, '',
+          'CUT LIST (ring: segments, long side, short side, strip width)', ...P.rings.slice().reverse().map(g => `Ring ${g.k}: ${Object.entries(g.count).map(([sp, c]) => c + ' ' + WN[sp]).join(', ')}; ${frac(g.Lo)}, ${frac(g.Li)}, ${frac(g.w)}`),
+          `Base: ${WN[P.base.sp]} disc, ${frac(P.base.d)} square`, '', 'WOOD', ...P.woods.map(w => `${WN[w.sp]}: ${w.w ? frac(w.T) + ' x ' + frac(w.w) + ', ' + w.len + '" of strip' : ''}${w.base ? ' + base ' + frac(w.base) + ' square' : ''}`), '',
+          'STEPS', ...S.map((x, i) => `${i + 1}. ${x[0]}: ${x[1]}`)].join('\n');
+        try { navigator.clipboard.writeText(txt); t.textContent = 'Copied ✓'; setTimeout(() => { t.innerHTML = 'Copy cut list &amp; steps'; }, 1800); } catch (x) {} return; }
+      if (a === 'share') { const base = opt.shareBase || (location.origin + location.pathname), u = base + '#turn=' + encode(s), box = $('.td-share');
+        box.hidden = false; box.innerHTML = `<p class="note" style="margin:10px 0 4px">Anyone with this link sees your exact shape, woods and pattern, with the cut list and steps:</p><input readonly value="${esc(u)}" style="width:100%;font:inherit;font-size:14px;padding:8px;border:1px solid var(--tdl);border-radius:8px">`;
+        const i = box.querySelector('input'); i.select(); try { navigator.clipboard.writeText(u); } catch (x) {} return; }
+    });
+    el.addEventListener('change', e => {
+      const t = e.target;
+      if (t.dataset.wood != null) { s.pal[+t.dataset.wood] = t.value; return render(true); }
+      if (t.dataset.k === 'segs') { s.segs = +t.value; if (s.preset !== 'custom') applyPreset(s.preset); else sizeGrid(); return render(true); }
+      if (t.dataset.k === 'offset') { s.offset = t.checked; return render(true); }
+      if (t.dataset.k === 'base') { s.base = +t.value; return render(false); }
+    });
+    el.addEventListener('input', e => {
+      const t = e.target, k = t.dataset.k; if (!k || ['segs', 'offset', 'base'].includes(k)) return;
+      if (t.value === '' || !isFinite(+t.value)) return;
+      const lim = { H: [1.5, 16], D: [2, 16], rim: [1, 16], foot: [1, 12], bellyP: [0, 100], wall: [0.1875, 0.75], ringH: [0.25, 1.5], kerf: [0.0625, 0.25] }[k];
+      const v = Math.min(lim[1], Math.max(lim[0], +t.value));
+      if (k === 'bellyP') s.belly = v / 100; else s[k] = v;
+      if (['H', 'D', 'rim', 'foot', 'bellyP'].includes(k) && s.shape !== 'custom') { s.shape = 'custom'; }
+      if (k === 'H' || k === 'ringH') { if (s.preset !== 'custom') applyPreset(s.preset); else sizeGrid(); }
+      render(k === 'H' || k === 'ringH' || s.shape === 'custom');
+    });
+    let painting = false;
+    const paint = e => { const k = cellAt(e); if (!k) return; if (k.base) { if (e.type === 'pointerdown') { s.base = s.cur; render(true); } return; }
+      if (s.grid[k.r][k.c] === s.cur) return; s.grid[k.r][k.c] = s.cur; if (s.preset !== 'custom') { s.preset = 'custom'; controls(); } s.tip = false; drawFlat(); drawSide(); results(); };
+    cvF.addEventListener('pointerdown', e => { painting = true; try { cvF.setPointerCapture(e.pointerId); } catch (x) {} paint(e); });
+    cvF.addEventListener('pointermove', e => { if (painting) paint(e); });
+    const stop = () => { if (painting) { painting = false; save(); } };
+    cvF.addEventListener('pointerup', stop); cvF.addEventListener('pointercancel', stop);
+    let spin = null;
+    cvS.addEventListener('pointerdown', e => { spin = e.clientX; try { cvS.setPointerCapture(e.pointerId); } catch (x) {} cvS.style.cursor = 'grabbing'; });
+    cvS.addEventListener('pointermove', e => { if (spin == null) return; s.phase += (e.clientX - spin) * 0.012; spin = e.clientX; drawSide(); });
+    const sEnd = () => { spin = null; cvS.style.cursor = ''; }; cvS.addEventListener('pointerup', sEnd); cvS.addEventListener('pointercancel', sEnd);
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (el.offsetParent) { drawSide(); drawFlat(); } }, 120); });
+    if (shared) s.tip = false;
+    render(true);
+    if (shared) $('.td-hint').innerHTML = '<p class="tipbox"><b>Shared design.</b> Someone sent you this piece. Change anything you like: it saves as your own copy.</p>';
+    return { redraw: () => { drawSide(); drawFlat(); } };
+  }
+
+  root.GKTurn = { mount, plan, radius, encode, decode, WOODS, SHAPES, PRESETS };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
 <script>/* Grain & Kerf weekly email sign-up. Any <form class="gk-signup" data-source="..."> on the page. */
@@ -2731,6 +3132,9 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
 (function (root) {
   'use strict';
   const P = (name, qty, L, W, T, m, grain, sp) => ({ name, qty, L, W, T, m, grain: !!grain, sp });
+  // turned parts for the 3D view: a closed (r, z) profile revolved around the lathe axis
+  const SPIN = o => [[0, 0], ...o, [0, o[o.length - 1][1]]];
+  const SHELL = (o, t, base) => [[0, 0], ...o, ...o.slice(1).map(([r, z]) => [Math.max(0, Math.round((r - t) * 1000) / 1000), Math.max(base, z)]).reverse(), [0, base]];
 
   const PLANS = [
     /* ---------------- FURNITURE ---------------- */
@@ -4701,6 +5105,200 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
         'Wax it. Set it so the fingers press lightly on the work just ahead of the blade, never beside or behind it.'],
       rooms: ['jigs'],
       asm: [['Miter bar', 3, 1.375, 0, 6, 0.75, 0.375], ['Body', 0, 0, 0.375, 12, 3.5, 0.75]]
+    },    // ---------- Wood turning (lathe) ----------
+    {
+      id: 'turned-bowl', cat: 'woodworking', name: 'Turned salad bowl', size: '9" dia × 3 1/2" H', level: 'Intermediate', time: '1 weekend', wood: 'maple',
+      blurb: 'A classic side-grain bowl from one blank: shape the outside, flip it into the chuck, hollow it to an even 3/8" wall and oil it. The project that hooks most turners.',
+      tools: ['Wood lathe with at least 10" swing', '1/2" bowl gouge', 'Faceplate and a 4-jaw scroll chuck', 'Bandsaw (to round the blank)', 'Round-nose scraper', 'Abrasives 80 to 320 grit', 'Full face shield'],
+      parts: [P('Bowl blank', 1, 10, 10, 4, 'solid', false)],
+      hardware: ['Four #10 × 1" screws for the faceplate', 'Food-safe oil, or mineral oil and beeswax', 'Paste wax for the lathe bed'],
+      steps: ['Find the centre of the blank, draw a 9 3/4" circle and cut it round on the bandsaw. A round blank is far safer to start than a square one.',
+        'Screw the faceplate to what will be the top of the bowl (the waste gets turned away). Mount it, bring up the tailstock for support, and set the speed low, around 500 rpm.',
+        'Stand out of the line of fire and true the outside with the bowl gouge, flute pointing the way you are cutting. Shape a smooth curve from a 3 1/2" foot up to the rim.',
+        'Turn a tenon on the foot to suit your chuck jaws, about 1/4" long with a slight dovetail. Sand the outside from 80 to 320 with the lathe slowed down.',
+        'Flip the bowl into the chuck by the tenon. Face the rim, then hollow from the rim toward the centre in small passes, checking the wall with calipers. Aim for an even 3/8" wall and a 1/2" bottom.',
+        'Clean up the inside with a scraper, sand it, and stop the lathe before you check anything with your fingers.',
+        'Reverse it on a jam chuck or vacuum chuck to turn away the tenon, or leave it as a foot. Oil it generously and let it cure a week before salad goes in.'],
+      rooms: ['turning', 'kitchen', 'gifts'],
+      asm: [['Bowl blank', 0, 0, 0, 'lathe', SHELL([[1.75, 0], [2.1, 0.25], [3, 0.8], [3.8, 1.6], [4.3, 2.6], [4.5, 3.5]], 0.375, 0.5)]]
+    },
+    {
+      id: 'segmented-bowl', cat: 'woodworking', name: 'Segmented bowl', size: '8" dia × 4 1/2" H', level: 'Intermediate', time: '2 weekends', wood: 'maple',
+      blurb: 'Rings of mitred segments in maple, walnut and padauk, stacked and turned into a bowl. Use the segmented turning designer to change the shape, the woods and the pattern and get your own cut list.',
+      tools: ['Wood lathe with at least 10" swing', 'Miter saw or table saw with a segment sled', 'Disc sander or a sanding board for flattening rings', 'Band clamps or hose clamps', '1/2" bowl gouge and a scraper', 'Calipers', 'Full face shield'],
+      parts: [P('Base disc', 1, 4.5, 4.5, 0.75, 'solid', false), P('Maple segment strip', 2, 30, 1.25, 0.75, 'solid', true), P('Walnut segment strip', 2, 32, 1.25, 0.75, 'solid', true, 'walnut'), P('Padauk feature strip', 1, 30, 1.25, 0.75, 'solid', true, 'padauk')],
+      hardware: ['Titebond II', 'Band clamps or large hose clamps', 'A waste block and a faceplate', 'Food-safe oil'],
+      steps: ['Open the Segmented turning designer to set your own shape and pattern. These steps follow the default design: a solid base and five rings of 12 segments.',
+        'Mill all the strips to exactly 3/4" thick and 1 1/4" wide. Every ring depends on consistent thickness.',
+        'Set your saw or segment sled to 15° (that is 180 ÷ 12). Cut two test segments, then a full test ring, and adjust until the ring closes with no gaps.',
+        'Cut each ring\'s segments to the lengths in the cut list, flipping the strip between cuts so the trapezoids nest. Keep each ring\'s segments in its own bag.',
+        'Glue each ring in two half rings first, flatten the joining faces on a sanding board, then glue the halves together. Clamp with a band clamp.',
+        'Flatten both faces of every ring on a disc sander or on the lathe. Flat rings are what make the glue lines disappear.',
+        'Glue the base disc to a waste block on a faceplate. Add one ring at a time, turning each joint half a segment from the one below (brick offset), and let each set before the next.',
+        'Turn the outside to the profile, then hollow it to an even 1/4" to 5/16" wall. Sand, part it off the waste block and oil it.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Base disc', 0, 0, 0, 'lathe', [[0, 0], [2, 0], [2.6, 0.75], [0, 0.75]]],
+        ['Walnut segment strip', 0, 0, 0.75, 'lathe', [[2.3, 0], [2.6, 0], [3.3, 0.75], [3, 0.75]]],
+        ['Maple segment strip', 0, 0, 1.5, 'lathe', [[3, 0], [3.3, 0], [3.8, 0.75], [3.5, 0.75]]],
+        ['Padauk feature strip', 0, 0, 2.25, 'lathe', [[3.5, 0], [3.8, 0], [4, 0.75], [3.7, 0.75]]],
+        ['Maple segment strip', 0, 0, 3, 'lathe', [[3.7, 0], [4, 0], [3.95, 0.75], [3.65, 0.75]]],
+        ['Walnut segment strip', 0, 0, 3.75, 'lathe', [[3.65, 0], [3.95, 0], [3.8, 0.75], [3.5, 0.75]]]]
+    },
+    {
+      id: 'slimline-pen', cat: 'woodworking', name: 'Slimline pen', size: '5 1/4" long', level: 'Beginner', time: '1 hour', wood: 'padauk',
+      blurb: 'The classic first lathe project: drill a blank, glue in brass tubes, turn it to the bushings and press in the kit parts. A pen a night, and they make great gifts.',
+      tools: ['Wood lathe (a mini lathe is fine)', 'Pen mandrel and slimline bushings', 'Drill press with a 7 mm bit and a pen vise', 'Barrel trimmer (pen mill)', 'Spindle gouge or a carbide turning tool', 'Pen press or a clamp', 'Safety glasses'],
+      parts: [P('Pen blank', 1, 5, 0.75, 0.75, 'solid', true)],
+      hardware: ['Slimline pen kit with 7 mm tubes', 'Thin or medium CA glue', 'CA finish or friction polish', 'Abrasives 150 to 600 and micro-mesh'],
+      steps: ['Cut the blank into two pieces to match the kit\'s tube lengths, plus 1/16". Mark a line across them so the grain lines up later.',
+        'Drill each piece with the 7 mm bit, clamped in a pen vise on the drill press. Back the bit out often so it doesn\'t overheat and split the blank.',
+        'Scuff the brass tubes, coat them in CA glue and twist them into the blanks. Let it cure, then square the ends to the tubes with the barrel trimmer.',
+        'Mount the blanks on the mandrel with the bushings and tighten the nut just snug. Turn them round, then down until the wood meets the bushings.',
+        'Sand through the grits with the lathe at a medium speed, then apply CA or friction polish for a hard, glossy finish.',
+        'Take the blanks off the mandrel and press the kit together in the order in the kit\'s instructions: tip, twist mechanism, clip and cap.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Pen blank', 0, 0, 0, 'lathe', SPIN([[0.12, 0], [0.24, 0.35], [0.3, 2.2], [0.26, 2.5], [0.28, 2.65], [0.3, 4.4], [0.22, 5], [0.12, 5.25]])]]
+    },
+    {
+      id: 'bottle-stopper', cat: 'woodworking', name: 'Turned bottle stopper', size: '1 1/2" dia × 2" H (plus stopper)', level: 'Beginner', time: '1 hour', wood: 'cherry',
+      blurb: 'A turned wooden top on a stainless steel stopper. A great use for small offcuts and fancy burls, and a quick gift with a bottle of something good.',
+      tools: ['Wood lathe', 'Stopper chuck or a 3/8"-16 mandrel', 'Drill with a 3/8" bit (or the size your kit says)', 'Spindle gouge or a carbide tool', 'Safety glasses'],
+      parts: [P('Stopper blank', 1, 2.25, 1.75, 1.75, 'solid', true)],
+      hardware: ['Stainless steel bottle stopper kit', 'Epoxy or CA glue (if the kit is glue-in)', 'Friction polish or wipe-on poly'],
+      steps: ['Square the blank and drill the hole your stopper kit asks for in one end, straight and centred.',
+        'Thread the blank onto the stopper chuck, or a mandrel with the same thread, and bring up the tailstock while you rough it round.',
+        'Shape it: a flat base that sits on the stopper, a gentle swell, and a rounded top that fits your fingers.',
+        'Sand to 400 and finish with friction polish on the lathe, or a few coats of wipe-on poly for something that sees a lot of wine.',
+        'Screw or glue the wooden top onto the stainless stopper.'],
+      rooms: ['turning', 'kitchen', 'gifts'],
+      asm: [['Stopper blank', 0, 0, 0, 'lathe', SPIN([[0.45, 0], [0.55, 0.3], [0.75, 1], [0.7, 1.5], [0.45, 1.8], [0.15, 1.95]])]]
+    },
+    {
+      id: 'rolling-pin', cat: 'woodworking', name: 'French rolling pin', size: '20" long × 2" dia', level: 'Beginner', time: '1 afternoon', wood: 'maple',
+      blurb: 'A tapered, handle-free French pin in hard maple. One square blank, a gouge and a long sanding block, and it will outlast every rolling pin in the drawer.',
+      tools: ['Wood lathe with 21" between centres', 'Roughing gouge and a skew chisel or spindle gouge', 'Calipers', 'A long, flat sanding block', 'Safety glasses'],
+      parts: [P('Pin blank', 1, 21, 2.25, 2.25, 'solid', true)],
+      hardware: ['Food-safe mineral oil and beeswax'],
+      steps: ['Mark the centres on both ends and knock the corners off on the table saw or a jointer, so it starts nearly round.',
+        'Mount it between centres and rough it to a 2" cylinder with the roughing gouge. Use a tool rest that runs most of the length, or move it as you go.',
+        'Set calipers to 2" for the middle and 1 1/4" for the ends, and cut a few sizing grooves to those depths.',
+        'Join the grooves into a long, even taper from the middle to each end. Sight along it and use a long sanding block to take out the lumps.',
+        'Sand to 220, part it off, round the ends by hand, and oil it well.'],
+      rooms: ['turning', 'kitchen', 'gifts'],
+      asm: [['Pin blank', 0, 0, 0, 'lathe', SPIN([[0.55, 0], [0.85, 2], [1, 10], [0.85, 18], [0.55, 20]])]]
+    },
+    {
+      id: 'turned-mallet', cat: 'woodworking', name: "Turned carver's mallet", size: '11" long, 3 1/2" head', level: 'Beginner', time: '1 afternoon', wood: 'maple',
+      blurb: 'A round mallet for carving and chisel work: a dense maple head on an ash handle, joined with a wedged through-tenon. Every turner should make their own.',
+      tools: ['Wood lathe', 'Roughing gouge and a spindle gouge', 'Parting tool and calipers', 'Drill press with a 1" Forstner bit', 'Saw for the wedge kerf', 'Safety glasses'],
+      parts: [P('Head', 1, 5, 3.75, 3.75, 'solid', true), P('Handle', 1, 8, 1.5, 1.5, 'solid', true, 'ash')],
+      hardware: ['Epoxy or glue', 'A hardwood wedge', 'Boiled linseed oil'],
+      steps: ['Turn the head blank to a 3 1/2" cylinder between centres, then shape it with a slight barrel and rounded ends.',
+        'Drill a 1" hole through the centre of the head on the drill press, with the blank clamped in a V-block.',
+        'Turn the handle, sizing a 1" tenon on one end with calipers and a parting tool so it fits the head snugly.',
+        'Saw a kerf across the tenon for a wedge. Glue the tenon into the head with the kerf across the grain of the head, and drive in a glued wedge.',
+        'Trim the wedge flush, sand, and oil.'],
+      rooms: ['turning', 'shop', 'gifts'],
+      asm: [['Handle', 0, 0, 0, 'lathe', SPIN([[0.5, 0], [0.62, 0.3], [0.55, 3], [0.62, 6.5]])], ['Head', 0, 0, 6.5, 'lathe', SPIN([[1.5, 0], [1.75, 1], [1.8, 3], [1.7, 4.5]])]]
+    },
+    {
+      id: 'spinning-top', cat: 'woodworking', name: 'Spinning top', size: '2 1/4" dia × 2 1/2" H', level: 'Beginner', time: '1 hour', wood: 'maple',
+      blurb: 'A twirl-the-stem top from a scrap of maple. Ten minutes of turning, a burned-in line or two for colour, and kids will spin it for hours.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a parting tool', 'A wire or a scrap of hardwood for burn lines', 'Safety glasses'],
+      parts: [P('Top blank', 1, 3, 2.5, 2.5, 'solid', true)],
+      hardware: ['Toy-safe finish: beeswax or food-safe oil'],
+      steps: ['Hold the blank in the chuck and turn it round.',
+        'Shape the stem at the tailstock end first, about 3/8" thick and 1" long, then the wide body behind it.',
+        'Turn the point underneath, keeping it centred. The more centred the point, the longer it spins.',
+        'Burn a couple of lines with a wire or a hardwood scrap held against the spinning wood, then sand and wax it.',
+        'Part it off and smooth the very tip with sandpaper.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Top blank', 0, 0, 0, 'lathe', SPIN([[0.02, 0], [0.6, 0.6], [1.1, 0.9], [1.15, 1.05], [0.9, 1.15], [0.25, 1.3], [0.22, 2.3], [0.15, 2.5]])]]
+    },
+    {
+      id: 'candlestick', cat: 'woodworking', name: 'Turned candlestick', size: '4" base × 10" H', level: 'Intermediate', time: '1 afternoon', wood: 'cherry',
+      blurb: 'A spindle candlestick with beads, coves and a brass cup insert. Good practice for every spindle cut, and they look best made in pairs.',
+      tools: ['Wood lathe with 12" between centres', 'Spindle gouge, skew chisel and parting tool', 'Calipers and a story stick', 'Drill with a Forstner bit to fit the cup insert', 'Safety glasses'],
+      parts: [P('Candlestick blank', 1, 11, 4.25, 4.25, 'solid', true)],
+      hardware: ['Brass candle cup insert', 'Felt pad for the base', 'Wipe-on oil or friction polish'],
+      steps: ['Make a story stick: a strip of wood with the height of each bead, cove and the base marked on it. Make one, then copy it for the second.',
+        'Rough the blank round, mark the main transitions from the story stick and size each one with the parting tool and calipers.',
+        'Shape the base, then the beads and coves, working from bigger diameters down to smaller ones.',
+        'Drill the top for the candle cup insert with a Forstner bit in a Jacobs chuck, with the work held in the chuck.',
+        'Sand, finish on the lathe, part it off, and fit the brass cup and a felt pad.',
+        'Never leave a lit candle unattended, and keep the flame clear of the wood.'],
+      rooms: ['turning', 'living', 'gifts'],
+      asm: [['Candlestick blank', 0, 0, 0, 'lathe', SPIN([[2, 0], [2, 0.4], [1.6, 0.7], [0.7, 1.2], [0.55, 2], [0.8, 3], [0.5, 4], [0.45, 7], [0.7, 8], [0.5, 8.6], [1.1, 9.3], [1.2, 9.6], [1, 10]])]]
+    },
+    {
+      id: 'pepper-mill', cat: 'woodworking', name: 'Pepper mill', size: '2 1/2" dia × 8" H', level: 'Intermediate', time: '1 afternoon', wood: 'walnut',
+      blurb: 'A walnut pepper mill built around a ceramic grinder kit. Two blanks, some careful drilling and a shape you choose, and it will grind for decades.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Forstner bits for the kit (usually 1 3/4", 1 1/16" and 1")', 'Drill chuck for the tailstock', 'Spindle gouge and parting tool', 'Calipers', 'Safety glasses'],
+      parts: [P('Mill blank', 1, 9, 2.75, 2.75, 'solid', true)],
+      hardware: ['8" pepper mill kit (CrushGrind or similar)', 'Food-safe oil and wax'],
+      steps: ['Rough the blank round and cut off a 2" piece for the top. Keep the grain lined up.',
+        'Drill the body: follow the kit\'s hole sizes and depths exactly, from the bottom and then from the top, so the holes meet.',
+        'Drill the top to fit the shaft and the top of the body.',
+        'Fit both on a jam chuck or between centres and shape them together, so the profile flows from body to top.',
+        'Sand, oil, then install the grinder, shaft and finial from the kit.'],
+      rooms: ['turning', 'kitchen', 'gifts'],
+      asm: [['Mill blank', 0, 0, 0, 'lathe', SPIN([[1.1, 0], [1.2, 0.2], [1.15, 1], [0.95, 3], [1.05, 5.5], [1.15, 6.2], [1.25, 6.4], [1.2, 6.8], [0.9, 7.4], [0.35, 8], [0.2, 8.3]])]]
+    },
+    {
+      id: 'tool-handle', cat: 'woodworking', name: 'Turned tool handle', size: '1 1/4" dia × 5 1/2" long', level: 'Beginner', time: '1 hour', wood: 'ash',
+      blurb: 'A comfortable handle for a file, an awl or an unhandled chisel, with a copper ferrule. Turn one to fit your hand and you will want to rehandle everything.',
+      tools: ['Wood lathe and a drill chuck', 'Spindle gouge and parting tool', 'Calipers', 'Drill bit to suit the tool tang', 'Safety glasses'],
+      parts: [P('Handle blank', 1, 6, 1.5, 1.5, 'solid', true)],
+      hardware: ['A short length of 3/4" copper pipe (ferrule)', 'Epoxy', 'Boiled linseed oil'],
+      steps: ['Drill the tang hole in one end first, with the blank in the chuck and a drill in the tailstock.',
+        'Turn the blank between a cone centre in the hole and the drive centre. Size a short tenon at the drilled end to fit the copper ferrule tightly.',
+        'Shape the grip: a swell where your palm sits, a gentle taper to the ferrule and a rounded end.',
+        'Sand, oil, press the ferrule on, and epoxy or tap the tool in.'],
+      rooms: ['turning', 'shop'],
+      asm: [['Handle blank', 0, 0, 0, 'lathe', SPIN([[0.3, 0], [0.45, 0.4], [0.55, 1.5], [0.62, 3.5], [0.55, 4.8], [0.45, 5.3], [0.2, 5.5]])]]
+    },
+    {
+      id: 'turned-ornament', cat: 'woodworking', name: 'Icicle Christmas ornament', size: '2 1/2" dia × 8 1/2" H', level: 'Intermediate', time: '1 afternoon', wood: 'maple',
+      blurb: 'A light maple globe with long walnut finials above and below. A satisfying finesse project for the lathe, and a few of them make a striking tree.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a skew', 'Small drill for the hanging eye', 'Calipers', 'Safety glasses'],
+      parts: [P('Globe', 1, 3.25, 2.75, 2.75, 'solid', true), P('Finial', 2, 4, 1, 1, 'solid', true, 'walnut')],
+      hardware: ['Small brass screw eye', 'Thread or ribbon', 'Glue', 'Friction polish'],
+      steps: ['Turn the globe between centres to a smooth ball 2 1/2" across, and drill a 1/4" hole in each end for the finials.',
+        'Turn the long bottom finial in the chuck with only a little sticking out at a time, working toward the tip. Light cuts and a sharp tool keep the thin end from snapping.',
+        'Turn the shorter top finial the same way. Size a 1/4" tenon on each finial to fit the globe.',
+        'Sand and polish each piece on the lathe, glue them together, and twist a small screw eye into the top.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Finial', 0, 0, 0, 'lathe', SPIN([[0, 0], [0.08, 0.3], [0.18, 1.5], [0.25, 2.6], [0.35, 3.2], [0.4, 3.5]])],
+        ['Globe', 0, 0, 3.5, 'lathe', SPIN([[0.4, 0], [1, 0.4], [1.25, 1.4], [1.05, 2.4], [0.4, 3]])],
+        ['Finial', 0, 0, 6.5, 'lathe', SPIN([[0.4, 0], [0.3, 0.3], [0.35, 0.6], [0.2, 1.2], [0.12, 1.8], [0.05, 2]])]]
+    },
+    {
+      id: 'honey-dipper', cat: 'woodworking', name: 'Honey dipper', size: '1 1/4" dia × 6" long', level: 'Beginner', time: '1 hour', wood: 'cherry',
+      blurb: 'A grooved head on a slim handle that holds honey and lets it drizzle. A ten-minute turning once you have the knack, and a perfect stocking stuffer.',
+      tools: ['Wood lathe', 'Spindle gouge and a skew or detail gouge', 'Parting tool', 'Safety glasses'],
+      parts: [P('Dipper blank', 1, 7, 1.5, 1.5, 'solid', true)],
+      hardware: ['Food-safe oil or beeswax'],
+      steps: ['Rough the blank round between centres.',
+        'Shape the head at the tailstock end: an egg shape about 1 1/4" across and 2" long.',
+        'Cut four or five evenly spaced grooves around the head with the parting tool or the point of a skew. These are what hold the honey.',
+        'Slim the handle down to about 1/2" with a small knob at the end, sand, oil, and part it off.'],
+      rooms: ['turning', 'kitchen', 'gifts'],
+      asm: [['Dipper blank', 0, 0, 0, 'lathe', SPIN([[0.18, 0], [0.28, 0.5], [0.25, 3], [0.3, 3.6], [0.55, 3.8], [0.45, 4.1], [0.58, 4.4], [0.45, 4.7], [0.58, 5], [0.45, 5.3], [0.5, 5.6], [0.15, 6]])]]
+    },
+    {
+      id: 'lidded-box', cat: 'woodworking', name: 'Turned lidded box', size: '3 1/4" dia × 3" H', level: 'Intermediate', time: '1 afternoon', wood: 'walnut',
+      blurb: 'A small end-grain box with a snug lid and a finial knob. Getting the lid to fit with a gentle pop is the whole fun of it.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge, parting tool and a small scraper', 'Calipers (inside and outside)', 'Safety glasses'],
+      parts: [P('Box blank', 1, 4.5, 3.5, 3.5, 'solid', true)],
+      hardware: ['Friction polish or wipe-on oil', 'Paste wax'],
+      steps: ['Turn the blank round with a tenon on each end, then part it into a lid (about 1 1/4") and a body, keeping the grain lined up.',
+        'Hold the lid in the chuck, hollow the inside and turn a recess that will fit over the body. Sand and finish the inside.',
+        'Hold the body in the chuck and hollow it, leaving about 3/16" walls. Turn a lip on the rim a little oversize, then creep up on it until the lid fits with a light pop.',
+        'Fit the lid on the body and shape the outsides together so the line flows, then turn the knob.',
+        'Sand and polish everything, then reverse each piece to finish the bottoms.'],
+      rooms: ['turning', 'gifts', 'bedroom'],
+      asm: [['Box blank', 0, 0, 0, 'lathe', SHELL([[1.4, 0], [1.6, 0.2], [1.62, 2.2]], 0.22, 0.3)],
+        ['Box blank', 0, 0, 2.3, 'lathe', SPIN([[1.62, 0], [1.6, 0.4], [1.3, 0.6], [0.4, 0.7], [0.45, 0.9], [0.3, 1.2], [0.1, 1.3]])]]
     },
   ];
 
@@ -4763,7 +5361,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     ['w', 'Weight in the hand', [['light', 'Light, like pine'], ['medium', 'Medium'], ['heavy', 'Heavy, like oak or maple']]],
     ['s', 'Smell of fresh sawdust', [['resin', 'Piney, resinous'], ['sour', 'Sour, like vinegar'], ['spicy', 'Spicy or perfumed'], ['none', 'Little or none']]],
   ];
-  const ROOMS = [['all', 'All'], ['gifts', 'Gifts & decor'], ['kitchen', 'Kitchen'], ['living', 'Living room'], ['bedroom', 'Bedroom'], ['outdoor', 'Outdoor'], ['shop', 'Shop'], ['jigs', 'Jigs']];
+  const ROOMS = [['all', 'All'], ['gifts', 'Gifts & decor'], ['kitchen', 'Kitchen'], ['living', 'Living room'], ['bedroom', 'Bedroom'], ['outdoor', 'Outdoor'], ['shop', 'Shop'], ['jigs', 'Jigs'], ['turning', 'Wood turning']];
   const ROOM_OF = { 'writing-desk': ['living', 'bedroom'], 'monitor-stand': ['living'], 'tool-tote': ['shop', 'gifts'], bookshelf: ['living', 'bedroom'], 'shaker-table': ['bedroom', 'living'], 'farmhouse-bench': ['kitchen', 'living'], 'edge-grain-board': ['kitchen', 'gifts'],
     'end-grain-board': ['kitchen', 'gifts'], 'keepsake-box': ['gifts', 'bedroom'], 'crosscut-sled': ['shop'], 'tapering-jig': ['shop'], 'drill-press-table': ['shop'], 'router-table': ['shop'],
     '2x4-bench': ['shop'], 'assembly-table': ['shop'], 'wall-cabinet': ['shop'], 'coffee-table': ['living'], nightstand: ['bedroom'], 'floating-shelves': ['living', 'kitchen', 'bedroom'],
@@ -4786,7 +5384,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     'bird-feeder': ['outdoor', 'gifts'], 'porch-swing': ['outdoor'], 'compost-bin': ['outdoor'], 'patio-side-table': ['outdoor'], 'bat-house': ['outdoor', 'gifts'], 'garden-tool-rack': ['outdoor', 'shop'],
     'rolling-work-table': ['shop'], 'folding-wall-table': ['shop'], 'knockdown-table': ['shop'], 'torsion-box-table': ['shop'], 'storage-island': ['shop'], 'drill-press-stand': ['shop'],
     'adirondack-chair': ['outdoor'], 'picnic-table': ['outdoor'], 'outdoor-work-table': ['outdoor', 'kitchen', 'shop'], 'planter-bench': ['outdoor', 'gifts'], 'trash-enclosure': ['outdoor'], 'garden-arbor': ['outdoor'] };
-  for (const p of PLANS) { p.rooms = (ROOM_OF[p.id] || ['shop']).slice(); if (p.cat === 'jigs') p.rooms = ['jigs'].concat(p.rooms.filter(r => r !== 'shop')); }
+  for (const p of PLANS) { p.rooms = (p.rooms && p.rooms[0] === 'turning' ? p.rooms : ROOM_OF[p.id] || ['shop']).slice(); if (p.cat === 'jigs') p.rooms = ['jigs'].concat(p.rooms.filter(r => r !== 'shop')); }
   /* ---------- 3D assemblies: [part name, x, y, z, dx, dy, dz] in inches; x = width, y = depth (front = 0), z = up ---------- */
   const B = (n, x, y, z, dx, dy, dz) => [n, x, y, z, dx, dy, dz];
   const ASM = {
@@ -5231,11 +5829,11 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
   ];
 
   // Subcategories within each room: room -> [[id, name, [plan ids]]]
-  const SUBS = {"living": [["tables", "Tables", ["shaker-table", "coffee-table", "tv-console", "dining-table", "sofa-table"]], ["seating", "Benches & seating", ["farmhouse-bench", "bed-bench", "entry-bench"]], ["shelves", "Shelves & storage", ["bookshelf", "floating-shelves", "wine-rack", "picture-ledge", "hanging-shelf", "blanket-ladder", "shoe-rack", "vinyl-stand", "coat-rack", "key-holder", "plant-stand", "succulent-box"]], ["wall", "Frames & wall decor", ["picture-frame", "mirror-frame", "wall-clock", "word-sign", "shadow-box", "photo-block"]], ["accents", "Candles & accents", ["lantern", "candle-box", "tealight-holder", "bookends", "coaster-set"]], ["games", "Games", ["chess-board", "cribbage-board", "tic-tac-toe"]], ["hobby", "Desks & hobby", ["fly-tying-desk", "writing-desk", "monitor-stand"]]], "bedroom": [["beds", "Beds & headboards", ["platform-bed", "headboard", "bed-bench"]], ["dressers", "Dressers & nightstands", ["nightstand", "dresser", "underbed-drawer", "shaker-table", "writing-desk"]], ["storage", "Shelves & storage", ["bookshelf", "floating-shelves", "coat-rack", "hanging-shelf", "blanket-ladder", "shoe-rack", "toy-box", "step-stool"]], ["jewelry", "Jewelry & valet", ["keepsake-box", "valet-tray", "jewelry-box", "necklace-hanger", "watch-stand", "headphone-stand"]], ["decor", "Mirrors & decor", ["mirror-frame", "growth-chart"]]], "kitchen": [["boards", "Cutting & serving boards", ["edge-grain-board", "end-grain-board", "serving-tray", "charcuterie-board", "lazy-susan", "trivet"]], ["racks", "Racks & holders", ["spice-rack", "wine-rack", "knife-strip", "pot-rack", "plate-rack", "paper-towel-holder", "knife-block", "utensil-holder", "cookbook-stand", "bottle-opener", "wine-caddy"]], ["organizers", "Boxes & organizers", ["bread-box", "recipe-box", "cutlery-tray", "baking-sheet-divider", "coffee-bar-shelf", "floating-shelves", "candle-box"]], ["furniture", "Islands, tables & stools", ["farmhouse-bench", "kitchen-island", "rolling-pantry", "step-stool", "butcher-block-table", "counter-stool", "dining-table", "outdoor-work-table"]], ["extras", "Herbs, pets & extras", ["tiered-planter", "wall-clock", "pet-feeder"]]], "gifts": [["kitchen-gifts", "Cutting boards & kitchen gifts", ["edge-grain-board", "end-grain-board", "serving-tray", "charcuterie-board", "spice-rack", "wine-rack", "knife-strip", "bread-box", "coffee-bar-shelf", "plate-rack", "paper-towel-holder", "bottle-opener", "recipe-box", "knife-block", "cookbook-stand", "utensil-holder", "lazy-susan", "trivet", "wine-caddy"]], ["boxes", "Boxes & keepsakes", ["keepsake-box", "jewelry-box", "valet-tray", "desk-organizer", "candle-box", "bath-tray", "tool-tote"]], ["laser-cnc", "Laser & CNC gifts", ["coaster-set", "house-sign", "word-sign", "ornament-set", "tealight-holder", "photo-block", "dice-tower"]], ["games", "Games & toys", ["chess-board", "cribbage-board", "tic-tac-toe", "tumbling-tower", "toy-truck", "toy-box", "cornhole-boards"]], ["decor", "Home decor", ["picture-frame", "mirror-frame", "wall-clock", "lantern", "bookends", "shadow-box", "picture-ledge", "hanging-shelf", "key-holder", "phone-stand", "headphone-stand", "necklace-hanger", "watch-stand", "growth-chart", "blanket-ladder"]], ["garden", "Garden & birds", ["planter-box", "birdhouse", "trellis-planter", "tall-planter", "succulent-box", "plant-stand", "bird-feeder", "bat-house", "planter-bench", "pet-feeder"]], ["fly-tier", "For fly tiers", ["fly-tying-station", "fly-tying-desk", "fly-tool-caddy", "thread-rack", "fly-travel-box"]]], "jigs": [["table-saw", "Table saw jigs", ["crosscut-sled", "tapering-jig", "spline-jig", "table-saw-safety", "box-joint-jig", "straight-line-sled", "tenon-jig", "dado-jig", "thin-rip-jig", "panel-sled", "zero-clearance-insert", "push-sticks", "featherboard"]], ["router", "Router jigs", ["router-sled", "circle-jig", "mortise-jig", "hinge-jig", "router-edge-guide", "juice-groove-jig", "slab-leveling-jig"]], ["drilling", "Drilling jigs", ["drill-press-table", "dowel-jig", "hardware-jig", "shelf-pin-jig", "drawer-front-jig", "pocket-hole-station", "angle-drill-guide"]], ["other-saws", "Bandsaw, miter saw & planer", ["bandsaw-circle-jig", "resaw-fence", "flip-stop", "planer-sled", "saw-guide"]], ["hand", "Hand tools & clamping", ["shooting-board", "clamping-squares", "bench-hook", "clamping-cauls", "sanding-blocks", "marking-gauge", "mallet"]]], "shop": [["benches", "Workbenches & work tables", ["2x4-bench", "assembly-table", "laminated-bench", "rolling-work-table", "folding-wall-table", "knockdown-table", "torsion-box-table", "storage-island", "outdoor-work-table"]], ["stations", "Tool stations", ["router-table", "miter-saw-station", "outfeed-table", "sharpening-station", "planer-stand", "drill-press-stand", "sawhorses"]], ["carts", "Carts", ["tool-cart", "plywood-cart", "shop-vac-cart"]], ["storage", "Shop storage & walls", ["wall-cabinet", "lumber-rack", "clamp-rack", "router-bit-tray", "french-cleat-wall", "scrap-bin", "pegboard-wall", "sandpaper-organizer", "charging-station", "garden-tool-rack", "tool-tote"]]], "outdoor": [["seating", "Seating & tables", ["garden-bench", "patio-table", "outdoor-coffee-table", "porch-swing", "patio-side-table", "adirondack-chair", "picnic-table", "planter-bench"]], ["planters", "Planters & garden", ["planter-box", "raised-bed", "trellis-planter", "window-box", "tall-planter", "tiered-planter", "elevated-planter", "garden-arbor"]], ["birds", "Birds & wildlife", ["birdhouse", "bird-feeder", "bat-house"]], ["yard", "Yard storage", ["firewood-rack", "deck-box", "compost-bin", "garden-tool-rack", "trash-enclosure"]], ["work", "Work & potting", ["sawhorses", "potting-bench", "outdoor-work-table"]], ["games", "Games & signs", ["cornhole-boards", "house-sign", "lantern", "wine-caddy"]]]};
+  const SUBS = {"turning": [["vessels", "Bowls & boxes", ["turned-bowl", "segmented-bowl", "lidded-box"]], ["kitchen-turn", "Kitchen turnings", ["rolling-pin", "pepper-mill", "honey-dipper", "bottle-stopper"]], ["small-gifts", "Pens, tops & small gifts", ["slimline-pen", "spinning-top", "turned-ornament", "candlestick"]], ["shop-turn", "Shop handles & mallets", ["turned-mallet", "tool-handle"]]], "living": [["tables", "Tables", ["shaker-table", "coffee-table", "tv-console", "dining-table", "sofa-table"]], ["seating", "Benches & seating", ["farmhouse-bench", "bed-bench", "entry-bench"]], ["shelves", "Shelves & storage", ["bookshelf", "floating-shelves", "wine-rack", "picture-ledge", "hanging-shelf", "blanket-ladder", "shoe-rack", "vinyl-stand", "coat-rack", "key-holder", "plant-stand", "succulent-box"]], ["wall", "Frames & wall decor", ["picture-frame", "mirror-frame", "wall-clock", "word-sign", "shadow-box", "photo-block"]], ["accents", "Candles & accents", ["lantern", "candle-box", "tealight-holder", "bookends", "coaster-set"]], ["games", "Games", ["chess-board", "cribbage-board", "tic-tac-toe"]], ["hobby", "Desks & hobby", ["fly-tying-desk", "writing-desk", "monitor-stand"]]], "bedroom": [["beds", "Beds & headboards", ["platform-bed", "headboard", "bed-bench"]], ["dressers", "Dressers & nightstands", ["nightstand", "dresser", "underbed-drawer", "shaker-table", "writing-desk"]], ["storage", "Shelves & storage", ["bookshelf", "floating-shelves", "coat-rack", "hanging-shelf", "blanket-ladder", "shoe-rack", "toy-box", "step-stool"]], ["jewelry", "Jewelry & valet", ["keepsake-box", "valet-tray", "jewelry-box", "necklace-hanger", "watch-stand", "headphone-stand"]], ["decor", "Mirrors & decor", ["mirror-frame", "growth-chart"]]], "kitchen": [["boards", "Cutting & serving boards", ["edge-grain-board", "end-grain-board", "serving-tray", "charcuterie-board", "lazy-susan", "trivet"]], ["racks", "Racks & holders", ["spice-rack", "wine-rack", "knife-strip", "pot-rack", "plate-rack", "paper-towel-holder", "knife-block", "utensil-holder", "cookbook-stand", "bottle-opener", "wine-caddy"]], ["organizers", "Boxes & organizers", ["bread-box", "recipe-box", "cutlery-tray", "baking-sheet-divider", "coffee-bar-shelf", "floating-shelves", "candle-box"]], ["furniture", "Islands, tables & stools", ["farmhouse-bench", "kitchen-island", "rolling-pantry", "step-stool", "butcher-block-table", "counter-stool", "dining-table", "outdoor-work-table"]], ["extras", "Herbs, pets & extras", ["tiered-planter", "wall-clock", "pet-feeder"]]], "gifts": [["kitchen-gifts", "Cutting boards & kitchen gifts", ["edge-grain-board", "end-grain-board", "serving-tray", "charcuterie-board", "spice-rack", "wine-rack", "knife-strip", "bread-box", "coffee-bar-shelf", "plate-rack", "paper-towel-holder", "bottle-opener", "recipe-box", "knife-block", "cookbook-stand", "utensil-holder", "lazy-susan", "trivet", "wine-caddy"]], ["boxes", "Boxes & keepsakes", ["keepsake-box", "jewelry-box", "valet-tray", "desk-organizer", "candle-box", "bath-tray", "tool-tote"]], ["laser-cnc", "Laser & CNC gifts", ["coaster-set", "house-sign", "word-sign", "ornament-set", "tealight-holder", "photo-block", "dice-tower"]], ["games", "Games & toys", ["chess-board", "cribbage-board", "tic-tac-toe", "tumbling-tower", "toy-truck", "toy-box", "cornhole-boards"]], ["decor", "Home decor", ["picture-frame", "mirror-frame", "wall-clock", "lantern", "bookends", "shadow-box", "picture-ledge", "hanging-shelf", "key-holder", "phone-stand", "headphone-stand", "necklace-hanger", "watch-stand", "growth-chart", "blanket-ladder"]], ["garden", "Garden & birds", ["planter-box", "birdhouse", "trellis-planter", "tall-planter", "succulent-box", "plant-stand", "bird-feeder", "bat-house", "planter-bench", "pet-feeder"]], ["fly-tier", "For fly tiers", ["fly-tying-station", "fly-tying-desk", "fly-tool-caddy", "thread-rack", "fly-travel-box"]]], "jigs": [["table-saw", "Table saw jigs", ["crosscut-sled", "tapering-jig", "spline-jig", "table-saw-safety", "box-joint-jig", "straight-line-sled", "tenon-jig", "dado-jig", "thin-rip-jig", "panel-sled", "zero-clearance-insert", "push-sticks", "featherboard"]], ["router", "Router jigs", ["router-sled", "circle-jig", "mortise-jig", "hinge-jig", "router-edge-guide", "juice-groove-jig", "slab-leveling-jig"]], ["drilling", "Drilling jigs", ["drill-press-table", "dowel-jig", "hardware-jig", "shelf-pin-jig", "drawer-front-jig", "pocket-hole-station", "angle-drill-guide"]], ["other-saws", "Bandsaw, miter saw & planer", ["bandsaw-circle-jig", "resaw-fence", "flip-stop", "planer-sled", "saw-guide"]], ["hand", "Hand tools & clamping", ["shooting-board", "clamping-squares", "bench-hook", "clamping-cauls", "sanding-blocks", "marking-gauge", "mallet"]]], "shop": [["benches", "Workbenches & work tables", ["2x4-bench", "assembly-table", "laminated-bench", "rolling-work-table", "folding-wall-table", "knockdown-table", "torsion-box-table", "storage-island", "outdoor-work-table"]], ["stations", "Tool stations", ["router-table", "miter-saw-station", "outfeed-table", "sharpening-station", "planer-stand", "drill-press-stand", "sawhorses"]], ["carts", "Carts", ["tool-cart", "plywood-cart", "shop-vac-cart"]], ["storage", "Shop storage & walls", ["wall-cabinet", "lumber-rack", "clamp-rack", "router-bit-tray", "french-cleat-wall", "scrap-bin", "pegboard-wall", "sandpaper-organizer", "charging-station", "garden-tool-rack", "tool-tote"]]], "outdoor": [["seating", "Seating & tables", ["garden-bench", "patio-table", "outdoor-coffee-table", "porch-swing", "patio-side-table", "adirondack-chair", "picnic-table", "planter-bench"]], ["planters", "Planters & garden", ["planter-box", "raised-bed", "trellis-planter", "window-box", "tall-planter", "tiered-planter", "elevated-planter", "garden-arbor"]], ["birds", "Birds & wildlife", ["birdhouse", "bird-feeder", "bat-house"]], ["yard", "Yard storage", ["firewood-rack", "deck-box", "compost-bin", "garden-tool-rack", "trash-enclosure"]], ["work", "Work & potting", ["sawhorses", "potting-bench", "outdoor-work-table"]], ["games", "Games & signs", ["cornhole-boards", "house-sign", "lantern", "wine-caddy"]]]};
 
   // Finish recipes, and which one suits each plan
   const FINISHES = [{"id": "food-safe-oil", "name": "Food-safe oil and board butter", "for": "Cutting boards, serving boards and butcher block", "look": "Natural, low sheen, deepens the colour a little", "need": ["Food-grade mineral oil", "Board butter (mineral oil and beeswax)", "Clean lint-free rags", "220-grit sandpaper"], "steps": ["Sand to 220 grit and blow or vacuum off the dust.", "Wipe the board with a damp cloth to raise the grain, let it dry, then sand lightly with 220 again.", "Flood the surface with mineral oil, end grain too, and let it soak for about 20 minutes.", "Wipe off everything that has not soaked in.", "Repeat once a day until the wood stops drinking it: usually 3 or 4 days for end grain.", "Rub in a coat of board butter and buff it off. Re-oil whenever the board looks dry."], "time": "Usable the next day; re-oil about once a month", "safety": "Use food-grade mineral oil, not vegetable oil, which can go rancid. Hand-wash boards; never soak them or put them in the dishwasher."}, {"id": "walnut-oil-wax", "name": "Walnut with oil and wax", "for": "Walnut furniture, boxes and decor", "look": "Deep, warm brown with a soft satin sheen", "need": ["Danish oil or a tung-oil finish", "Paste wax", "Lint-free rags", "0000 steel wool or a white abrasive pad"], "steps": ["Sand to 180, then 220. Walnut darkens with the first coat, so check for scratches under a raking light first.", "Wipe on a generous coat of oil and keep the surface wet for about 15 minutes.", "Wipe off all the excess so nothing sits on top.", "Let it dry overnight, rub lightly with 0000 steel wool or a white pad, and add a second coat. A third coat on tops.", "After the last coat has dried a few days, apply paste wax and buff it to a sheen."], "time": "Dry to the touch overnight; full cure takes a couple of weeks", "safety": "Rags soaked in oil finishes can catch fire on their own as they dry. Lay them flat outside to dry, or seal them in a metal can full of water."}, {"id": "maple-clear", "name": "Maple kept pale", "for": "Maple furniture, desks and shelves", "look": "Clear and light: keeps maple from turning yellow", "need": ["Water-based polyurethane (satin)", "A synthetic-bristle brush or foam pad", "320-grit sandpaper", "Tack cloth"], "steps": ["Sand to 220. Maple shows swirl marks, so hand-sand the last grit with the grain.", "Remove all dust with a vacuum and a tack cloth.", "Brush on a thin coat of water-based poly with long strokes. Do not over-brush.", "When dry (about 2 hours), sand lightly with 320 and remove the dust.", "Apply two more thin coats the same way. Use four on a desk or table top."], "time": "Recoat in about 2 hours; gentle use after a day, full cure in about a week", "safety": "Work with good airflow and follow the can for dry and cure times."}, {"id": "cherry-natural", "name": "Cherry, no stain", "for": "Cherry furniture and boxes", "look": "Rich colour that darkens naturally to a deep red-brown in sunlight", "need": ["Boiled linseed oil (or Danish oil)", "Wipe-on polyurethane (satin)", "Lint-free rags", "320-grit sandpaper"], "steps": ["Sand to 220. Skip stain: cherry blotches, and it darkens beautifully on its own.", "Wipe on a thin coat of boiled linseed oil to bring out the figure, then wipe it all off.", "Let it dry for a full day.", "Wipe on three thin coats of wipe-on poly, sanding lightly with 320 between coats.", "Put the piece in indirect sunlight for a few days to speed up the darkening evenly."], "time": "Oil dries overnight; poly recoats in a few hours", "safety": "Linseed-oil rags can self-heat and catch fire. Dry them flat outside or seal them in a metal can of water."}, {"id": "white-oak-hardwax", "name": "White oak with hardwax oil", "for": "White oak tables, benches and shelves", "look": "Natural, matte, close to raw wood", "need": ["A hardwax oil made for furniture", "A white abrasive pad or applicator", "Lint-free rags"], "steps": ["Sand to 150 or 180 (hardwax oils soak in better than on very fine sanding; check your product).", "Vacuum all the dust out of the open grain.", "Apply a thin coat with the pad, working it into the grain.", "Wipe off every bit of excess within the time on the can.", "Add a second coat on table tops and anything that gets wet."], "time": "Light use after a day or two; full cure in about one to three weeks, depending on the product", "safety": "Treat the rags like any oil finish: dry them flat outside or keep them in a sealed metal can with water."}, {"id": "pine-no-blotch", "name": "Stained pine without blotches", "for": "Pine furniture, benches and shelves", "look": "Even colour with no dark patches", "need": ["Pre-stain wood conditioner or a 1-lb cut of dewaxed shellac", "Gel stain", "Oil-based or water-based polyurethane", "Rags and a brush"], "steps": ["Sand to 180. Going finer makes pine take stain unevenly.", "Apply the conditioner (or a thin shellac washcoat) and let it dry as the can says.", "Wipe on gel stain, wait a few minutes, and wipe off the excess with the grain.", "Test the stain on a scrap from the same board first.", "Let it dry, then apply two or three coats of polyurethane, sanding lightly between coats."], "time": "About a day for conditioner and stain; follow the can for poly recoat times", "safety": "Work with good airflow, and treat stain-soaked rags as a fire risk."}, {"id": "plywood-shop", "name": "Tough shop finish for plywood", "for": "Baltic birch shop furniture, cabinets and carts", "look": "Clear satin that wipes clean and resists glue drips", "need": ["Wipe-on or water-based polyurethane", "Foam brush or rag", "220-grit sandpaper"], "steps": ["Ease all edges and sand faces to 180 or 220. Do not sand through the thin face veneer.", "Seal the plywood edges with an extra coat; they soak up more finish.", "Apply two coats of poly, sanding lightly between them.", "Add a third coat to work surfaces; glue pops off a finished top."], "time": "Ready for light shop use the next day", "safety": "Wear a dust mask when sanding plywood."}, {"id": "cedar-outdoor", "name": "Cedar outdoors", "for": "Cedar planters, benches, birdhouses and outdoor furniture", "look": "Warm cedar colour, or leave it to weather silver-grey", "need": ["Penetrating exterior oil or semi-transparent stain (UV protection)", "A brush or pump sprayer", "Rags"], "steps": ["Build with exterior screws and glue rated for outdoor use.", "Make sure the wood is clean and dry, then apply the exterior oil generously.", "Back-brush to work it in, and wipe off any puddles after 15 to 20 minutes.", "Leave the inside of planters and the inside of bird and bat houses bare.", "Re-coat every one to two years, or when water stops beading.", "Or skip the finish entirely: cedar weathers to a silver grey and still lasts outdoors."], "time": "Dry in about a day; avoid rain for 24 to 48 hours", "safety": "Do not put finish inside birdhouses, bat houses or edible-plant planters. Oil-soaked rags can self-heat: dry them flat outside."}, {"id": "outdoor-spar", "name": "Outdoor furniture with spar urethane", "for": "Outdoor tables and seating in pine or hardwood", "look": "Clear gloss or satin with strong weather protection", "need": ["Spar (marine) urethane with UV blockers", "A natural-bristle brush", "220-grit sandpaper"], "steps": ["Sand to 180 and remove all dust.", "Thin the first coat about 10% (check the can) so it soaks in.", "Apply at least three more full coats, sanding lightly between them.", "Pay extra attention to end grain and the feet, where water soaks in.", "Inspect every spring and add a fresh coat where it looks dull."], "time": "Recoat time per the can (often overnight); a few days before outdoor use", "safety": "Use in a ventilated space and keep away from flames. Treat rags as a fire risk."}, {"id": "mdf-paint", "name": "Painted MDF", "for": "MDF jigs, signs and painted projects", "look": "Smooth painted finish with no fuzzy edges", "need": ["Shellac-based primer (or thinned wood glue for the edges)", "Paint", "220 and 320-grit sandpaper", "Dust mask"], "steps": ["Seal the cut edges first: they soak up paint and go fuzzy. Two coats of shellac-based primer on the edges.", "Sand the edges smooth with 220.", "Prime the whole piece and sand lightly with 320 when dry.", "Paint two thin coats.", "Add a clear topcoat on anything that gets handled a lot."], "time": "Primer dries in about an hour; paint per the can", "safety": "Always wear a dust mask when sanding or cutting MDF."}, {"id": "shellac-quick", "name": "Quick shellac finish for small gifts", "for": "Boxes, frames, ornaments and small indoor gifts", "look": "Warm glow with a hand-rubbed sheen", "need": ["Dewaxed shellac (about a 2-lb cut)", "A pad made from cotton cloth", "Paste wax", "0000 steel wool"], "steps": ["Sand to 220.", "Wipe or pad on a thin coat. Shellac dries in minutes.", "Add four to six thin coats, scuffing lightly with 0000 steel wool every couple of coats.", "Let it dry for a day, then rub on paste wax and buff."], "time": "Dries in minutes; handle the next day", "safety": "Not for cutting boards, coasters or anything that sees water, alcohol or heat: those spot shellac."}, {"id": "laser-engraved", "name": "Laser-engraved pieces", "for": "Coasters, signs, ornaments and engraved gifts", "look": "Crisp engraving with no smoke stains", "need": ["Masking tape or transfer tape (optional, applied before engraving)", "A soft brush and a damp cloth", "Wipe-on polyurethane, or spray lacquer for signs and ornaments"], "steps": ["Run a test engrave on a scrap of the same wood first.", "Mask the surface before engraving if your wood scorches easily, then peel the mask off afterwards.", "Clean smoke residue with a soft brush and a barely damp cloth, or sand lightly with 320.", "Coasters: three coats of wipe-on poly for ring resistance. Signs and ornaments: two or three light coats of spray lacquer.", "Let coasters cure for a week before using them with hot drinks."], "time": "Usable the next day; full cure in about a week", "safety": "Keep the laser's exhaust running while engraving and while the smoke clears. Never leave a laser running unattended."}, {"id": "toy-safe", "name": "Finish for toys and games", "for": "Toy trucks, game pieces, blocks and toy boxes", "look": "Natural and smooth", "need": ["Food-grade mineral oil and beeswax, or a finish labelled safe for toys once cured", "Lint-free rags"], "steps": ["Round every edge and sand to 220 so there are no splinters.", "Wipe on mineral oil, let it soak in, and wipe off the excess.", "Buff in a thin coat of beeswax.", "If you use any other finish, let it cure fully (often a few weeks) before the toy is played with."], "time": "Ready the next day with oil and wax", "safety": "Check that small parts are too big to be a choking hazard for young children, and avoid finishes not meant for toys."}];
-  const FIN_FOOD = ["butcher-block-table", "charcuterie-board", "edge-grain-board", "end-grain-board", "knife-block", "lazy-susan", "serving-tray", "trivet"], FIN_TOYS = ["chess-board", "cribbage-board", "dice-tower", "tic-tac-toe", "toy-box", "toy-truck", "tumbling-tower"], FIN_LASER = ["coaster-set", "ornament-set", "word-sign", "house-sign", "photo-block", "tealight-holder"];
+  const FIN_FOOD = ["turned-bowl", "segmented-bowl", "rolling-pin", "honey-dipper", "pepper-mill", "butcher-block-table", "charcuterie-board", "edge-grain-board", "end-grain-board", "knife-block", "lazy-susan", "serving-tray", "trivet"], FIN_TOYS = ["spinning-top", "chess-board", "cribbage-board", "dice-tower", "tic-tac-toe", "toy-box", "toy-truck", "tumbling-tower"], FIN_LASER = ["coaster-set", "ornament-set", "word-sign", "house-sign", "photo-block", "tealight-holder"];
   const finishFor = p => { const id = FIN_FOOD.includes(p.id) ? 'food-safe-oil' : FIN_TOYS.includes(p.id) ? 'toy-safe' : FIN_LASER.includes(p.id) ? 'laser-engraved'
     : p.wood === 'cedar' ? 'cedar-outdoor' : p.rooms.includes('outdoor') ? 'outdoor-spar' : p.wood === 'mdf' ? 'mdf-paint' : p.wood === 'birchply' ? 'plywood-shop'
     : ({ walnut: 'walnut-oil-wax', maple: 'maple-clear', cherry: 'cherry-natural', whiteoak: 'white-oak-hardwax', pine: 'pine-no-blotch' })[p.wood] || 'shellac-quick';
@@ -5244,7 +5842,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
 
   // Seasonal collections, shown first on the app home and the website. from/to are MM-DD, inclusive; the first match wins.
   const SEASONS = [
-    { id: 'gifts', from: '11-15', to: '12-24', title: 'Last-minute gift builds', sub: 'Handmade gifts you can finish in a weekend or less', ids: ['charcuterie-board', 'edge-grain-board', 'coaster-set', 'valet-tray', 'cribbage-board', 'dice-tower', 'knife-strip', 'serving-tray', 'keepsake-box', 'tumbling-tower', 'toy-truck', 'phone-stand', 'ornament-set', 'photo-block', 'watch-stand', 'bottle-opener'] },
+    { id: 'gifts', from: '11-15', to: '12-24', title: 'Last-minute gift builds', sub: 'Handmade gifts you can finish in a weekend or less', ids: ['charcuterie-board', 'edge-grain-board', 'turned-ornament', 'slimline-pen', 'coaster-set', 'valet-tray', 'cribbage-board', 'dice-tower', 'knife-strip', 'serving-tray', 'keepsake-box', 'tumbling-tower', 'toy-truck', 'phone-stand', 'ornament-set', 'photo-block', 'watch-stand', 'bottle-opener'] },
     { id: 'winter', from: '12-25', to: '02-28', title: 'Winter shop projects', sub: 'Too cold to build outside? Make the shop better', ids: ['crosscut-sled', 'router-sled', 'french-cleat-wall', 'clamp-rack', 'tool-cart', 'assembly-table', 'miter-saw-station', 'router-table', 'outfeed-table', 'lumber-rack', 'push-sticks', 'featherboard'] },
     { id: 'spring', from: '03-01', to: '05-31', title: 'Spring garden builds', sub: 'Get them built before planting time', ids: ['raised-bed', 'planter-box', 'potting-bench', 'garden-bench', 'birdhouse', 'trellis-planter', 'tall-planter', 'elevated-planter', 'window-box', 'bird-feeder', 'bat-house', 'planter-bench'] },
     { id: 'fathers', from: '06-01', to: '06-21', title: "Father's Day builds", sub: 'Gifts for the dad who has everything (except this)', ids: ['valet-tray', 'tool-tote', 'mallet', 'watch-stand', 'bottle-opener', 'cribbage-board', 'wine-caddy', 'headphone-stand', 'knife-strip', 'chess-board', 'desk-organizer', 'cornhole-boards'] },
@@ -5645,7 +6243,7 @@ function cardHTML(p, small, why) { const done = (S.progress[p.id] || []).filter(
   return `<div class="pcard${small ? ' small' : ''}"><a class="pc-link" href="#plan-${p.id}"><div class="art"${p.asm ? ` data-thumb="${p.id}">` : `>${partsArt(p, false)}`}</div><div class="bd"><div class="meta"><span>${esc(p.rooms.map(r => ROOMN[r]).join(' · '))}</span><span class="lvl">${esc(p.level)}</span>${done ? `<span>${done}/${p.steps.length} done</span>` : ''}</div><h3>${esc(p.name)}</h3><p class="note">${esc(p.time)} · ${esc(spName(p.wood))} · <span class="cost">~$${c.t}</span></p>${why ? `<p class="why">${esc(why)}</p>` : `<p class="blurb" style="margin:0;font-size:15px">${esc(p.blurb)}</p>`}</div></a><button class="fav" type="button" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="${isFav(p.id) ? 'Remove from' : 'Add to'} favourites: ${esc(p.name)}">♥</button></div>`; }
 /* Plans home: group tiles instead of one long list; a group or search shows 24 plans at a time */
 const GROUPX = { first: { n: 'Great first projects', f: p => p.level === 'Beginner' && HRS(p.time) <= 8 && p.rooms.some(r => r !== 'jigs') } };
-const GRP_EMO = { gifts: '🎁', kitchen: '🍳', living: '🛋️', bedroom: '🛏️', outdoor: '🌲', shop: '🪚', jigs: '📐', first: '🔰' };
+const GRP_EMO = { gifts: '🎁', kitchen: '🍳', living: '🛋️', bedroom: '🛏️', outdoor: '🌲', shop: '🪚', jigs: '📐', turning: '🥣', first: '🔰' };
 const inGroup = (p, k) => k === 'all' || (GROUPX[k] ? GROUPX[k].f(p) : p.rooms.includes(k));
 const grpName = k => GROUPX[k] ? GROUPX[k].n : ROOMN[k];
 const GROUPS = () => [...WP.ROOMS.filter(r => r[0] !== 'all').map(r => r[0]), ...Object.keys(GROUPX)];
@@ -5746,7 +6344,7 @@ $('filtClear').onclick = () => { $('planLvl').value = ''; $('planTime').value = 
    Stock thickness never changes, so joinery and sheet sizes stay right. */
 function asmExt(asm) { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const b of asm) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], b[1 + k]); hi[k] = Math.max(hi[k], b[1 + k] + b[4 + k]); } return { lo, size: hi.map((h, k) => h - lo[k]) }; }
 function resizePlan(base, rs) {
-  if (!base.asm || !base.asm.length || !rs) return base;
+  if (!base.asm || !base.asm.length || !rs || base.asm.some(b => typeof b[4] !== 'number')) return base;
   const E = asmExt(base.asm), want = [rs.W, rs.D, rs.H].map((v, k) => (v > 0 ? Math.min(E.size[k] * 2, Math.max(E.size[k] * 0.5, v)) : E.size[k]));
   if (want.every((v, k) => Math.abs(v - E.size[k]) < 0.01)) return base;
   const asm = base.asm.map(b => b.slice());
@@ -5771,7 +6369,7 @@ function resizePlan(base, rs) {
   return Object.assign({}, base, { parts, asm, resized: true, base, resizeMiss: [...new Set(miss)], size: `${f(want[0])} W × ${f(want[2])} H × ${f(want[1])} D (resized)` });
 }
 function resizeHTML(p) {
-  const base = p.base || p; if (!base.asm || !base.asm.length) return '';
+  const base = p.base || p; if (!base.asm || !base.asm.length || base.asm.some(b => typeof b[4] !== 'number')) return '';
   const E = asmExt(base.asm), cur = p.resized ? asmExt(p.asm).size : E.size, v = x => U() ? Math.round(x * 25.4) : Math.round(x * 16) / 16, u = U() ? 'mm' : 'in';
   return `<details class="resize"${p.resized ? ' open' : ''}><summary><b>↔ Resize this plan</b> <span class="note">${p.resized ? 'resized: the cut list, shopping list, cutting plan and 3D view all use your sizes' : 'change the width, depth or height and the cut list follows'}</span></summary>
     <div class="row3"><label>Width (${u})<input id="rzW" inputmode="decimal" value="${v(cur[0])}"></label><label>Depth (${u})<input id="rzD" inputmode="decimal" value="${v(cur[1])}"></label><label>Height (${u})<input id="rzH" inputmode="decimal" value="${v(cur[2])}"></label></div>
@@ -5868,7 +6466,7 @@ function showPlan(p) { if (!CUR || CUR.id !== p.id) $('explode').value = 0; CUR 
   $('planInfo').innerHTML = `${p.custom ? '' : '<a class="crumb" href="#plans">← All plans</a>'}
     <div class="meta"><span>${esc(p.rooms.map(r => ROOMN[r] + ((((WP.SUBS || {})[r] || []).find(x => x[2].includes(p.id)) || [])[1] ? ' › ' + ((WP.SUBS || {})[r].find(x => x[2].includes(p.id)))[1] : '')).join(' · '))}</span>${p.rooms.some(r => ROOMN[r] === CATN[p.cat]) ? '' : `<span>${esc(CATN[p.cat])}</span>`}<span class="lvl">${esc(p.level)}</span></div>
     <h2 style="font-size:clamp(32px,4.5vw,46px)">${esc(p.name)}</h2>
-    <p style="margin:0">${esc(p.blurb)}</p>${buildVid(p)}
+    <p style="margin:0">${esc(p.blurb)}</p>${buildVid(p)}${p.rooms.includes('turning') ? `<p class="note" style="margin:8px 0 0">${p.id === 'segmented-bowl' ? '<a href="#turning"><b>Open the segmented turning designer →</b></a> to change the shape, woods and pattern.' : '<a href="#turning">More turning plans and the segmented turning designer →</a>'} <a href="#safety-lathe">Lathe safety</a></p>` : ''}
     <div class="facts"><div><span>Finished size</span><b>${esc(p.size)}</b></div><div><span>Time</span><b>${esc(p.time)}</b></div><div><span>Wood</span><b>${esc(spName(p.wood))}</b></div><div><span>Parts</span><b>${p.parts.reduce((a, x) => a + x.qty, 0)}</b></div><div><span>Est. wood cost</span><b>~$${planCost(p).t}</b><span>${planCost(p).mine ? 'uses your receipt prices' : 'typical store prices, wood only'}</span></div></div>
     ${p.custom ? '' : resizeHTML(p)}
     ${trackHTML(p)}
@@ -5994,7 +6592,9 @@ document.addEventListener('click', e => { const g = e.target.closest('[data-go]'
 /* ---------- 3D viewer (canvas, no libraries) ---------- */
 const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 function prep3D(boxes, colorOf) {
-  const B = boxes.map(([n, x, y, z, dx, dy, dz]) => { if (dx < 0) { x += dx; dx = -dx; } if (dy < 0) { y += dy; dy = -dy; } if (dz < 0) { z += dz; dz = -dz; } return { n, x, y, z, dx, dy, dz, c: hexRgb(colorOf(n)) }; });
+  const B = boxes.map(([n, x, y, z, dx, dy, dz]) => { if (dx === 'lathe') { const pr = dy, rm = Math.max(...pr.map(q => q[0])), zm = Math.max(...pr.map(q => q[1]));
+      return { n, x: x - rm, y: y - rm, z, dx: 2 * rm, dy: 2 * rm, dz: zm, lathe: pr, ax: x, ay: y, c: hexRgb(colorOf(n)) }; }
+    if (dx < 0) { x += dx; dx = -dx; } if (dy < 0) { y += dy; dy = -dy; } if (dz < 0) { z += dz; dz = -dz; } return { n, x, y, z, dx, dy, dz, c: hexRgb(colorOf(n)) }; });
   const mn = [0, 1, 2].map(i => Math.min(...B.map(b => [b.x, b.y, b.z][i]))), mx = [0, 1, 2].map(i => Math.max(...B.map(b => [b.x + b.dx, b.y + b.dy, b.z + b.dz][i])));
   const ctr = [0, 1, 2].map(i => (mn[i] + mx[i]) / 2);
   return { B, ctr };
@@ -6008,6 +6608,15 @@ function paint3D(cv, ctx, W, H, dpr, M, st) {
     for (const b of B) {
       const bc = [b.x + b.dx / 2 - ctr[0], b.y + b.dy / 2 - ctr[1], b.z + b.dz / 2 - ctr[2]], k = st.ex * 0.9;
       const ox = b.x - ctr[0] + bc[0] * k, oy = b.y - ctr[1] + bc[1] * k, oz = b.z - ctr[2] + bc[2] * k;
+      if (b.lathe) { // turned part: revolve the (r, z) profile around a vertical axis
+        const pr = b.lathe, N = 48, ax = ox + b.dx / 2, ay = oy + b.dy / 2;
+        for (let i = 0; i < N; i++) { const a0 = i / N * 2 * Math.PI, a1 = (i + 1) / N * 2 * Math.PI, am = (a0 + a1) / 2;
+          for (let j = 0; j < pr.length; j++) { const A = pr[j], Q = pr[(j + 1) % pr.length]; if (!A[0] && !Q[0]) continue;
+            const P3 = (r, h, a) => rot(ax + r * Math.cos(a), ay + r * Math.sin(a), oz + h), p = [P3(A[0], A[1], a0), P3(Q[0], Q[1], a0), P3(Q[0], Q[1], a1), P3(A[0], A[1], a1)];
+            const tr = Q[0] - A[0], tz = Q[1] - A[1], L = Math.hypot(tr, tz) || 1; let rn = rot(tz / L * Math.cos(am), tz / L * Math.sin(am), -tr / L); if (rn[2] > 0) rn = rn.map(v => -v);
+            const light = 0.6 + 0.4 * Math.max(0, -rn[2] * 0.55 + rn[1] * 0.6 - rn[0] * 0.25);
+            faces.push({ p, d: (p[0][2] + p[2][2]) / 2, c: b.c.map(q => Math.min(255, Math.round(q * light))), ne: true }); } }
+        continue; }
       const v = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]].map(([a, c, d]) => rot(ox + a * b.dx, oy + c * b.dy, oz + d * b.dz));
       const bd = rot(ox + b.dx / 2, oy + b.dy / 2, oz + b.dz / 2)[2];
       for (const [ids, n] of [[[0, 1, 2, 3], [0, 0, -1]], [[4, 5, 6, 7], [0, 0, 1]], [[0, 1, 5, 4], [0, -1, 0]], [[3, 2, 6, 7], [0, 1, 0]], [[0, 3, 7, 4], [-1, 0, 0]], [[1, 2, 6, 5], [1, 0, 0]]]) {
@@ -6034,7 +6643,7 @@ function paint3D(cv, ctx, W, H, dpr, M, st) {
           if (w1 < -1e-4 || w2 < -1e-4 || w3 < -1e-4) continue;
           const z = w1 * A[2] + w2 * Bq[2] + w3 * C[2], i = y * PW + x; if (z >= zb[i] - 1e-6) continue; zb[i] = z;
           const u = w1 * UV[a][0] + w2 * UV[b][0] + w3 * UV[c][0], v = w1 * UV[a][1] + w2 * UV[b][1] + w3 * UV[c][1];
-          const edge = u * L1 < ew || (1 - u) * L1 < ew || v * L3 < ew || (1 - v) * L3 < ew, m = edge ? 0.72 : 1, o = i * 4;
+          const edge = !f.ne && (u * L1 < ew || (1 - u) * L1 < ew || v * L3 < ew || (1 - v) * L3 < ew), m = edge ? 0.72 : 1, o = i * 4;
           px[o] = f.c[0] * m; px[o + 1] = f.c[1] * m; px[o + 2] = f.c[2] * m; px[o + 3] = 255;
         }
       }
@@ -6639,7 +7248,7 @@ function renderSafety(focus) {
 }
 const toolsFor = p => WP.SAFETY.filter(t => (p.tools || []).some(x => t.match.test(x)) || (t.id === 'cnc' && p.parts.some(x => isSheet(x.m)) && (p.tools || []).some(x => /cnc/i.test(x))));
 /* ---------- routing ---------- */
-const VIEWS = ['plans', 'plan', 'board', 'wood', 'cut', 'engrave', 'calc', 'inv', 'safety', 'finishes', 'library']; let BD = null;
+const VIEWS = ['plans', 'plan', 'board', 'turning', 'wood', 'cut', 'engrave', 'calc', 'inv', 'safety', 'finishes', 'library']; let BD = null, TD = null;
 function route() { let h = location.hash.slice(1);
   if (h.startsWith('cnc-add=')) { const pr = GKCNC.decode(h.slice(8)); h = 'plans'; try { history.replaceState(null, '', location.pathname + location.search + '#plans'); } catch (e) {} if (pr) setTimeout(() => openCnc(pr, true, true), 250); else toast('That machine link looks broken'); }
   let v = VIEWS.includes(h) ? h : 'plans';
@@ -6647,6 +7256,7 @@ function route() { let h = location.hash.slice(1);
   if (h === 'plans' || h === '') { if (S.cat !== 'all') { S.cat = 'all'; S.sub = ''; persist(); } }
   if (h.startsWith('plan-')) { v = 'plan'; renderPlan(h.slice(5)); }
   if (h.startsWith('board=')) { v = 'board'; BD = null; $('boardMount').innerHTML = ''; }
+  if (h.startsWith('turn=')) { v = 'turning'; TD = null; $('turnMount').innerHTML = ''; }
   if (h === 'safety' || h.startsWith('safety-')) { v = 'safety'; renderSafety(h.slice(7)); }
   if (h === 'finishes' || h.startsWith('finishes-')) { v = 'finishes'; renderFinishes(h.slice(9)); }
   if (h === 'build') { v = 'plan'; $('buildForm').hidden = false; renderBuildForm(); showPlan(genPlan(S.build)); }
@@ -6657,6 +7267,9 @@ function route() { let h = location.hash.slice(1);
   if (v === 'inv' && window.renderTools) renderTools();
   if (v === 'calc') renderCalcRecipe();
   if (v === 'board') { if (!BD && window.GKBoard) BD = GKBoard.mount($('boardMount'), { load: () => S.board, save: x => { S.board = x; persist(); }, planLink: id => '#plan-' + id, hashAfter: '#board' }); else if (BD) BD.redraw(); }
+  if (v === 'turning') { const tp = WP.PLANS.filter(p => p.rooms.includes('turning'));
+    $('turnPlans').innerHTML = `<div class="row-h"><h2>Turning plans</h2><a class="note" href="#room-turning">See all ${tp.length} →</a></div><div class="rowscroll">${tp.map(p => cardHTML(p, true)).join('')}</div>`; hookThumbs($('turnPlans'));
+    if (!TD && window.GKTurn) TD = GKTurn.mount($('turnMount'), { load: () => S.turn, save: x => { S.turn = x; persist(); }, hashAfter: '#turning', shareBase: 'https://grainandkerf.com/turning/' }); else if (TD) TD.redraw(); }
   const vv = h === 'build' ? 'build' : v;
   for (const a of $('nav').querySelectorAll('a')) { if (a.dataset.v.split(' ').includes(vv)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   { const cur = $('nav').querySelector('[aria-current=page]'); if (cur && matchMedia('(max-width:700px)').matches) try { cur.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }
