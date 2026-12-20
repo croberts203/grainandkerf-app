@@ -124,7 +124,7 @@ header{background:var(--walnut) repeating-linear-gradient(176deg,transparent 0 2
 .hero .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
 .why{font-size:14px;color:var(--ink);background:light-dark(#fff8ea,#2e241b);border-radius:8px;padding:6px 8px;margin:0}
 .allh{font-size:28px;margin:6px 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}.allh .back{font-size:16px;font-weight:600}.allh .note{font-size:16px;font-weight:400}
-.gtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 24px}@media(max-width:700px){.gtiles{grid-template-columns:repeat(2,1fr);gap:12px}}
+.gtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 24px}.gtiles.three{grid-template-columns:repeat(3,1fr)}@media(max-width:700px){.gtiles{grid-template-columns:repeat(2,1fr);gap:12px}}
 .gtile{border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;background:var(--bg);display:grid;grid-template-rows:auto 1fr}.gtile:hover{border-color:var(--mute)}.gtile:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .gtile .art{background:var(--panel);aspect-ratio:16/10;display:grid;place-items:center;padding:8px;font-size:40px}.gtile .art img,.gtile .art svg{width:100%;height:100%;object-fit:contain}
 @media(max-width:700px){#planGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#planGrid .pcard .blurb{display:none}#planGrid .pcard h3{font-size:16px;line-height:1.25;margin:2px 0}#planGrid .pcard .bd{padding:8px 10px 10px}#planGrid .pcard .meta{font-size:12px;gap:4px}#planGrid .pcard .meta>span:first-child{display:none}#planGrid .pcard .note{font-size:13px}#planGrid .pcard .art{padding:6px}}
@@ -5300,6 +5300,664 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
       asm: [['Box blank', 0, 0, 0, 'lathe', SHELL([[1.4, 0], [1.6, 0.2], [1.62, 2.2]], 0.22, 0.3)],
         ['Box blank', 0, 0, 2.3, 'lathe', SPIN([[1.62, 0], [1.6, 0.4], [1.3, 0.6], [0.4, 0.7], [0.45, 0.9], [0.3, 1.2], [0.1, 1.3]])]]
     },
+    // ---------- Wood turning, batch 2: bowls & vessels ----------
+    {
+      id: 'natural-edge-bowl', cat: 'woodworking', name: 'Natural-edge bowl', size: '8" dia × 4" H', level: 'Intermediate', time: '1 weekend', wood: 'cherry',
+      blurb: 'A bowl turned from half a green log with the bark left on the rim, so the edge follows the outside of the tree. Free wood from a fallen limb and a show-stopper every time.',
+      tools: ['Wood lathe with at least 10" swing', '1/2" bowl gouge with a long grind', 'Spur drive and live centre', '4-jaw scroll chuck', 'Chainsaw or bandsaw to cut the blank', 'Full face shield'],
+      parts: [P('Log half', 1, 10, 9, 5, 'solid', false)],
+      hardware: ['Thin CA glue to set the bark', 'Paper bag or shavings for slow drying', 'Oil finish'],
+      steps: ['Choose a fresh log 9" to 10" across with tight bark (cut in winter, the bark stays on). Split or saw it through the pith and discard the centre: the pith always cracks.',
+        'Mount the half log between centres with the bark side toward the tailstock, so the bark becomes the rim. Spin it by hand to check it clears the rest.',
+        'At a slow speed, shape the outside from the foot up to the bark with light push cuts. The rim is mostly air, so stand out of the line of fire and keep the tool rest close.',
+        'Turn a tenon, flip it into the chuck and hollow with the bark wings spinning. Work in small steps from the rim down, finishing the wall at each depth before going deeper, to an even 1/4" to 5/16".',
+        'Wick thin CA into the bark-wood line to lock the bark on. Sand by hand with the lathe stopped where the wings are thin.',
+        'Dry it slowly in a paper bag for a few weeks: a thin, even wall lets it warp gracefully instead of cracking. Then remove the tenon and oil it.'],
+      rooms: ['turning', 'living', 'gifts'],
+      asm: [['Log half', 0, 0, 0, 'lathe', SHELL([[1.5, 0], [2.2, 0.4], [3.2, 1.3], [3.8, 2.4], [4, 3.2], [3.95, 4]], 0.3, 0.45)]]
+    },
+    {
+      id: 'nesting-bowls', cat: 'woodworking', name: 'Nesting bowl set', size: '10", 8" and 6" bowls', level: 'Advanced', time: '2 weekends', wood: 'maple',
+      blurb: 'Three bowls from one blank, cored out of each other so almost nothing is wasted. A coring system makes it practical; without one, the same shapes from three blanks still nest.',
+      tools: ['Wood lathe with at least 12" swing and a strong motor', 'Bowl coring system (McNaughton, Oneway or Woodcut)', '1/2" and 5/8" bowl gouges', '4-jaw chuck with large jaws', 'Full face shield'],
+      parts: [P('Bowl blank', 1, 11, 11, 5, 'solid', false)],
+      hardware: ['Anchorseal or wax for the end grain', 'Paper bags for drying', 'Food-safe oil'],
+      steps: ['Round the blank, mount it on a faceplate and turn the outside of the big bowl and a tenon. Rough-turning green wood is easiest: finish the bowls after they dry.',
+        'Flip it into the chuck. Set the coring knife for the middle bowl, leaving about 1" of wall on the big one, and core it out in slow, controlled passes, clearing chips often.',
+        'Turn a tenon on the cored piece, chuck it, and core the small bowl out of that the same way.',
+        'Rough-turn all three to an even wall about 10% of the diameter, seal the end grain and let them dry in paper bags for several weeks.',
+        'Re-turn each one round once dry, finish the walls to about 5/16", sand and oil. Check they nest with an even gap.'],
+      rooms: ['turning', 'kitchen', 'gifts'],
+      asm: [['Bowl blank', 0, 0, 0, 'lathe', SHELL([[2, 0], [2.6, 0.4], [3.9, 1.5], [4.7, 2.8], [5, 4]], 0.35, 0.5)],
+        ['Bowl blank', 12, 0, 0, 'lathe', SHELL([[1.6, 0], [2.1, 0.35], [3.1, 1.2], [3.8, 2.3], [4, 3.2]], 0.3, 0.45)],
+        ['Bowl blank', 21.5, 0, 0, 'lathe', SHELL([[1.2, 0], [1.6, 0.3], [2.3, 0.9], [2.85, 1.7], [3, 2.4]], 0.28, 0.4)]]
+    },
+    {
+      id: 'footed-bowl', cat: 'woodworking', name: 'Footed serving bowl', size: '10" dia × 5" H', level: 'Intermediate', time: '1 weekend', wood: 'walnut',
+      blurb: 'A generous bowl lifted on a turned foot, so it looks lighter on the table and is easy to pick up. Walnut with an oil finish makes it a centrepiece.',
+      tools: ['Wood lathe with at least 12" swing', '1/2" bowl gouge', 'Faceplate and 4-jaw chuck', 'Bandsaw', 'Calipers', 'Full face shield'],
+      parts: [P('Bowl blank', 1, 11, 11, 5.5, 'solid', false)],
+      hardware: ['Four #10 × 1" screws', 'Food-safe oil', 'Paste wax'],
+      steps: ['Cut the blank round and screw on the faceplate at the top face.',
+        'Shape the outside: a flowing curve from the rim down into a narrow waist, then out to a 4" foot about 1" tall. Leave a tenon on the bottom of the foot.',
+        'Sand the outside, then flip it into the chuck by the tenon.',
+        'Hollow the bowl to an even 3/8" wall, keeping the bottom of the bowl above the waist so the foot stays solid.',
+        'Reverse it on a jam chuck, turn away the tenon and hollow the underside of the foot slightly so it sits on its rim without rocking. Oil it.'],
+      rooms: ['turning', 'kitchen', 'living'],
+      asm: [['Bowl blank', 0, 0, 0, 'lathe', [[0, 0], [2, 0], [2, 0.3], [1.1, 0.9], [1.4, 1.2], [3, 1.9], [4.3, 3.1], [5, 5], [4.62, 5], [3.95, 3.2], [2.6, 2.1], [0, 1.7]]]]
+    },
+    {
+      id: 'turned-platter', cat: 'woodworking', name: 'Turned platter', size: '14" dia × 1 1/2" H', level: 'Intermediate', time: '1 afternoon', wood: 'cherry',
+      blurb: 'A wide, shallow serving platter with a low rim. Big diameter, little height: a lesson in controlling the gouge across a broad face.',
+      tools: ['Wood lathe with at least 14" swing (or an outboard turning setup)', '1/2" bowl gouge', 'Scraper', 'Faceplate and a chuck with large jaws', 'Straightedge', 'Full face shield'],
+      parts: [P('Platter blank', 1, 15, 15, 1.75, 'solid', false)],
+      hardware: ['Food-safe oil', 'Four #10 × 1" screws'],
+      steps: ['Pick a flat, dry blank: a platter shows every bit of warp. Cut it round and mount a faceplate on the top face.',
+        'Run the lathe slowly (big diameters are fast at the rim). Shape the underside with a 6" foot ring as a recess for the chuck to expand into.',
+        'Sand the underside, flip it into the chuck by the recess.',
+        'Turn the rim first, then the broad, shallow centre, checking it with a straightedge so there is no hump. Leave the centre about 1/2" thick.',
+        'Sand with a soft pad, oil it, and let it cure before food goes on.'],
+      rooms: ['turning', 'kitchen', 'gifts'],
+      asm: [['Platter blank', 0, 0, 0, 'lathe', [[0, 0], [3, 0], [3.2, 0.15], [6, 0.6], [7, 1.2], [7, 1.5], [6.6, 1.5], [6.2, 0.95], [0, 0.65]]]]
+    },
+    {
+      id: 'weed-pot', cat: 'woodworking', name: 'Weed pot', size: '2 1/2" dia × 6" H', level: 'Beginner', time: '1 hour', wood: 'walnut',
+      blurb: 'A small closed vase with a tiny opening for a few dried stems. Turned between centres from a branch or offcut, it is the easiest hollow form there is: you only drill the hole.',
+      tools: ['Wood lathe', 'Spindle roughing gouge and a spindle gouge', 'Parting tool', 'Drill chuck and a 3/8" bit', 'Safety glasses'],
+      parts: [P('Pot blank', 1, 7, 3, 3, 'solid', true)],
+      hardware: ['Wax or oil finish'],
+      steps: ['Mount the blank between centres and rough it round.',
+        'Shape a full, rounded body with a narrow neck at the top. Leave a short tenon at the bottom for the chuck.',
+        'Hold it in the chuck and drill a 3/8" hole 3" to 4" deep in the neck with a drill chuck in the tailstock.',
+        'Refine the lip around the hole, sand, finish, and part it off. Sand the bottom slightly concave so it stands steady.'],
+      rooms: ['turning', 'living', 'gifts'],
+      asm: [['Pot blank', 0, 0, 0, 'lathe', [[0, 0], [0.9, 0], [1.2, 0.4], [1.25, 2.4], [0.9, 4], [0.35, 5], [0.4, 5.6], [0.3, 5.8], [0.18, 5.8], [0.18, 2.6], [0, 2.6]]]]
+    },
+    {
+      id: 'bud-vase', cat: 'woodworking', name: 'Bud vase', size: '2" dia × 8" H', level: 'Beginner', time: '1 hour', wood: 'cherry',
+      blurb: 'A slim vase with a glass test-tube insert, so it can hold real water and a single stem. Spindle work with a drilled hole and a lot of elegance.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Drill chuck and a Forstner or long bit to suit the tube', 'Calipers', 'Safety glasses'],
+      parts: [P('Vase blank', 1, 9, 2.25, 2.25, 'solid', true)],
+      hardware: ['Glass test tube, about 3/4" × 6"', 'Wipe-on oil or friction polish'],
+      steps: ['Hold the blank in the chuck and support it with the tailstock while you rough it round.',
+        'Drill the hole for the test tube with the drill chuck in the tailstock, a little deeper than the tube so it sits below the rim.',
+        'Shape a slender body that swells near the base and necks in at the top, with a small bead under the lip.',
+        'Sand, finish, part it off and flatten the bottom. Drop in the glass tube.'],
+      rooms: ['turning', 'living', 'gifts'],
+      asm: [['Vase blank', 0, 0, 0, 'lathe', [[0, 0], [0.85, 0], [1, 0.4], [0.95, 2.5], [0.6, 5.5], [0.45, 7.2], [0.55, 7.5], [0.5, 8], [0.4, 8], [0.4, 1.8], [0, 1.8]]]]
+    },
+    {
+      id: 'lidded-jar', cat: 'woodworking', name: 'Turned lidded jar', size: '4" dia × 6" H', level: 'Intermediate', time: '1 afternoon', wood: 'maple',
+      blurb: 'A taller lidded container for tea, coffee beans or keepsakes, with a contrasting walnut lid and knob. The same skills as a small box, scaled up.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge, bowl gouge and a parting tool', 'Inside and outside calipers', 'Small round-nose scraper', 'Safety glasses'],
+      parts: [P('Jar body', 1, 5.5, 4.25, 4.25, 'solid', true), P('Lid', 1, 2, 4.25, 4.25, 'solid', true, 'walnut')],
+      hardware: ['Friction polish or wipe-on oil', 'Food-safe oil if it will hold food'],
+      steps: ['Rough both blanks round and turn a tenon on each.',
+        'Hollow the lid first, turning a recess that will fit over the body. Sand and finish the inside.',
+        'Hollow the body to about 1/4" walls with a spindle gouge and a scraper, then turn a lip on the rim, creeping up until the lid fits with a light pop.',
+        'Fit the lid on and shape the outsides together, then turn the knob.',
+        'Reverse each piece on a jam chuck to finish the bottoms.'],
+      rooms: ['turning', 'kitchen', 'gifts'],
+      asm: [['Jar body', 0, 0, 0, 'lathe', SHELL([[1.7, 0], [1.95, 0.3], [2, 3.5], [1.85, 4.6]], 0.25, 0.35)],
+        ['Lid', 0, 0, 4.6, 'lathe', SPIN([[1.95, 0], [1.95, 0.35], [1.6, 0.6], [0.5, 0.75], [0.55, 1], [0.35, 1.35], [0.1, 1.45]])]]
+    },
+    {
+      id: 'segmented-vase', cat: 'woodworking', name: 'Segmented vase', size: '6" dia × 9" H', level: 'Advanced', time: '2 weekends', wood: 'maple',
+      blurb: 'A tall segmented vase with a walnut and padauk pattern. Start from the Vase shape in the segmented turning designer to get your own cut list.',
+      tools: ['Wood lathe with 12" between the headstock and the tool rest', 'Segment sled or miter saw', 'Disc sander for flattening rings', 'Band clamps', 'Bowl gouge, hollowing tool and scraper', 'Full face shield'],
+      parts: [P('Base disc', 1, 4, 4, 0.75, 'solid', false), P('Maple segment strip', 4, 30, 1.25, 0.75, 'solid', true), P('Walnut segment strip', 3, 30, 1.25, 0.75, 'solid', true, 'walnut'), P('Padauk feature strip', 1, 24, 1, 0.75, 'solid', true, 'padauk')],
+      hardware: ['Titebond II', 'Band clamps', 'Waste block and faceplate', 'Wipe-on oil'],
+      steps: ['Open the Segmented turning designer, pick the Vase shape and set your pattern. It gives every ring\'s segment sizes and the strip lengths for this vase.',
+        'Mill the strips to an even thickness, cut and glue each ring, and flatten both faces.',
+        'Build the lower part (base up to the widest ring) on a faceplate and hollow it while you can still reach inside.',
+        'Glue the upper rings on as a separate stack, turn and hollow its inside, then glue it onto the lower half, lining up the pattern.',
+        'Turn the outside to one flowing line, finish hollowing through the neck, sand and oil.'],
+      rooms: ['turning', 'living', 'gifts'],
+      asm: [['Base disc', 0, 0, 0, 'lathe', [[0, 0], [1.75, 0], [2.1, 0.75], [0, 0.75]]],
+        ['Maple segment strip', 0, 0, 0.75, 'lathe', [[1.8, 0], [2.1, 0], [2.6, 1.5], [2.3, 1.5]]],
+        ['Walnut segment strip', 0, 0, 2.25, 'lathe', [[2.3, 0], [2.6, 0], [3, 1.5], [2.7, 1.5]]],
+        ['Padauk feature strip', 0, 0, 3.75, 'lathe', [[2.7, 0], [3, 0], [3, 0.75], [2.7, 0.75]]],
+        ['Maple segment strip', 0, 0, 4.5, 'lathe', [[2.7, 0], [3, 0], [2.6, 1.5], [2.3, 1.5]]],
+        ['Walnut segment strip', 0, 0, 6, 'lathe', [[2.3, 0], [2.6, 0], [1.9, 1.5], [1.6, 1.5]]],
+        ['Maple segment strip', 0, 0, 7.5, 'lathe', [[1.6, 0], [1.9, 0], [1.75, 1.5], [1.45, 1.5]]]]
+    },
+    // ---------- Wood turning, batch 2: kitchen ----------
+    {
+      id: 'salt-cellar', cat: 'woodworking', name: 'Salt cellar with lid', size: '3 1/2" dia × 3" H', level: 'Intermediate', time: '1 afternoon', wood: 'cherry',
+      blurb: 'A pinch-pot for salt by the stove, with a lid that swings or lifts off. Small, quick and useful every day.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a small bowl gouge', 'Parting tool and calipers', 'Safety glasses'],
+      parts: [P('Cellar blank', 1, 4.5, 3.75, 3.75, 'solid', true)],
+      hardware: ['Food-safe oil or beeswax'],
+      steps: ['Rough the blank round with a tenon on each end and part it into a body (about 2 1/4") and a lid.',
+        'Hollow the body to a rounded bottom with 1/4" walls, so your fingers can sweep out the last pinch of salt.',
+        'Turn the lid with a recess that fits over the rim, then a low dome and a small knob.',
+        'Sand, finish with food-safe oil only (no film finish inside a salt pot), and reverse to finish the bottoms.'],
+      rooms: ['turning', 'kitchen', 'gifts'],
+      asm: [['Cellar blank', 0, 0, 0, 'lathe', SHELL([[1.4, 0], [1.7, 0.4], [1.75, 2]], 0.25, 0.35)],
+        ['Cellar blank', 0, 0, 2.1, 'lathe', SPIN([[1.75, 0], [1.7, 0.3], [1.2, 0.6], [0.35, 0.7], [0.4, 0.9], [0.1, 1]])]]
+    },
+    {
+      id: 'spurtle-set', cat: 'woodworking', name: 'Spurtle and spatula set', size: '12" long', level: 'Beginner', time: '1 afternoon', wood: 'cherry',
+      blurb: 'The Scottish porridge stirrer and its flat-bladed cousin. Turn the handles round on the lathe, then shape the blades on the bandsaw and sander.',
+      tools: ['Wood lathe', 'Spindle roughing gouge and spindle gouge', 'Bandsaw', 'Belt or spindle sander', 'Safety glasses'],
+      parts: [P('Spurtle blank', 2, 13, 1.5, 1.25, 'solid', true)],
+      hardware: ['Food-safe oil'],
+      steps: ['Mount each blank between centres and turn the handle end round with a thistle-shaped knob or a simple bead.',
+        'For the classic spurtle, turn the whole length as a slender rod that thickens slightly toward the working end.',
+        'For the spatula, leave the working end square, then bandsaw it into a tapered blade 3/16" thick at the edge.',
+        'Shape and sand the blades smooth, raise the grain with a damp cloth, sand again and oil them well.'],
+      rooms: ['turning', 'kitchen', 'gifts'],
+      asm: [['Spurtle blank', 0, 0, 0, 'lathe', SPIN([[0.3, 0], [0.42, 1.5], [0.4, 8], [0.45, 10.5], [0.62, 11], [0.55, 11.5], [0.3, 12]])],
+        ['Spurtle blank', 3, 0, 0, 'lathe', SPIN([[0.62, 0], [0.62, 3.5], [0.38, 4.2], [0.36, 10.5], [0.5, 11.2], [0.25, 12]])]]
+    },
+    {
+      id: 'mortar-pestle', cat: 'woodworking', name: 'Mortar and pestle', size: '5" dia mortar, 7" pestle', level: 'Intermediate', time: '1 afternoon', wood: 'maple',
+      blurb: 'A heavy end-grain maple mortar and a matching pestle for crushing spices and garlic. Dense wood and thick walls make it last.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Bowl gouge and spindle gouge', 'Round-nose scraper', 'Calipers', 'Safety glasses'],
+      parts: [P('Mortar blank', 1, 4.5, 5.25, 5.25, 'solid', true), P('Pestle blank', 1, 7.5, 2, 2, 'solid', true)],
+      hardware: ['Food-safe mineral oil'],
+      steps: ['Use end grain for the mortar: it wears far better under the pestle. Rough it round and turn a tenon.',
+        'Hollow a rounded bowl with thick walls (at least 1/2") and a heavy bottom. Scrape the inside smooth to a continuous curve.',
+        'Turn the pestle between centres: a round, heavy end that matches the curve of the mortar, tapering to a comfortable handle.',
+        'Sand to 180 only (a little tooth helps grinding), oil both well and let them soak.'],
+      rooms: ['turning', 'kitchen', 'gifts'],
+      asm: [['Mortar blank', 0, 0, 0, 'lathe', SHELL([[2.2, 0], [2.5, 0.5], [2.5, 3], [2.35, 4]], 0.6, 1.2)],
+        ['Pestle blank', 4, 0, 0, 'lathe', SPIN([[0.4, 0], [0.9, 0.6], [0.95, 1.4], [0.55, 3], [0.5, 6], [0.4, 6.8], [0.2, 7]])]]
+    },
+    {
+      id: 'coffee-scoop', cat: 'woodworking', name: 'Coffee scoop', size: '2" scoop, 6" long', level: 'Beginner', time: '1 hour', wood: 'walnut',
+      blurb: 'A one-tablespoon coffee scoop turned from a single block: hollow the cup in the chuck, then shape the handle. Makes a great small gift with a bag of beans.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a small round scraper', 'Forstner bit and drill chuck', 'Sander', 'Safety glasses'],
+      parts: [P('Scoop blank', 1, 6.5, 2, 2, 'solid', true)],
+      hardware: ['Food-safe oil'],
+      steps: ['Hold the blank in the chuck by one end and turn the cup end round, about 1 3/4" across.',
+        'Hollow the cup with a Forstner bit and then a scraper to a rounded inside. A level tablespoon is about 1" deep at 1 1/2" across.',
+        'Shape the outside of the cup and the start of a slim handle, then reverse it between centres to finish the handle.',
+        'Sand, oil and part it off.'],
+      rooms: ['turning', 'kitchen', 'gifts'],
+      asm: [['Scoop blank', 0, 0, 0, 'lathe', SPIN([[0.25, 0], [0.32, 0.3], [0.28, 3.2], [0.4, 3.8], [0.85, 4.3], [0.9, 5.3], [0.85, 5.5], [0.7, 5.5], [0.7, 4.6], [0, 4.6]])]]
+    },
+    {
+      id: 'egg-cups', cat: 'woodworking', name: 'Egg cups', size: '2" dia × 2 1/2" H, pair', level: 'Beginner', time: '1 hour', wood: 'cherry',
+      blurb: 'A pair of footed egg cups for a soft-boiled breakfast. Fast, repeatable spindle work, and good practice at turning a matching pair.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Calipers', 'Round scraper', 'Safety glasses'],
+      parts: [P('Egg cup blank', 2, 3, 2.25, 2.25, 'solid', true)],
+      hardware: ['Food-safe oil'],
+      steps: ['Hold the blank in the chuck and turn it round.',
+        'Hollow the cup with a spindle gouge, checking against a real egg: about 1 1/2" across and 1 1/8" deep.',
+        'Shape the outside: a rounded cup, a narrow stem and a flared foot about 1 3/4" across.',
+        'Sand, oil and part it off. Make a story stick from the first so the second matches.'],
+      rooms: ['turning', 'kitchen'],
+      asm: [['Egg cup blank', 0, 0, 0, 'lathe', [[0, 0], [0.9, 0], [0.9, 0.2], [0.35, 0.6], [0.35, 0.9], [0.9, 1.4], [1, 2.4], [0.78, 2.4], [0.7, 1.35], [0, 1.25]]],
+        ['Egg cup blank', 2.6, 0, 0, 'lathe', [[0, 0], [0.9, 0], [0.9, 0.2], [0.35, 0.6], [0.35, 0.9], [0.9, 1.4], [1, 2.4], [0.78, 2.4], [0.7, 1.35], [0, 1.25]]]]
+    },
+    {
+      id: 'napkin-rings', cat: 'woodworking', name: 'Napkin rings', size: '2" dia × 1 1/2" wide, set of 4', level: 'Beginner', time: '1 afternoon', wood: 'walnut',
+      blurb: 'A set of four napkin rings turned from one long blank on a jam chuck. Add a bead or a burned line for decoration and you have a table set in an afternoon.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Forstner bit (1 1/2") and drill chuck', 'Spindle gouge and parting tool', 'A scrap jam chuck turned to fit the hole', 'Safety glasses'],
+      parts: [P('Ring blank', 1, 7, 2.25, 2.25, 'solid', true)],
+      hardware: ['Wipe-on oil or friction polish'],
+      steps: ['Hold the blank in the chuck and drill a 1 1/2" hole through it with the Forstner bit, backing out often to clear chips.',
+        'Turn a scrap jam chuck that the hole slides onto snugly.',
+        'Slide the blank onto the jam chuck and shape the outside, then mark and part it into four rings 1 1/2" wide.',
+        'Mount each ring on the jam chuck to clean up and round over both edges, then sand and finish.'],
+      rooms: ['turning', 'kitchen', 'gifts'],
+      asm: [0, 2.6, 5.2, 7.8].map(x => ['Ring blank', x, 0, 0, 'lathe', [[0.75, 0], [0.95, 0], [1.05, 0.2], [1.05, 1.3], [0.95, 1.5], [0.75, 1.5]]])
+    },
+    {
+      id: 'cake-stand', cat: 'woodworking', name: 'Cake stand', size: '11" dia × 5" H', level: 'Intermediate', time: '1 weekend', wood: 'maple',
+      blurb: 'A turned plate on a pedestal, joined with a tenon. Two separate turnings that come together into something people keep for decades.',
+      tools: ['Wood lathe with at least 12" swing', 'Bowl gouge and spindle gouge', 'Faceplate and 4-jaw chuck', 'Forstner bit for the tenon socket', 'Calipers', 'Full face shield'],
+      parts: [P('Plate blank', 1, 12, 12, 1.25, 'solid', false), P('Pedestal blank', 1, 4.5, 4.5, 4.5, 'solid', true)],
+      hardware: ['Wood glue or epoxy', 'Food-safe oil'],
+      steps: ['Turn the plate: flat top with a slight raised rim, and a recess underneath for the chuck that doubles as the socket for the pedestal.',
+        'Turn the pedestal between centres: a wide foot, a narrow waist with a bead, and a tenon on top sized to the plate\'s socket.',
+        'Hollow the underside of the foot slightly so it sits flat.',
+        'Glue the pedestal into the plate, checking the plate sits level, then oil the whole thing.'],
+      rooms: ['turning', 'kitchen', 'gifts'],
+      asm: [['Pedestal blank', 0, 0, 0, 'lathe', SPIN([[2.2, 0], [2.2, 0.3], [1.5, 0.7], [0.7, 1.4], [0.6, 2.5], [0.85, 2.8], [0.6, 3.1], [0.9, 3.75]])],
+        ['Plate blank', 0, 0, 3.75, 'lathe', [[0, 0], [5.5, 0], [5.5, 0.9], [5.2, 0.9], [5.1, 0.75], [0, 0.75]]]]
+    },
+    {
+      id: 'citrus-reamer', cat: 'woodworking', name: 'Citrus reamer', size: '1 1/2" dia × 6" long', level: 'Beginner', time: '1 hour', wood: 'maple',
+      blurb: 'A ribbed, pointed reamer for lemons and limes. Turn the cone and handle, then carve the flutes with a file or a V-tool.',
+      tools: ['Wood lathe', 'Spindle gouge and parting tool', 'Triangular file or V-gouge for the ribs', 'Safety glasses'],
+      parts: [P('Reamer blank', 1, 7, 1.75, 1.75, 'solid', true)],
+      hardware: ['Food-safe oil'],
+      steps: ['Turn the blank round between centres.',
+        'Shape a cone about 3" long from a 1 1/2" base to a rounded point, then a short neck and a 3" handle with a bead at the end.',
+        'With the lathe stopped and locked, file or carve six to eight V-grooves along the cone, turning the work a fixed amount between each.',
+        'Sand the ribs lightly, oil, and part it off.'],
+      rooms: ['turning', 'kitchen'],
+      asm: [['Reamer blank', 0, 0, 0, 'lathe', SPIN([[0.4, 0], [0.5, 0.4], [0.45, 2.6], [0.55, 2.8], [0.4, 3], [0.75, 3.2], [0.72, 3.6], [0.4, 5.4], [0.05, 6]])]]
+    },
+    {
+      id: 'meat-tenderizer', cat: 'woodworking', name: 'Meat tenderizer mallet', size: '3" head, 10" long', level: 'Beginner', time: '1 afternoon', wood: 'maple',
+      blurb: 'A round-headed kitchen mallet in hard maple. The flat face flattens chicken breasts; add cross-cut grooves on the other end to tenderize.',
+      tools: ['Wood lathe', 'Spindle roughing gouge and spindle gouge', 'Drill press with a 1" Forstner bit', 'Tablesaw (for the grooves)', 'Safety glasses'],
+      parts: [P('Head', 1, 4, 3.25, 3.25, 'solid', true), P('Handle', 1, 7.5, 1.25, 1.25, 'solid', true)],
+      hardware: ['Waterproof glue (Titebond III)', 'Food-safe oil'],
+      steps: ['Turn the head to a 3" cylinder with softly rounded edges and drill a 1" hole across its middle.',
+        'For a textured face, cut shallow crossing kerfs on one end with the tablesaw and a stop block.',
+        'Turn the handle with a 1" tenon to fit the head and a comfortable grip.',
+        'Glue the handle into the head, sand and oil well. Hand-wash only.'],
+      rooms: ['turning', 'kitchen'],
+      asm: [['Handle', 0, 0, 0, 'lathe', SPIN([[0.45, 0], [0.6, 0.3], [0.55, 3], [0.5, 6.5]])], ['Head', 0, 0, 6.5, 'lathe', SPIN([[1.3, 0], [1.5, 0.2], [1.5, 3.3], [1.3, 3.5]])]]
+    },
+    {
+      id: 'salt-pepper-shakers', cat: 'woodworking', name: 'Salt and pepper shakers', size: '2" dia × 4" H, pair', level: 'Intermediate', time: '1 afternoon', wood: 'walnut',
+      blurb: 'A matching pair of shakers with rubber stoppers in the base: walnut for pepper, maple for salt, or the same wood with a different number of holes.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Forstner bits (1 1/8" and the stopper size) and drill chuck', 'Spindle gouge and parting tool', 'Small drill bit (1/16") for the holes', 'Safety glasses'],
+      parts: [P('Shaker blank', 2, 4.5, 2.25, 2.25, 'solid', true)],
+      hardware: ['Two rubber stoppers (usually 1 1/8")', 'Food-safe oil'],
+      steps: ['Hold each blank in the chuck and drill the cavity from the bottom with a 1" bit, 3" deep, then open the mouth to fit the stopper.',
+        'Turn a jam chuck that fits the stopper hole, mount the shaker on it and shape the outside to match the pair.',
+        'Drill the shaker holes in the top: three for salt, five or more for pepper, with a 1/16" bit.',
+        'Sand, oil, and fit the stoppers.'],
+      rooms: ['turning', 'kitchen', 'gifts'],
+      asm: [['Shaker blank', 0, 0, 0, 'lathe', SPIN([[0.9, 0], [1, 0.3], [0.85, 1.8], [0.7, 2.6], [0.8, 3.3], [0.6, 3.8], [0.2, 4]])],
+        ['Shaker blank', 2.6, 0, 0, 'lathe', SPIN([[0.9, 0], [1, 0.3], [0.85, 1.8], [0.7, 2.6], [0.8, 3.3], [0.6, 3.8], [0.2, 4]])]]
+    },
+    // ---------- Wood turning, batch 2: pens & small gifts ----------
+    {
+      id: 'cigar-pen', cat: 'woodworking', name: 'Cigar pen', size: '5 1/2" long, chunky', level: 'Beginner', time: '1 hour', wood: 'walnut',
+      blurb: 'A fat, comfortable twist pen that shows off a nice blank much more than a slimline. Same process, bigger tubes and a weightier kit.',
+      tools: ['Wood lathe (a mini lathe is fine)', 'Pen mandrel and cigar bushings', 'Drill press, pen vise and the kit\'s drill bit (usually 27/64")', 'Barrel trimmer for the kit', 'Spindle gouge or carbide tool', 'Pen press or clamp', 'Safety glasses'],
+      parts: [P('Pen blank', 1, 5, 0.875, 0.875, 'solid', true)],
+      hardware: ['Cigar pen kit', 'Medium CA glue', 'CA finish or friction polish', 'Abrasives 150 to 600'],
+      steps: ['Cut the blank to the two tube lengths plus 1/16" each and mark across them to keep the grain matched.',
+        'Drill both pieces in a pen vise with the kit\'s bit, clearing chips often.',
+        'Glue the tubes in with CA and square the ends with the barrel trimmer.',
+        'Turn the barrels down to the cigar bushings, keeping a smooth curve across the centre band.',
+        'Sand, finish with CA and press the kit together in order.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Pen blank', 0, 0, 0, 'lathe', SPIN([[0.15, 0], [0.3, 0.3], [0.38, 1.5], [0.34, 2.6], [0.36, 2.75], [0.36, 4.6], [0.28, 5.2], [0.12, 5.5]])]]
+    },
+    {
+      id: 'bolt-action-pen', cat: 'woodworking', name: 'Bolt-action pen', size: '5 3/4" long', level: 'Beginner', time: '1 hour', wood: 'hickory',
+      blurb: 'The pen with a rifle bolt for a clicker, a favourite with hunters. One long tube and a forgiving shape make it a good second pen.',
+      tools: ['Wood lathe', 'Pen mandrel and the kit\'s bushings', 'Drill press, pen vise and the kit\'s bit', 'Barrel trimmer', 'Spindle gouge or carbide tool', 'Pen press', 'Safety glasses'],
+      parts: [P('Pen blank', 1, 5, 0.75, 0.75, 'solid', true)],
+      hardware: ['Bolt-action pen kit', 'CA glue', 'CA finish'],
+      steps: ['Cut the blank to the tube length plus 1/16" and drill it in a pen vise.',
+        'Glue in the tube, let it cure and trim the ends square to the tube.',
+        'Turn it to the bushings with a gentle swell for grip.',
+        'Finish with CA, then press on the tip and slide in the bolt mechanism following the kit instructions.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Pen blank', 0, 0, 0, 'lathe', SPIN([[0.12, 0], [0.26, 0.4], [0.34, 2], [0.3, 4.3], [0.24, 4.5], [0.24, 5.4], [0.12, 5.75]])]]
+    },
+    {
+      id: 'fountain-pen', cat: 'woodworking', name: 'Fountain pen', size: '5 1/2" capped', level: 'Intermediate', time: '1 afternoon', wood: 'padauk',
+      blurb: 'A capped fountain pen in a striking hardwood. The kit supplies the nib and converter; you turn a cap and barrel that fit precisely.',
+      tools: ['Wood lathe', 'Pen mandrel and the kit\'s bushings', 'Drill press, pen vise and the kit\'s two drill bits', 'Barrel trimmer', 'Spindle gouge or carbide tool', 'Pen press', 'Calipers', 'Safety glasses'],
+      parts: [P('Pen blank', 1, 5, 0.875, 0.875, 'solid', true)],
+      hardware: ['Fountain pen kit (Jr. Gentleman or similar)', 'CA glue', 'CA finish and micro-mesh', 'Bottle of ink'],
+      steps: ['Cut the cap and barrel pieces to their tube lengths and drill each with the bit the kit gives for it.',
+        'Glue in the tubes and trim the ends exactly square: a fountain pen cap must close cleanly.',
+        'Turn the cap and the barrel to their own bushings, checking with calipers that the line flows across the joint when capped.',
+        'Polish to a high gloss with CA and micro-mesh, press the parts together and fill the converter.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Pen blank', 0, 0, 0, 'lathe', SPIN([[0.15, 0], [0.3, 0.4], [0.34, 2.8], [0.38, 2.9], [0.4, 4.9], [0.3, 5.4], [0.15, 5.5]])]]
+    },
+    {
+      id: 'mechanical-pencil', cat: 'woodworking', name: 'Mechanical pencil', size: '5 1/2" long', level: 'Beginner', time: '1 hour', wood: 'cherry',
+      blurb: 'A click pencil for 0.7 mm leads, from a slimline-style kit. Make it with a matching pen for a desk set.',
+      tools: ['Wood lathe', 'Pen mandrel and pencil bushings', 'Drill press, pen vise and the kit\'s bit', 'Barrel trimmer', 'Spindle gouge or carbide tool', 'Pen press', 'Safety glasses'],
+      parts: [P('Pencil blank', 1, 5, 0.75, 0.75, 'solid', true)],
+      hardware: ['0.7 mm mechanical pencil kit', 'CA glue', 'Friction polish or CA', 'Spare leads and eraser'],
+      steps: ['Cut and drill the blank pieces for the kit\'s tubes.',
+        'Glue the tubes in and trim the ends square.',
+        'Turn to the bushings with a slim, even taper toward the tip.',
+        'Finish, then press in the lead mechanism and fit the clip and eraser cap.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Pencil blank', 0, 0, 0, 'lathe', SPIN([[0.05, 0], [0.12, 0.3], [0.24, 0.6], [0.3, 2.5], [0.27, 2.7], [0.29, 4.9], [0.2, 5.3], [0.12, 5.5]])]]
+    },
+    {
+      id: 'turned-keychain', cat: 'woodworking', name: 'Turned key chain', size: '3/4" dia × 2 1/2"', level: 'Beginner', time: '1 hour', wood: 'purpleheart',
+      blurb: 'A tiny turned fob on a split ring. Ten minutes each from pen-blank offcuts, so you can make a batch for stocking stuffers.',
+      tools: ['Wood lathe and a small chuck or pin jaws', 'Spindle gouge or a detail gouge', 'Parting tool', 'Drill for the screw eye', 'Safety glasses'],
+      parts: [P('Fob blank', 1, 3, 1, 1, 'solid', true)],
+      hardware: ['Key ring with a screw eye (key chain kit)', 'CA glue', 'Friction polish'],
+      steps: ['Hold the blank in the chuck and turn it round.',
+        'Shape a small barrel or acorn with a bead at each end.',
+        'Sand and polish on the lathe, then part it off and smooth the end.',
+        'Drill a small pilot hole in the end, glue in the screw eye with a drop of CA and add the ring.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Fob blank', 0, 0, 0, 'lathe', SPIN([[0.2, 0], [0.32, 0.25], [0.38, 1.2], [0.3, 1.9], [0.35, 2.1], [0.15, 2.4]])]]
+    },
+    {
+      id: 'turned-bottle-opener', cat: 'woodworking', name: 'Bottle opener with turned handle', size: '6" long', level: 'Beginner', time: '1 hour', wood: 'walnut',
+      blurb: 'A stainless opener insert in a turned hardwood handle. A fast pen-style kit, and the gift that actually gets used.',
+      tools: ['Wood lathe', 'Mandrel and the kit\'s bushings', 'Drill press, pen vise and the kit\'s bit', 'Barrel trimmer', 'Spindle gouge or carbide tool', 'Pen press', 'Safety glasses'],
+      parts: [P('Handle blank', 1, 4.5, 1, 1, 'solid', true)],
+      hardware: ['Bottle opener kit', 'Epoxy or CA glue', 'Wipe-on poly (it sees wet hands)'],
+      steps: ['Drill the blank for the kit\'s tube and glue the tube in.',
+        'Trim the ends square and mount it on the mandrel with the bushings.',
+        'Turn a comfortable handle that swells in the middle.',
+        'Finish with a durable coat and press the opener head and end cap in.'],
+      rooms: ['turning', 'kitchen', 'gifts'],
+      asm: [['Handle blank', 0, 0, 0, 'lathe', SPIN([[0.35, 0], [0.42, 0.3], [0.48, 2], [0.42, 3.8], [0.3, 4.2]])]]
+    },
+    {
+      id: 'letter-opener', cat: 'woodworking', name: 'Letter opener', size: '9" long', level: 'Beginner', time: '1 hour', wood: 'cherry',
+      blurb: 'Turn a round handle with beads, then saw and sand the blade from the same piece. A classic desk gift.',
+      tools: ['Wood lathe', 'Spindle gouge and skew', 'Bandsaw', 'Belt sander', 'Safety glasses'],
+      parts: [P('Opener blank', 1, 10, 1.25, 1, 'solid', true)],
+      hardware: ['Wipe-on oil or wax'],
+      steps: ['Mount the blank between centres and turn the handle end (about 4") round, with a bead at each end of the grip.',
+        'Leave the blade end square, part off the waste and take it off the lathe.',
+        'Draw the blade, cut it on the bandsaw, and taper both faces to a rounded edge on the belt sander. It should slit an envelope, not cut fingers.',
+        'Sand smooth and finish.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Opener blank', 0, 0, 0, 'lathe', SPIN([[0.05, 0], [0.18, 2], [0.28, 4.6], [0.5, 4.8], [0.4, 5], [0.45, 7.5], [0.55, 7.7], [0.45, 8.4], [0.2, 8.8]])]]
+    },
+    {
+      id: 'ring-box', cat: 'woodworking', name: 'Turned ring box', size: '2 1/2" dia × 2" H', level: 'Intermediate', time: '1 afternoon', wood: 'walnut',
+      blurb: 'A small lidded box with a slotted cushion to hold a ring. Make it for a proposal, an anniversary or a keepsake.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Small scraper', 'Calipers', 'Safety glasses'],
+      parts: [P('Box blank', 1, 3, 2.75, 2.75, 'solid', true)],
+      hardware: ['Ring cushion insert, or a strip of felt-covered foam', 'Friction polish'],
+      steps: ['Rough the blank round and part it into a body and a lid, grain lined up.',
+        'Hollow the lid and turn a recess to fit over the body.',
+        'Hollow the body to fit the cushion and turn the lip until the lid fits with a soft pop.',
+        'Shape the outsides together, polish everything, finish the bottoms on a jam chuck and fit the cushion.'],
+      rooms: ['turning', 'gifts', 'bedroom'],
+      asm: [['Box blank', 0, 0, 0, 'lathe', SHELL([[1.1, 0], [1.3, 0.2], [1.3, 1.2]], 0.2, 0.3)],
+        ['Box blank', 0, 0, 1.25, 'lathe', SPIN([[1.3, 0], [1.3, 0.35], [1.05, 0.65], [0.4, 0.75], [0.1, 0.8]])]]
+    },
+    {
+      id: 'needle-case', cat: 'woodworking', name: 'Needle case', size: '3/4" dia × 4" long', level: 'Beginner', time: '1 hour', wood: 'cherry',
+      blurb: 'A slim case with a push-on cap to keep sewing or embroidery needles safe. Good practice at fitting a tight cap.',
+      tools: ['Wood lathe and a small chuck', 'Drill chuck and a 1/4" bit', 'Spindle gouge and parting tool', 'Calipers', 'Safety glasses'],
+      parts: [P('Case blank', 1, 5, 1, 1, 'solid', true)],
+      hardware: ['Wax'],
+      steps: ['Hold the blank in the chuck, drill a 1/4" hole about 3" deep and turn the outside round.',
+        'Part off the cap piece and drill it to fit over a short spigot on the case.',
+        'Turn the spigot down until the cap fits snugly, then shape the outside of the case and cap together.',
+        'Sand, wax and part it off.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Case blank', 0, 0, 0, 'lathe', SPIN([[0.2, 0], [0.33, 0.2], [0.35, 2.9], [0.38, 3], [0.38, 3.8], [0.25, 4]])]]
+    },
+    {
+      id: 'turned-pendant', cat: 'woodworking', name: 'Turned pendant and earrings', size: '1 1/2" pendant, 3/4" earrings', level: 'Intermediate', time: '1 afternoon', wood: 'padauk',
+      blurb: 'Small discs and drops turned in the chuck, with a contrasting inlay ring if you like. Light, colourful jewellery from offcuts.',
+      tools: ['Wood lathe and a 4-jaw chuck with small jaws', 'Detail gouge and a small skew', 'Parting tool', 'Pin vise or tiny drill bit', 'Safety glasses'],
+      parts: [P('Jewellery blank', 1, 3, 1.75, 1.75, 'solid', true)],
+      hardware: ['Jewellery findings: bails, ear wires, jump rings', 'CA glue', 'CA finish or friction polish'],
+      steps: ['Hold the blank in the chuck and turn it round. Face the end and turn a shallow domed disc or a teardrop on the end.',
+        'Sand and polish the face, then part it off about 3/16" thick.',
+        'Glue a waste block to the back with CA to finish the back face, or sand it on a flat board.',
+        'Drill a tiny hole for the jump ring and attach the findings.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Jewellery blank', 0, 0, 0, 'lathe', SPIN([[0.7, 0], [0.75, 0.1], [0.6, 0.22], [0.25, 0.28]])],
+        ['Jewellery blank', 2, 0, 0, 'lathe', SPIN([[0.05, 0], [0.3, 0.3], [0.35, 0.6], [0.15, 0.9], [0.05, 1]])]]
+    },
+    // ---------- Wood turning, batch 2: Christmas & decor ----------
+    {
+      id: 'ball-ornament', cat: 'woodworking', name: 'Turned ball ornament', size: '2 1/2" ball with finials', level: 'Intermediate', time: '1 afternoon', wood: 'maple',
+      blurb: 'A light, round Christmas ornament with short finials top and bottom. Turn the ball between centres and the finials in the chuck.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and skew', 'Parting tool', 'Drill chuck and a 1/4" bit', 'Safety glasses'],
+      parts: [P('Ball', 1, 3, 2.75, 2.75, 'solid', true), P('Finial', 2, 2.5, 0.75, 0.75, 'solid', true, 'walnut')],
+      hardware: ['Small brass screw eye', 'Ribbon', 'Glue', 'Friction polish'],
+      steps: ['Turn the blank between centres into a cylinder, mark the centre line, and shape a sphere, working from the centre line out to each end.',
+        'Drill a 1/4" hole at each pole with the ball held in the chuck or a cup chuck.',
+        'Turn the two finials in the chuck with 1/4" tenons: a short knob on top and a longer drop below.',
+        'Polish all the pieces, glue them together and add the screw eye and a ribbon.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Finial', 0, 0, 0, 'lathe', SPIN([[0.05, 0], [0.2, 0.5], [0.3, 1], [0.25, 1.4], [0.35, 1.6]])],
+        ['Ball', 0, 0, 1.6, 'lathe', SPIN([[0.35, 0], [0.9, 0.25], [1.2, 0.8], [1.25, 1.25], [1.2, 1.7], [0.9, 2.25], [0.35, 2.5]])],
+        ['Finial', 0, 0, 4.1, 'lathe', SPIN([[0.3, 0], [0.22, 0.2], [0.28, 0.4], [0.12, 0.7], [0.06, 0.8]])]]
+    },
+    {
+      id: 'birdhouse-ornament', cat: 'woodworking', name: 'Birdhouse ornament', size: '1 3/4" dia × 3 1/2" H', level: 'Intermediate', time: '1 afternoon', wood: 'cherry',
+      blurb: 'A tiny turned birdhouse with a contrasting roof and a perch. A favourite tree ornament and a charming small-turning project.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Forstner bit (1/2") for the entrance', 'Pin vise for the perch', 'Safety glasses'],
+      parts: [P('House', 1, 2.5, 1.75, 1.75, 'solid', true), P('Roof', 1, 1.5, 2, 2, 'solid', true, 'walnut')],
+      hardware: ['A short piece of 1/16" brass or wood for the perch', 'Small screw eye', 'Glue', 'Friction polish'],
+      steps: ['Turn the house round with a small rounded bottom finial and a tenon at the top for the roof.',
+        'Drill the entrance hole with the lathe stopped, and a tiny hole below it for the perch.',
+        'Turn the roof as a low cone with a recess underneath to fit the house tenon and a small point on top.',
+        'Glue up, insert the perch, add the screw eye and polish.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['House', 0, 0, 0, 'lathe', SPIN([[0.05, 0], [0.25, 0.3], [0.5, 0.5], [0.8, 0.7], [0.85, 2.2]])],
+        ['Roof', 0, 0, 2.2, 'lathe', SPIN([[1, 0], [1, 0.15], [0.3, 0.9], [0.15, 1.1], [0.05, 1.3]])]]
+    },
+    {
+      id: 'turned-snowman', cat: 'woodworking', name: 'Turned snowman', size: '2 1/2" dia × 6" H', level: 'Beginner', time: '1 hour', wood: 'maple',
+      blurb: 'Three stacked balls and a walnut top hat, all from one blank. Add a painted carrot nose and a scrap of fabric for a scarf.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Calipers', 'Safety glasses'],
+      parts: [P('Snowman blank', 1, 6, 2.75, 2.75, 'solid', true), P('Hat', 1, 2, 1.5, 1.5, 'solid', true, 'walnut')],
+      hardware: ['Orange paint or a dowel tip for the nose', 'Black paint pen for eyes and buttons', 'Fabric scrap', 'Glue'],
+      steps: ['Turn the blank round and mark three balls getting smaller toward the top: about 2 1/2", 2" and 1 1/2".',
+        'Shape the balls with deep V-cuts between them, leaving enough wood at each neck to stay strong.',
+        'Turn a small top hat from walnut with a brim and a recess to sit on the head.',
+        'Sand, glue the hat on, and add a nose, eyes and a scarf.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Snowman blank', 0, 0, 0, 'lathe', SPIN([[0.8, 0], [1.2, 0.5], [1.25, 1.2], [0.9, 2], [0.5, 2.3], [1, 2.8], [0.95, 3.6], [0.4, 4], [0.75, 4.4], [0.7, 5], [0.45, 5.3]])],
+        ['Hat', 0, 0, 5.3, 'lathe', SPIN([[0.75, 0], [0.75, 0.1], [0.45, 0.15], [0.45, 0.9]])]]
+    },
+    {
+      id: 'turned-trees', cat: 'woodworking', name: 'Turned Christmas tree set', size: '4", 6" and 8" tall', level: 'Beginner', time: '1 afternoon', wood: 'pine',
+      blurb: 'A trio of stylised trees with stepped cones and turned trunks. Quick, forgiving, and they look great on a mantel or in a window.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle roughing gouge and spindle gouge', 'Parting tool', 'Safety glasses'],
+      parts: [P('Tree blank', 3, 8.5, 3, 3, 'solid', true)],
+      hardware: ['Wax, or white paint for a frosted look'],
+      steps: ['Rough each blank round and hold it in the chuck with the tailstock up.',
+        'Mark three or four tiers and cut a V under each to make the stepped branches, with each tier smaller toward the top.',
+        'Turn a short trunk and a flat base at the bottom.',
+        'Sand, finish, part off and sand the base flat so it stands.'],
+      rooms: ['turning', 'gifts', 'living'],
+      asm: [['Tree blank', 0, 0, 0, 'lathe', SPIN([[0.4, 0], [0.4, 0.8], [1.4, 1], [0.6, 3], [1.1, 3.1], [0.45, 5], [0.8, 5.1], [0.05, 8]])],
+        ['Tree blank', 3.5, 0, 0, 'lathe', SPIN([[0.35, 0], [0.35, 0.6], [1.1, 0.8], [0.45, 2.4], [0.8, 2.5], [0.05, 6]])],
+        ['Tree blank', 6.4, 0, 0, 'lathe', SPIN([[0.3, 0], [0.3, 0.5], [0.85, 0.65], [0.35, 1.9], [0.6, 2], [0.05, 4]])]]
+    },
+    {
+      id: 'turned-candle-cups', cat: 'woodworking', name: 'Tea light holders', size: '3" dia × 2" H, set of 3', level: 'Beginner', time: '1 afternoon', wood: 'walnut',
+      blurb: 'Chunky turned holders sized for metal-cup tea lights. A great use for short, thick offcuts, and a set of three makes a nice gift.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Forstner bit (1 9/16") and drill chuck', 'Spindle gouge and parting tool', 'Safety glasses'],
+      parts: [P('Holder blank', 3, 2.25, 3.25, 3.25, 'solid', true)],
+      hardware: ['Tea lights in metal cups', 'Felt pads', 'Wipe-on oil'],
+      steps: ['Hold each blank in the chuck and drill a 1 9/16" recess, 5/8" deep, for the tea light.',
+        'Shape the outside: a soft round or a cylinder with a bead, the same profile on all three or graduated heights.',
+        'Sand, finish, part off and add felt pads.',
+        'Only use tea lights in their metal cups, never leave them burning unattended, and keep the flame clear of the wood.'],
+      rooms: ['turning', 'gifts', 'living'],
+      asm: [0, 3.6, 7.2].map((x, i) => ['Holder blank', x, 0, 0, 'lathe', [[0, 0], [1.4, 0], [1.5, 0.4], [1.45, 1.4 + i * 0.3], [1.2, 1.6 + i * 0.3], [0.8, 1.6 + i * 0.3], [0.8, 1 + i * 0.3], [0, 1 + i * 0.3]]])
+    },
+    {
+      id: 'finial-ornament', cat: 'woodworking', name: 'Hollow globe ornament', size: '2 3/4" globe, 7" overall', level: 'Advanced', time: '1 weekend', wood: 'maple',
+      blurb: 'The classic turner\'s ornament: a thin, hollowed globe that weighs almost nothing, with delicate walnut finials. The ultimate finesse project.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a small skew', 'Small bent hollowing tool or a dental pick-style hook', 'Drill chuck and a 3/8" bit', 'Calipers', 'Safety glasses'],
+      parts: [P('Globe', 1, 3.25, 3, 3, 'solid', true), P('Finial', 2, 4.5, 0.75, 0.75, 'solid', true, 'walnut')],
+      hardware: ['Small brass screw eye', 'Glue', 'Friction polish'],
+      steps: ['Turn the globe between centres to a sphere about 2 3/4" across, and drill a 3/8" hole through the poles.',
+        'Hold it in the chuck by one pole and hollow it through the hole with a small bent tool, to a wall about 1/8". Go slowly and blow out the chips often.',
+        'Turn a long, slender bottom finial (about 3 1/2") and a short top finial (about 1 1/2") in the chuck, supporting the thin ends with your fingers behind the work.',
+        'Polish everything, glue the finials in and add a screw eye.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Finial', 0, 0, 0, 'lathe', SPIN([[0, 0], [0.06, 0.4], [0.14, 1.6], [0.22, 2.6], [0.3, 3.2], [0.35, 3.5]])],
+        ['Globe', 0, 0, 3.5, 'lathe', SPIN([[0.35, 0], [1, 0.35], [1.35, 1.3], [1.3, 1.9], [0.95, 2.5], [0.35, 2.75]])],
+        ['Finial', 0, 0, 6.25, 'lathe', SPIN([[0.3, 0], [0.22, 0.25], [0.28, 0.5], [0.12, 1.1], [0.04, 1.4]])]]
+    },
+    {
+      id: 'turned-angel', cat: 'woodworking', name: 'Turned angel', size: '2" dia × 4 1/2" H', level: 'Intermediate', time: '1 afternoon', wood: 'maple',
+      blurb: 'A turned bell-shaped gown with a round head, finished with laser-cut or bandsawn wings. A tree-topper or a shelf decoration.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Bandsaw, scroll saw or laser for the wings', 'Safety glasses'],
+      parts: [P('Angel body', 1, 4.5, 2.25, 2.25, 'solid', true), P('Head', 1, 1.25, 1, 1, 'solid', true, 'cherry'), P('Wings', 1, 3, 2, 0.125, 'solid', true)],
+      hardware: ['Gold wire for a halo', 'Glue', 'Friction polish or white paint'],
+      steps: ['Turn the body as a flared bell: wide at the hem, narrowing to a small neck with a tenon on top. Hollow the hem slightly so it stands.',
+        'Turn the head as a small ball with a hole underneath for the tenon.',
+        'Cut the wings from thin stock (a laser engraver can add feather lines) and glue them into a shallow kerf in the back.',
+        'Glue on the head and add a twisted wire halo.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Angel body', 0, 0, 0, 'lathe', SPIN([[1, 0], [0.95, 0.4], [0.7, 1.5], [0.45, 2.8], [0.3, 3.3]])],
+        ['Head', 0, 0, 3.3, 'lathe', SPIN([[0.2, 0], [0.42, 0.2], [0.48, 0.5], [0.4, 0.8], [0.15, 0.95]])],
+        ['Wings', -1.1, -0.1, 1.6, 2.2, 0.12, 1.8]]
+    },
+    {
+      id: 'turned-bell', cat: 'woodworking', name: 'Turned bell ornament', size: '2" dia × 3" H', level: 'Intermediate', time: '1 afternoon', wood: 'cherry',
+      blurb: 'A hollow wooden bell with a contrasting clapper that actually rings (softly). Hollowing a bell shape teaches thin-wall control.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a small round scraper', 'Parting tool', 'Drill and a small bit', 'Safety glasses'],
+      parts: [P('Bell blank', 1, 3, 2.25, 2.25, 'solid', true), P('Clapper', 1, 1.5, 0.5, 0.5, 'solid', true, 'walnut')],
+      hardware: ['Thin cord', 'Small screw eye', 'Friction polish'],
+      steps: ['Hold the blank in the chuck and hollow the inside of the bell first, to a wall about 3/16", flaring out at the mouth.',
+        'Shape the outside to follow the inside, with a small handle knob on top.',
+        'Turn a small ball clapper and hang it on a cord through a hole in the top.',
+        'Polish, add a screw eye and a ribbon.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Bell blank', 0, 0, 0, 'lathe', [[0.8, 0], [1, 0], [0.95, 0.3], [0.7, 1.2], [0.55, 2], [0.4, 2.2], [0.25, 2.5], [0.3, 2.8], [0, 2.9], [0, 2.1], [0.35, 1.9], [0.5, 1.15], [0.75, 0.25]]],
+        ['Clapper', 0, 0, 0.2, 'lathe', SPIN([[0.05, 0], [0.18, 0.1], [0.2, 0.25], [0.05, 0.4]])]]
+    },
+    // ---------- Wood turning, batch 2: shop ----------
+    {
+      id: 'turning-tool-handle', cat: 'woodworking', name: 'Long turning tool handle', size: '1 3/8" dia × 14" long', level: 'Beginner', time: '1 afternoon', wood: 'ash',
+      blurb: 'A long, heavy handle for an unhandled bowl gouge or scraper, with a ferrule and a drilled socket. Length and weight behind the tool make turning calmer and safer.',
+      tools: ['Wood lathe and a drill chuck', 'Spindle roughing gouge and spindle gouge', 'Drill bit to fit the tool shank', 'Calipers', 'Safety glasses'],
+      parts: [P('Handle blank', 1, 15, 1.75, 1.75, 'solid', true)],
+      hardware: ['Copper or brass ferrule (a 1" pipe coupling works)', 'Epoxy', 'Boiled linseed oil'],
+      steps: ['Drill the socket for the tool shank in one end, about 2" deep, with the blank in the chuck.',
+        'Mount it between a cone centre in the socket and the drive centre, and turn it round.',
+        'Size a tenon at the socket end for a tight ferrule, then shape a long handle that thickens toward the back and ends in a rounded butt.',
+        'Oil it, press on the ferrule and epoxy the tool in, with the flute lined up the way you like it.'],
+      rooms: ['turning', 'shop'],
+      asm: [['Handle blank', 0, 0, 0, 'lathe', SPIN([[0.5, 0], [0.55, 0.9], [0.6, 1], [0.65, 6], [0.75, 11], [0.7, 13.3], [0.4, 14]])]]
+    },
+    {
+      id: 'file-handle-set', cat: 'woodworking', name: 'File handle set', size: '4 1/2" handles, set of 3', level: 'Beginner', time: '1 afternoon', wood: 'cherry',
+      blurb: 'Three matching handles for your files and rasps, each with a ferrule so the tang cannot split the wood. A bare file tang is a hand injury waiting to happen.',
+      tools: ['Wood lathe and a drill chuck', 'Spindle gouge and parting tool', 'Drill bits sized to each tang', 'Calipers', 'Safety glasses'],
+      parts: [P('Handle blank', 3, 5, 1.25, 1.25, 'solid', true)],
+      hardware: ['Three ferrules (copper pipe or brass)', 'Boiled linseed oil'],
+      steps: ['Drill a stepped hole in each blank for its file tang: a bigger bit shallow, a smaller one deeper, so the tapered tang seats tightly.',
+        'Turn each handle between centres with a tenon for the ferrule and a pear-shaped grip.',
+        'Use a story stick so all three match.',
+        'Oil them, press on the ferrules and tap the files in with a mallet on the handle end.'],
+      rooms: ['turning', 'shop'],
+      asm: [0, 1.6, 3.2].map(x => ['Handle blank', x, 0, 0, 'lathe', SPIN([[0.32, 0], [0.38, 0.5], [0.42, 0.6], [0.55, 2.5], [0.5, 4], [0.25, 4.5]])])
+    },
+    {
+      id: 'scratch-awl', cat: 'woodworking', name: 'Scratch awl', size: '6" overall', level: 'Beginner', time: '1 hour', wood: 'walnut',
+      blurb: 'A marking awl with a turned handle and a hardened steel point you grind from a nail or a drill rod. You will reach for it every day.',
+      tools: ['Wood lathe and a drill chuck', 'Spindle gouge and parting tool', 'Bench grinder for the point', 'Safety glasses'],
+      parts: [P('Handle blank', 1, 4.5, 1.25, 1.25, 'solid', true)],
+      hardware: ['3" of 1/8" drill rod or a large nail', 'Small ferrule', 'Epoxy', 'Oil'],
+      steps: ['Drill a 1/8" hole 1 1/4" deep in one end of the blank.',
+        'Turn a mushroom-shaped handle that fills your palm, with a tenon for the ferrule at the drilled end.',
+        'Grind a long, smooth point on the rod and harden it if you used drill rod.',
+        'Oil the handle, fit the ferrule and epoxy the point in.'],
+      rooms: ['turning', 'shop'],
+      asm: [['Handle blank', 0, 0, 0, 'lathe', SPIN([[0.25, 0], [0.3, 0.5], [0.45, 1.5], [0.6, 3], [0.55, 3.7], [0.2, 4]])]]
+    },
+    {
+      id: 'jam-chuck', cat: 'woodworking', name: 'Jam chuck set', size: '3", 5" and 7" chucks', level: 'Beginner', time: '1 afternoon', wood: 'poplar',
+      blurb: 'Turned wooden chucks that hold a bowl or box by friction so you can finish its bottom. Cheap, quick, and every turner needs a few.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Bowl gouge and parting tool', 'Calipers', 'Safety glasses'],
+      parts: [P('Jam chuck blank', 3, 8, 8, 2.5, 'solid', false)],
+      hardware: ['Paper towel (for a gentler grip)', 'Tailstock with a live centre'],
+      steps: ['Turn a tenon on each blank so it can be held in your scroll chuck.',
+        'Turn a slightly tapered spigot or recess on the face, sized to the rims you finish most.',
+        'Keep them: each time you need a new size, turn a step a little smaller on an existing chuck.',
+        'Always bring up the tailstock while using a jam chuck, and take light cuts.'],
+      rooms: ['turning', 'shop'],
+      asm: [['Jam chuck blank', 0, 0, 0, 'lathe', [[0, 0], [1.25, 0], [1.25, 0.6], [3.5, 0.7], [3.5, 1.6], [3.25, 1.6], [3.25, 2.2], [0, 2.2]]],
+        ['Jam chuck blank', 8, 0, 0, 'lathe', [[0, 0], [1.25, 0], [1.25, 0.6], [2.5, 0.7], [2.5, 1.6], [2.3, 2.1], [0, 2.1]]]]
+    },
+    {
+      id: 'drawer-knobs', cat: 'woodworking', name: 'Turned drawer knobs', size: '1 1/4" dia, set of 8', level: 'Beginner', time: '1 afternoon', wood: 'cherry',
+      blurb: 'Matching mushroom knobs for a dresser or cabinet, each with a tenon for a glued hole or a threaded insert for a screw.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Calipers and a story stick', 'Drill for the mounting hole', 'Safety glasses'],
+      parts: [P('Knob blank', 1, 12, 1.5, 1.5, 'solid', true)],
+      hardware: ['8 threaded inserts and machine screws, or glue', 'Wipe-on oil'],
+      steps: ['Turn the long blank round and size a 3/8" tenon for the first knob at the tailstock end.',
+        'Shape a domed knob and a narrow neck, checking against a story stick, then part it off and repeat along the blank.',
+        'Drill each tenon for a threaded insert, or plan to glue the tenons into 3/8" holes.',
+        'Finish and fit them to the drawers.'],
+      rooms: ['turning', 'shop', 'bedroom'],
+      asm: [0, 1.6, 3.2, 4.8].map(x => ['Knob blank', x, 0, 0, 'lathe', SPIN([[0.19, 0], [0.19, 0.4], [0.3, 0.45], [0.35, 0.6], [0.62, 0.85], [0.6, 1.05], [0.3, 1.2]])])
+    },
+    {
+      id: 'turned-legs', cat: 'woodworking', name: 'Turned table legs', size: '2 1/4" square top, 28" long, set of 4', level: 'Intermediate', time: '1 weekend', wood: 'maple',
+      blurb: 'Four matching legs with square pommels at the top for the aprons and a turned taper below. Use them for a side table, bench or bed.',
+      tools: ['Wood lathe with at least 30" between centres', 'Spindle roughing gouge, spindle gouge, skew and parting tool', 'Calipers and a story stick', 'Steady rest for long, thin legs', 'Safety glasses'],
+      parts: [P('Leg blank', 4, 29, 2.25, 2.25, 'solid', true)],
+      hardware: ['Pencil, square and a story stick', 'Finish to match the table'],
+      steps: ['Mill the four blanks dead square and mark the pommel (square part) length, usually 5" to cover the apron.',
+        'Mount between centres, and cut the shoulder at the bottom of the pommel with a skew point or a parting tool before roughing, so the corners do not chip.',
+        'Rough the rest round and transfer the beads, coves and taper from a story stick, sizing each with the parting tool and calipers.',
+        'Shape each leg the same way, using a steady rest if the taper chatters. Sand while turning and cut the mortises in the pommels after.'],
+      rooms: ['turning', 'shop', 'living'],
+      asm: [[0, 0], [4, 0], [0, 4], [4, 4]].flatMap(([x, y]) => [['Leg blank', x + 1.125, y + 1.125, 0, 'lathe', SPIN([[0.55, 0], [0.75, 0.8], [0.6, 1.2], [0.85, 12], [1.05, 20], [0.85, 21.5], [1.1, 22.5], [1.1, 23]])], ['Leg blank', x, y, 23, 2.25, 2.25, 5]])
+    },
+    // ---------- Wood turning, batch 2: toys & games ----------
+    {
+      id: 'yo-yo', cat: 'woodworking', name: 'Wooden yo-yo', size: '2 1/4" dia', level: 'Beginner', time: '1 hour', wood: 'maple',
+      blurb: 'Two turned halves on a dowel axle, with a gap just right for the string. Balanced halves make it sleep; a wobbly one only goes up and down.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Drill chuck and a 1/4" bit', 'Calipers', 'Safety glasses'],
+      parts: [P('Yo-yo half', 2, 1.25, 2.5, 2.5, 'solid', true), P('Axle', 1, 1, 0.25, 0.25, 'solid', true)],
+      hardware: ['1/4" hardwood dowel', 'Cotton yo-yo string', 'Glue', 'Toy-safe finish: beeswax'],
+      steps: ['Hold one blank in the chuck, face it flat and drill a 1/4" hole 3/8" deep in the centre.',
+        'Turn the outside a gentle dome and the inside face flat with a slight recess near the rim. Turn the second half to match exactly.',
+        'Glue the axle into both halves with a 1/8" gap between them (a business card stack makes a good spacer).',
+        'Wax it, add a string with a slip loop around the axle, and test the balance.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Yo-yo half', 0, 0, 0, 'lathe', SPIN([[0.3, 0], [0.9, 0.12], [1.15, 0.35], [1.12, 0.55]])], ['Axle', 0, 0, 0.55, 'lathe', SPIN([[0.12, 0], [0.12, 0.12]])],
+        ['Yo-yo half', 0, 0, 0.67, 'lathe', [[0, 0], [1.12, 0], [1.15, 0.2], [0.9, 0.43], [0.3, 0.55], [0, 0.55]]]]
+    },
+    {
+      id: 'ring-toss', cat: 'woodworking', name: 'Ring toss game', size: '10" base, 12" peg', level: 'Beginner', time: '1 afternoon', wood: 'pine',
+      blurb: 'A turned peg on a round base with five rope or wooden rings. A backyard and party game that small kids can actually win.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle roughing gouge and spindle gouge', 'Bowl gouge for the base', 'Forstner bit for the peg socket', 'Safety glasses'],
+      parts: [P('Base', 1, 10.5, 10.5, 1.5, 'solid', false), P('Peg', 1, 13, 1.75, 1.75, 'solid', true, 'maple'), P('Ring', 5, 6, 6, 0.75, 'solid', false, 'walnut')],
+      hardware: ['Glue', 'Toy-safe finish or paint', 'Rope for rings, if not wooden'],
+      steps: ['Turn the base round with a rounded edge and a centred socket for the peg.',
+        'Turn the peg between centres: a tenon to fit the base, a long slight taper, and a ball on top.',
+        'Turn each ring from a flat blank in the chuck, parting through from the face to release a ring about 5" across with a rounded section.',
+        'Glue the peg into the base, and paint or wax everything.'],
+      rooms: ['turning', 'gifts', 'outdoor'],
+      asm: [['Base', 0, 0, 0, 'lathe', SPIN([[5, 0], [5.2, 0.4], [5, 1.2], [4.6, 1.4]])], ['Peg', 0, 0, 1.4, 'lathe', SPIN([[0.55, 0], [0.5, 10], [0.75, 10.5], [0.75, 11], [0.3, 11.5]])],
+        ['Ring', 0, 0, 1.4, 'lathe', [[2.1, 0], [2.6, 0], [2.6, 0.5], [2.1, 0.5]]], ['Ring', 0, 0, 1.95, 'lathe', [[2.1, 0], [2.6, 0], [2.6, 0.5], [2.1, 0.5]]]]
+    },
+    {
+      id: 'stacking-toy', cat: 'woodworking', name: 'Stacking ring toy', size: '5" base, 8" tall', level: 'Beginner', time: '1 afternoon', wood: 'maple',
+      blurb: 'The classic baby toy: graduated rings on a peg, getting smaller toward the top. Big, rounded parts with nothing small enough to swallow.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and bowl gouge', 'Forstner bits for the ring holes', 'Parting tool', 'Safety glasses'],
+      parts: [P('Base', 1, 5.5, 5.5, 1.25, 'solid', false), P('Peg', 1, 7.5, 1.25, 1.25, 'solid', true), P('Ring', 5, 4.5, 4.5, 1, 'solid', false, 'cherry')],
+      hardware: ['Glue', 'Toy-safe finish: beeswax or food-safe oil, or toy-safe paint'],
+      steps: ['Turn the base as a thick, rounded disc with a socket for the peg.',
+        'Turn the peg with a rounded top and a tenon for the base, 1" thick so the rings slide freely.',
+        'Drill each ring 1 1/8" through, mount it on a jam chuck and round it like a doughnut, each about 1/2" smaller than the one below.',
+        'Sand everything very smooth, glue the peg in, and finish with a toy-safe finish. Every part must be too big to fit in a toilet-paper tube.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Base', 0, 0, 0, 'lathe', SPIN([[2.4, 0], [2.6, 0.4], [2.5, 0.9], [2.1, 1.1]])], ['Peg', 0, 0, 1.1, 'lathe', SPIN([[0.5, 0], [0.5, 6.2], [0.4, 6.6], [0.15, 6.8]])],
+        ...[2.2, 1.95, 1.7, 1.45, 1.2].map((r, i) => ['Ring', 0, 0, 1.1 + i * 1, 'lathe', [[0.58, 0], [r - 0.2, 0], [r, 0.25], [r, 0.7], [r - 0.2, 0.95], [0.58, 0.95]]])]
+    },
+    {
+      id: 'dreidel', cat: 'woodworking', name: 'Dreidel', size: '1 1/2" across, 2 1/2" tall', level: 'Beginner', time: '1 hour', wood: 'maple',
+      blurb: 'A turned dreidel with a square body, a pointed base and a spinning stem. Turn the round parts, then flatten four sides and burn or paint the letters.',
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Disc sander or sanding block', 'Wood burner or paint pen', 'Safety glasses'],
+      parts: [P('Dreidel blank', 1, 3.5, 1.75, 1.75, 'solid', true)],
+      hardware: ['Toy-safe finish', 'Paint pen or wood burner'],
+      steps: ['Turn the blank round, then shape the stem on top and a pointed bottom, leaving a cylinder in the middle as the body.',
+        'Part it off, then sand four flat faces on the body on the disc sander, keeping them equal so it spins true.',
+        'Burn or paint the four Hebrew letters nun, gimel, hey and shin on the faces.',
+        'Finish with wax or oil.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Dreidel blank', 0, 0, 0, 'lathe', SPIN([[0.02, 0], [0.7, 0.7], [0.75, 0.8], [0.75, 1.7], [0.2, 1.8], [0.15, 2.4], [0.1, 2.5]])]]
+    },
+    {
+      id: 'baby-rattle', cat: 'woodworking', name: 'Captive ring rattle', size: '5" long', level: 'Intermediate', time: '1 afternoon', wood: 'maple',
+      blurb: 'A one-piece rattle with two free-spinning rings turned from the handle itself. Hard maple and a toy-safe oil, with nothing that can come apart.',
+      tools: ['Wood lathe', 'Spindle gouge and skew', 'Captive ring tools (a left and right pair)', 'Parting tool', 'Safety glasses'],
+      parts: [P('Rattle blank', 1, 6, 2, 2, 'solid', true)],
+      hardware: ['Food-safe oil or beeswax only'],
+      steps: ['Use a close-grained hardwood like maple, cherry or beech: never a wood that splinters or a toxic exotic.',
+        'Turn the blank round between centres and shape a ball at each end with a slim handle between, leaving two thick beads where the rings will be.',
+        'Shape the outside of each bead round, then cut it free from the handle with the captive ring tools from both sides. Sand the rings while they are still held.',
+        'Sand the handle smooth with the rings pushed aside, part off, round the ends and finish with food-safe oil. Check every part is far too big to choke on.'],
+      rooms: ['turning', 'gifts'],
+      asm: [['Rattle blank', 0, 0, 0, 'lathe', SPIN([[0.3, 0], [0.8, 0.3], [0.95, 0.8], [0.6, 1.4], [0.35, 1.7], [0.35, 3.6], [0.55, 3.9], [0.85, 4.4], [0.7, 4.9], [0.2, 5.1]])],
+        ['Rattle blank', 0, 0, 2, 'lathe', [[0.4, 0], [0.75, 0], [0.8, 0.25], [0.75, 0.5], [0.4, 0.5]]], ['Rattle blank', 0, 0, 2.8, 'lathe', [[0.4, 0], [0.75, 0], [0.8, 0.25], [0.75, 0.5], [0.4, 0.5]]]]
+    },
   ];
 
   const CATS = [['all', 'All'], ['furniture', 'Furniture'], ['woodworking', 'Woodworking'], ['jigs', 'Jigs'], ['workbenches', 'Benches & shop furniture']];
@@ -5829,11 +6487,11 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
   ];
 
   // Subcategories within each room: room -> [[id, name, [plan ids]]]
-  const SUBS = {"turning": [["vessels", "Bowls & boxes", ["turned-bowl", "segmented-bowl", "lidded-box"]], ["kitchen-turn", "Kitchen turnings", ["rolling-pin", "pepper-mill", "honey-dipper", "bottle-stopper"]], ["small-gifts", "Pens, tops & small gifts", ["slimline-pen", "spinning-top", "turned-ornament", "candlestick"]], ["shop-turn", "Shop handles & mallets", ["turned-mallet", "tool-handle"]]], "living": [["tables", "Tables", ["shaker-table", "coffee-table", "tv-console", "dining-table", "sofa-table"]], ["seating", "Benches & seating", ["farmhouse-bench", "bed-bench", "entry-bench"]], ["shelves", "Shelves & storage", ["bookshelf", "floating-shelves", "wine-rack", "picture-ledge", "hanging-shelf", "blanket-ladder", "shoe-rack", "vinyl-stand", "coat-rack", "key-holder", "plant-stand", "succulent-box"]], ["wall", "Frames & wall decor", ["picture-frame", "mirror-frame", "wall-clock", "word-sign", "shadow-box", "photo-block"]], ["accents", "Candles & accents", ["lantern", "candle-box", "tealight-holder", "bookends", "coaster-set"]], ["games", "Games", ["chess-board", "cribbage-board", "tic-tac-toe"]], ["hobby", "Desks & hobby", ["fly-tying-desk", "writing-desk", "monitor-stand"]]], "bedroom": [["beds", "Beds & headboards", ["platform-bed", "headboard", "bed-bench"]], ["dressers", "Dressers & nightstands", ["nightstand", "dresser", "underbed-drawer", "shaker-table", "writing-desk"]], ["storage", "Shelves & storage", ["bookshelf", "floating-shelves", "coat-rack", "hanging-shelf", "blanket-ladder", "shoe-rack", "toy-box", "step-stool"]], ["jewelry", "Jewelry & valet", ["keepsake-box", "valet-tray", "jewelry-box", "necklace-hanger", "watch-stand", "headphone-stand"]], ["decor", "Mirrors & decor", ["mirror-frame", "growth-chart"]]], "kitchen": [["boards", "Cutting & serving boards", ["edge-grain-board", "end-grain-board", "serving-tray", "charcuterie-board", "lazy-susan", "trivet"]], ["racks", "Racks & holders", ["spice-rack", "wine-rack", "knife-strip", "pot-rack", "plate-rack", "paper-towel-holder", "knife-block", "utensil-holder", "cookbook-stand", "bottle-opener", "wine-caddy"]], ["organizers", "Boxes & organizers", ["bread-box", "recipe-box", "cutlery-tray", "baking-sheet-divider", "coffee-bar-shelf", "floating-shelves", "candle-box"]], ["furniture", "Islands, tables & stools", ["farmhouse-bench", "kitchen-island", "rolling-pantry", "step-stool", "butcher-block-table", "counter-stool", "dining-table", "outdoor-work-table"]], ["extras", "Herbs, pets & extras", ["tiered-planter", "wall-clock", "pet-feeder"]]], "gifts": [["kitchen-gifts", "Cutting boards & kitchen gifts", ["edge-grain-board", "end-grain-board", "serving-tray", "charcuterie-board", "spice-rack", "wine-rack", "knife-strip", "bread-box", "coffee-bar-shelf", "plate-rack", "paper-towel-holder", "bottle-opener", "recipe-box", "knife-block", "cookbook-stand", "utensil-holder", "lazy-susan", "trivet", "wine-caddy"]], ["boxes", "Boxes & keepsakes", ["keepsake-box", "jewelry-box", "valet-tray", "desk-organizer", "candle-box", "bath-tray", "tool-tote"]], ["laser-cnc", "Laser & CNC gifts", ["coaster-set", "house-sign", "word-sign", "ornament-set", "tealight-holder", "photo-block", "dice-tower"]], ["games", "Games & toys", ["chess-board", "cribbage-board", "tic-tac-toe", "tumbling-tower", "toy-truck", "toy-box", "cornhole-boards"]], ["decor", "Home decor", ["picture-frame", "mirror-frame", "wall-clock", "lantern", "bookends", "shadow-box", "picture-ledge", "hanging-shelf", "key-holder", "phone-stand", "headphone-stand", "necklace-hanger", "watch-stand", "growth-chart", "blanket-ladder"]], ["garden", "Garden & birds", ["planter-box", "birdhouse", "trellis-planter", "tall-planter", "succulent-box", "plant-stand", "bird-feeder", "bat-house", "planter-bench", "pet-feeder"]], ["fly-tier", "For fly tiers", ["fly-tying-station", "fly-tying-desk", "fly-tool-caddy", "thread-rack", "fly-travel-box"]]], "jigs": [["table-saw", "Table saw jigs", ["crosscut-sled", "tapering-jig", "spline-jig", "table-saw-safety", "box-joint-jig", "straight-line-sled", "tenon-jig", "dado-jig", "thin-rip-jig", "panel-sled", "zero-clearance-insert", "push-sticks", "featherboard"]], ["router", "Router jigs", ["router-sled", "circle-jig", "mortise-jig", "hinge-jig", "router-edge-guide", "juice-groove-jig", "slab-leveling-jig"]], ["drilling", "Drilling jigs", ["drill-press-table", "dowel-jig", "hardware-jig", "shelf-pin-jig", "drawer-front-jig", "pocket-hole-station", "angle-drill-guide"]], ["other-saws", "Bandsaw, miter saw & planer", ["bandsaw-circle-jig", "resaw-fence", "flip-stop", "planer-sled", "saw-guide"]], ["hand", "Hand tools & clamping", ["shooting-board", "clamping-squares", "bench-hook", "clamping-cauls", "sanding-blocks", "marking-gauge", "mallet"]]], "shop": [["benches", "Workbenches & work tables", ["2x4-bench", "assembly-table", "laminated-bench", "rolling-work-table", "folding-wall-table", "knockdown-table", "torsion-box-table", "storage-island", "outdoor-work-table"]], ["stations", "Tool stations", ["router-table", "miter-saw-station", "outfeed-table", "sharpening-station", "planer-stand", "drill-press-stand", "sawhorses"]], ["carts", "Carts", ["tool-cart", "plywood-cart", "shop-vac-cart"]], ["storage", "Shop storage & walls", ["wall-cabinet", "lumber-rack", "clamp-rack", "router-bit-tray", "french-cleat-wall", "scrap-bin", "pegboard-wall", "sandpaper-organizer", "charging-station", "garden-tool-rack", "tool-tote"]]], "outdoor": [["seating", "Seating & tables", ["garden-bench", "patio-table", "outdoor-coffee-table", "porch-swing", "patio-side-table", "adirondack-chair", "picnic-table", "planter-bench"]], ["planters", "Planters & garden", ["planter-box", "raised-bed", "trellis-planter", "window-box", "tall-planter", "tiered-planter", "elevated-planter", "garden-arbor"]], ["birds", "Birds & wildlife", ["birdhouse", "bird-feeder", "bat-house"]], ["yard", "Yard storage", ["firewood-rack", "deck-box", "compost-bin", "garden-tool-rack", "trash-enclosure"]], ["work", "Work & potting", ["sawhorses", "potting-bench", "outdoor-work-table"]], ["games", "Games & signs", ["cornhole-boards", "house-sign", "lantern", "wine-caddy"]]]};
+  const SUBS = {"turning": [["vessels", "Bowls & vessels", ["turned-bowl", "segmented-bowl", "lidded-box", "natural-edge-bowl", "nesting-bowls", "footed-bowl", "turned-platter", "weed-pot", "bud-vase", "lidded-jar", "segmented-vase"]], ["kitchen-turn", "Kitchen", ["rolling-pin", "pepper-mill", "honey-dipper", "bottle-stopper", "salt-cellar", "spurtle-set", "mortar-pestle", "coffee-scoop", "egg-cups", "napkin-rings", "cake-stand", "citrus-reamer", "meat-tenderizer", "salt-pepper-shakers"]], ["pens", "Pens & small gifts", ["slimline-pen", "cigar-pen", "bolt-action-pen", "fountain-pen", "mechanical-pencil", "turned-keychain", "turned-bottle-opener", "letter-opener", "ring-box", "needle-case", "turned-pendant", "candlestick"]], ["xmas", "Christmas & decor", ["turned-ornament", "ball-ornament", "birdhouse-ornament", "finial-ornament", "turned-snowman", "turned-trees", "turned-angel", "turned-bell", "turned-candle-cups"]], ["shop-turn", "Shop & tools", ["turned-mallet", "tool-handle", "turning-tool-handle", "file-handle-set", "scratch-awl", "jam-chuck", "drawer-knobs", "turned-legs"]], ["toys", "Toys & games", ["spinning-top", "yo-yo", "ring-toss", "stacking-toy", "dreidel", "baby-rattle"]]], "living": [["tables", "Tables", ["shaker-table", "coffee-table", "tv-console", "dining-table", "sofa-table"]], ["seating", "Benches & seating", ["farmhouse-bench", "bed-bench", "entry-bench"]], ["shelves", "Shelves & storage", ["bookshelf", "floating-shelves", "wine-rack", "picture-ledge", "hanging-shelf", "blanket-ladder", "shoe-rack", "vinyl-stand", "coat-rack", "key-holder", "plant-stand", "succulent-box"]], ["wall", "Frames & wall decor", ["picture-frame", "mirror-frame", "wall-clock", "word-sign", "shadow-box", "photo-block"]], ["accents", "Candles & accents", ["lantern", "candle-box", "tealight-holder", "bookends", "coaster-set"]], ["games", "Games", ["chess-board", "cribbage-board", "tic-tac-toe"]], ["hobby", "Desks & hobby", ["fly-tying-desk", "writing-desk", "monitor-stand"]]], "bedroom": [["beds", "Beds & headboards", ["platform-bed", "headboard", "bed-bench"]], ["dressers", "Dressers & nightstands", ["nightstand", "dresser", "underbed-drawer", "shaker-table", "writing-desk"]], ["storage", "Shelves & storage", ["bookshelf", "floating-shelves", "coat-rack", "hanging-shelf", "blanket-ladder", "shoe-rack", "toy-box", "step-stool"]], ["jewelry", "Jewelry & valet", ["keepsake-box", "valet-tray", "jewelry-box", "necklace-hanger", "watch-stand", "headphone-stand"]], ["decor", "Mirrors & decor", ["mirror-frame", "growth-chart"]]], "kitchen": [["boards", "Cutting & serving boards", ["edge-grain-board", "end-grain-board", "serving-tray", "charcuterie-board", "lazy-susan", "trivet"]], ["racks", "Racks & holders", ["spice-rack", "wine-rack", "knife-strip", "pot-rack", "plate-rack", "paper-towel-holder", "knife-block", "utensil-holder", "cookbook-stand", "bottle-opener", "wine-caddy"]], ["organizers", "Boxes & organizers", ["bread-box", "recipe-box", "cutlery-tray", "baking-sheet-divider", "coffee-bar-shelf", "floating-shelves", "candle-box"]], ["furniture", "Islands, tables & stools", ["farmhouse-bench", "kitchen-island", "rolling-pantry", "step-stool", "butcher-block-table", "counter-stool", "dining-table", "outdoor-work-table"]], ["extras", "Herbs, pets & extras", ["tiered-planter", "wall-clock", "pet-feeder"]]], "gifts": [["kitchen-gifts", "Cutting boards & kitchen gifts", ["edge-grain-board", "end-grain-board", "serving-tray", "charcuterie-board", "spice-rack", "wine-rack", "knife-strip", "bread-box", "coffee-bar-shelf", "plate-rack", "paper-towel-holder", "bottle-opener", "recipe-box", "knife-block", "cookbook-stand", "utensil-holder", "lazy-susan", "trivet", "wine-caddy"]], ["boxes", "Boxes & keepsakes", ["keepsake-box", "jewelry-box", "valet-tray", "desk-organizer", "candle-box", "bath-tray", "tool-tote"]], ["laser-cnc", "Laser & CNC gifts", ["coaster-set", "house-sign", "word-sign", "ornament-set", "tealight-holder", "photo-block", "dice-tower"]], ["games", "Games & toys", ["chess-board", "cribbage-board", "tic-tac-toe", "tumbling-tower", "toy-truck", "toy-box", "cornhole-boards"]], ["decor", "Home decor", ["picture-frame", "mirror-frame", "wall-clock", "lantern", "bookends", "shadow-box", "picture-ledge", "hanging-shelf", "key-holder", "phone-stand", "headphone-stand", "necklace-hanger", "watch-stand", "growth-chart", "blanket-ladder"]], ["garden", "Garden & birds", ["planter-box", "birdhouse", "trellis-planter", "tall-planter", "succulent-box", "plant-stand", "bird-feeder", "bat-house", "planter-bench", "pet-feeder"]], ["fly-tier", "For fly tiers", ["fly-tying-station", "fly-tying-desk", "fly-tool-caddy", "thread-rack", "fly-travel-box"]]], "jigs": [["table-saw", "Table saw jigs", ["crosscut-sled", "tapering-jig", "spline-jig", "table-saw-safety", "box-joint-jig", "straight-line-sled", "tenon-jig", "dado-jig", "thin-rip-jig", "panel-sled", "zero-clearance-insert", "push-sticks", "featherboard"]], ["router", "Router jigs", ["router-sled", "circle-jig", "mortise-jig", "hinge-jig", "router-edge-guide", "juice-groove-jig", "slab-leveling-jig"]], ["drilling", "Drilling jigs", ["drill-press-table", "dowel-jig", "hardware-jig", "shelf-pin-jig", "drawer-front-jig", "pocket-hole-station", "angle-drill-guide"]], ["other-saws", "Bandsaw, miter saw & planer", ["bandsaw-circle-jig", "resaw-fence", "flip-stop", "planer-sled", "saw-guide"]], ["hand", "Hand tools & clamping", ["shooting-board", "clamping-squares", "bench-hook", "clamping-cauls", "sanding-blocks", "marking-gauge", "mallet"]]], "shop": [["benches", "Workbenches & work tables", ["2x4-bench", "assembly-table", "laminated-bench", "rolling-work-table", "folding-wall-table", "knockdown-table", "torsion-box-table", "storage-island", "outdoor-work-table"]], ["stations", "Tool stations", ["router-table", "miter-saw-station", "outfeed-table", "sharpening-station", "planer-stand", "drill-press-stand", "sawhorses"]], ["carts", "Carts", ["tool-cart", "plywood-cart", "shop-vac-cart"]], ["storage", "Shop storage & walls", ["wall-cabinet", "lumber-rack", "clamp-rack", "router-bit-tray", "french-cleat-wall", "scrap-bin", "pegboard-wall", "sandpaper-organizer", "charging-station", "garden-tool-rack", "tool-tote"]]], "outdoor": [["seating", "Seating & tables", ["garden-bench", "patio-table", "outdoor-coffee-table", "porch-swing", "patio-side-table", "adirondack-chair", "picnic-table", "planter-bench"]], ["planters", "Planters & garden", ["planter-box", "raised-bed", "trellis-planter", "window-box", "tall-planter", "tiered-planter", "elevated-planter", "garden-arbor"]], ["birds", "Birds & wildlife", ["birdhouse", "bird-feeder", "bat-house"]], ["yard", "Yard storage", ["firewood-rack", "deck-box", "compost-bin", "garden-tool-rack", "trash-enclosure"]], ["work", "Work & potting", ["sawhorses", "potting-bench", "outdoor-work-table"]], ["games", "Games & signs", ["cornhole-boards", "house-sign", "lantern", "wine-caddy"]]]};
 
   // Finish recipes, and which one suits each plan
   const FINISHES = [{"id": "food-safe-oil", "name": "Food-safe oil and board butter", "for": "Cutting boards, serving boards and butcher block", "look": "Natural, low sheen, deepens the colour a little", "need": ["Food-grade mineral oil", "Board butter (mineral oil and beeswax)", "Clean lint-free rags", "220-grit sandpaper"], "steps": ["Sand to 220 grit and blow or vacuum off the dust.", "Wipe the board with a damp cloth to raise the grain, let it dry, then sand lightly with 220 again.", "Flood the surface with mineral oil, end grain too, and let it soak for about 20 minutes.", "Wipe off everything that has not soaked in.", "Repeat once a day until the wood stops drinking it: usually 3 or 4 days for end grain.", "Rub in a coat of board butter and buff it off. Re-oil whenever the board looks dry."], "time": "Usable the next day; re-oil about once a month", "safety": "Use food-grade mineral oil, not vegetable oil, which can go rancid. Hand-wash boards; never soak them or put them in the dishwasher."}, {"id": "walnut-oil-wax", "name": "Walnut with oil and wax", "for": "Walnut furniture, boxes and decor", "look": "Deep, warm brown with a soft satin sheen", "need": ["Danish oil or a tung-oil finish", "Paste wax", "Lint-free rags", "0000 steel wool or a white abrasive pad"], "steps": ["Sand to 180, then 220. Walnut darkens with the first coat, so check for scratches under a raking light first.", "Wipe on a generous coat of oil and keep the surface wet for about 15 minutes.", "Wipe off all the excess so nothing sits on top.", "Let it dry overnight, rub lightly with 0000 steel wool or a white pad, and add a second coat. A third coat on tops.", "After the last coat has dried a few days, apply paste wax and buff it to a sheen."], "time": "Dry to the touch overnight; full cure takes a couple of weeks", "safety": "Rags soaked in oil finishes can catch fire on their own as they dry. Lay them flat outside to dry, or seal them in a metal can full of water."}, {"id": "maple-clear", "name": "Maple kept pale", "for": "Maple furniture, desks and shelves", "look": "Clear and light: keeps maple from turning yellow", "need": ["Water-based polyurethane (satin)", "A synthetic-bristle brush or foam pad", "320-grit sandpaper", "Tack cloth"], "steps": ["Sand to 220. Maple shows swirl marks, so hand-sand the last grit with the grain.", "Remove all dust with a vacuum and a tack cloth.", "Brush on a thin coat of water-based poly with long strokes. Do not over-brush.", "When dry (about 2 hours), sand lightly with 320 and remove the dust.", "Apply two more thin coats the same way. Use four on a desk or table top."], "time": "Recoat in about 2 hours; gentle use after a day, full cure in about a week", "safety": "Work with good airflow and follow the can for dry and cure times."}, {"id": "cherry-natural", "name": "Cherry, no stain", "for": "Cherry furniture and boxes", "look": "Rich colour that darkens naturally to a deep red-brown in sunlight", "need": ["Boiled linseed oil (or Danish oil)", "Wipe-on polyurethane (satin)", "Lint-free rags", "320-grit sandpaper"], "steps": ["Sand to 220. Skip stain: cherry blotches, and it darkens beautifully on its own.", "Wipe on a thin coat of boiled linseed oil to bring out the figure, then wipe it all off.", "Let it dry for a full day.", "Wipe on three thin coats of wipe-on poly, sanding lightly with 320 between coats.", "Put the piece in indirect sunlight for a few days to speed up the darkening evenly."], "time": "Oil dries overnight; poly recoats in a few hours", "safety": "Linseed-oil rags can self-heat and catch fire. Dry them flat outside or seal them in a metal can of water."}, {"id": "white-oak-hardwax", "name": "White oak with hardwax oil", "for": "White oak tables, benches and shelves", "look": "Natural, matte, close to raw wood", "need": ["A hardwax oil made for furniture", "A white abrasive pad or applicator", "Lint-free rags"], "steps": ["Sand to 150 or 180 (hardwax oils soak in better than on very fine sanding; check your product).", "Vacuum all the dust out of the open grain.", "Apply a thin coat with the pad, working it into the grain.", "Wipe off every bit of excess within the time on the can.", "Add a second coat on table tops and anything that gets wet."], "time": "Light use after a day or two; full cure in about one to three weeks, depending on the product", "safety": "Treat the rags like any oil finish: dry them flat outside or keep them in a sealed metal can with water."}, {"id": "pine-no-blotch", "name": "Stained pine without blotches", "for": "Pine furniture, benches and shelves", "look": "Even colour with no dark patches", "need": ["Pre-stain wood conditioner or a 1-lb cut of dewaxed shellac", "Gel stain", "Oil-based or water-based polyurethane", "Rags and a brush"], "steps": ["Sand to 180. Going finer makes pine take stain unevenly.", "Apply the conditioner (or a thin shellac washcoat) and let it dry as the can says.", "Wipe on gel stain, wait a few minutes, and wipe off the excess with the grain.", "Test the stain on a scrap from the same board first.", "Let it dry, then apply two or three coats of polyurethane, sanding lightly between coats."], "time": "About a day for conditioner and stain; follow the can for poly recoat times", "safety": "Work with good airflow, and treat stain-soaked rags as a fire risk."}, {"id": "plywood-shop", "name": "Tough shop finish for plywood", "for": "Baltic birch shop furniture, cabinets and carts", "look": "Clear satin that wipes clean and resists glue drips", "need": ["Wipe-on or water-based polyurethane", "Foam brush or rag", "220-grit sandpaper"], "steps": ["Ease all edges and sand faces to 180 or 220. Do not sand through the thin face veneer.", "Seal the plywood edges with an extra coat; they soak up more finish.", "Apply two coats of poly, sanding lightly between them.", "Add a third coat to work surfaces; glue pops off a finished top."], "time": "Ready for light shop use the next day", "safety": "Wear a dust mask when sanding plywood."}, {"id": "cedar-outdoor", "name": "Cedar outdoors", "for": "Cedar planters, benches, birdhouses and outdoor furniture", "look": "Warm cedar colour, or leave it to weather silver-grey", "need": ["Penetrating exterior oil or semi-transparent stain (UV protection)", "A brush or pump sprayer", "Rags"], "steps": ["Build with exterior screws and glue rated for outdoor use.", "Make sure the wood is clean and dry, then apply the exterior oil generously.", "Back-brush to work it in, and wipe off any puddles after 15 to 20 minutes.", "Leave the inside of planters and the inside of bird and bat houses bare.", "Re-coat every one to two years, or when water stops beading.", "Or skip the finish entirely: cedar weathers to a silver grey and still lasts outdoors."], "time": "Dry in about a day; avoid rain for 24 to 48 hours", "safety": "Do not put finish inside birdhouses, bat houses or edible-plant planters. Oil-soaked rags can self-heat: dry them flat outside."}, {"id": "outdoor-spar", "name": "Outdoor furniture with spar urethane", "for": "Outdoor tables and seating in pine or hardwood", "look": "Clear gloss or satin with strong weather protection", "need": ["Spar (marine) urethane with UV blockers", "A natural-bristle brush", "220-grit sandpaper"], "steps": ["Sand to 180 and remove all dust.", "Thin the first coat about 10% (check the can) so it soaks in.", "Apply at least three more full coats, sanding lightly between them.", "Pay extra attention to end grain and the feet, where water soaks in.", "Inspect every spring and add a fresh coat where it looks dull."], "time": "Recoat time per the can (often overnight); a few days before outdoor use", "safety": "Use in a ventilated space and keep away from flames. Treat rags as a fire risk."}, {"id": "mdf-paint", "name": "Painted MDF", "for": "MDF jigs, signs and painted projects", "look": "Smooth painted finish with no fuzzy edges", "need": ["Shellac-based primer (or thinned wood glue for the edges)", "Paint", "220 and 320-grit sandpaper", "Dust mask"], "steps": ["Seal the cut edges first: they soak up paint and go fuzzy. Two coats of shellac-based primer on the edges.", "Sand the edges smooth with 220.", "Prime the whole piece and sand lightly with 320 when dry.", "Paint two thin coats.", "Add a clear topcoat on anything that gets handled a lot."], "time": "Primer dries in about an hour; paint per the can", "safety": "Always wear a dust mask when sanding or cutting MDF."}, {"id": "shellac-quick", "name": "Quick shellac finish for small gifts", "for": "Boxes, frames, ornaments and small indoor gifts", "look": "Warm glow with a hand-rubbed sheen", "need": ["Dewaxed shellac (about a 2-lb cut)", "A pad made from cotton cloth", "Paste wax", "0000 steel wool"], "steps": ["Sand to 220.", "Wipe or pad on a thin coat. Shellac dries in minutes.", "Add four to six thin coats, scuffing lightly with 0000 steel wool every couple of coats.", "Let it dry for a day, then rub on paste wax and buff."], "time": "Dries in minutes; handle the next day", "safety": "Not for cutting boards, coasters or anything that sees water, alcohol or heat: those spot shellac."}, {"id": "laser-engraved", "name": "Laser-engraved pieces", "for": "Coasters, signs, ornaments and engraved gifts", "look": "Crisp engraving with no smoke stains", "need": ["Masking tape or transfer tape (optional, applied before engraving)", "A soft brush and a damp cloth", "Wipe-on polyurethane, or spray lacquer for signs and ornaments"], "steps": ["Run a test engrave on a scrap of the same wood first.", "Mask the surface before engraving if your wood scorches easily, then peel the mask off afterwards.", "Clean smoke residue with a soft brush and a barely damp cloth, or sand lightly with 320.", "Coasters: three coats of wipe-on poly for ring resistance. Signs and ornaments: two or three light coats of spray lacquer.", "Let coasters cure for a week before using them with hot drinks."], "time": "Usable the next day; full cure in about a week", "safety": "Keep the laser's exhaust running while engraving and while the smoke clears. Never leave a laser running unattended."}, {"id": "toy-safe", "name": "Finish for toys and games", "for": "Toy trucks, game pieces, blocks and toy boxes", "look": "Natural and smooth", "need": ["Food-grade mineral oil and beeswax, or a finish labelled safe for toys once cured", "Lint-free rags"], "steps": ["Round every edge and sand to 220 so there are no splinters.", "Wipe on mineral oil, let it soak in, and wipe off the excess.", "Buff in a thin coat of beeswax.", "If you use any other finish, let it cure fully (often a few weeks) before the toy is played with."], "time": "Ready the next day with oil and wax", "safety": "Check that small parts are too big to be a choking hazard for young children, and avoid finishes not meant for toys."}];
-  const FIN_FOOD = ["turned-bowl", "segmented-bowl", "rolling-pin", "honey-dipper", "pepper-mill", "butcher-block-table", "charcuterie-board", "edge-grain-board", "end-grain-board", "knife-block", "lazy-susan", "serving-tray", "trivet"], FIN_TOYS = ["spinning-top", "chess-board", "cribbage-board", "dice-tower", "tic-tac-toe", "toy-box", "toy-truck", "tumbling-tower"], FIN_LASER = ["coaster-set", "ornament-set", "word-sign", "house-sign", "photo-block", "tealight-holder"];
+  const FIN_FOOD = ["salt-cellar", "spurtle-set", "mortar-pestle", "coffee-scoop", "egg-cups", "cake-stand", "citrus-reamer", "meat-tenderizer", "salt-pepper-shakers", "nesting-bowls", "footed-bowl", "turned-platter", "lidded-jar", "baby-rattle", "turned-bowl", "segmented-bowl", "rolling-pin", "honey-dipper", "pepper-mill", "butcher-block-table", "charcuterie-board", "edge-grain-board", "end-grain-board", "knife-block", "lazy-susan", "serving-tray", "trivet"], FIN_TOYS = ["yo-yo", "ring-toss", "stacking-toy", "dreidel", "spinning-top", "chess-board", "cribbage-board", "dice-tower", "tic-tac-toe", "toy-box", "toy-truck", "tumbling-tower"], FIN_LASER = ["coaster-set", "ornament-set", "word-sign", "house-sign", "photo-block", "tealight-holder"];
   const finishFor = p => { const id = FIN_FOOD.includes(p.id) ? 'food-safe-oil' : FIN_TOYS.includes(p.id) ? 'toy-safe' : FIN_LASER.includes(p.id) ? 'laser-engraved'
     : p.wood === 'cedar' ? 'cedar-outdoor' : p.rooms.includes('outdoor') ? 'outdoor-spar' : p.wood === 'mdf' ? 'mdf-paint' : p.wood === 'birchply' ? 'plywood-shop'
     : ({ walnut: 'walnut-oil-wax', maple: 'maple-clear', cherry: 'cherry-natural', whiteoak: 'white-oak-hardwax', pine: 'pine-no-blotch' })[p.wood] || 'shellac-quick';
@@ -5842,7 +6500,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
 
   // Seasonal collections, shown first on the app home and the website. from/to are MM-DD, inclusive; the first match wins.
   const SEASONS = [
-    { id: 'gifts', from: '11-15', to: '12-24', title: 'Last-minute gift builds', sub: 'Handmade gifts you can finish in a weekend or less', ids: ['charcuterie-board', 'edge-grain-board', 'turned-ornament', 'slimline-pen', 'coaster-set', 'valet-tray', 'cribbage-board', 'dice-tower', 'knife-strip', 'serving-tray', 'keepsake-box', 'tumbling-tower', 'toy-truck', 'phone-stand', 'ornament-set', 'photo-block', 'watch-stand', 'bottle-opener'] },
+    { id: 'gifts', from: '11-15', to: '12-24', title: 'Last-minute gift builds', sub: 'Handmade gifts you can finish in a weekend or less', ids: ['charcuterie-board', 'edge-grain-board', 'turned-ornament', 'ball-ornament', 'birdhouse-ornament', 'turned-snowman', 'slimline-pen', 'coaster-set', 'valet-tray', 'cribbage-board', 'dice-tower', 'knife-strip', 'serving-tray', 'keepsake-box', 'tumbling-tower', 'toy-truck', 'phone-stand', 'ornament-set', 'photo-block', 'watch-stand', 'bottle-opener'] },
     { id: 'winter', from: '12-25', to: '02-28', title: 'Winter shop projects', sub: 'Too cold to build outside? Make the shop better', ids: ['crosscut-sled', 'router-sled', 'french-cleat-wall', 'clamp-rack', 'tool-cart', 'assembly-table', 'miter-saw-station', 'router-table', 'outfeed-table', 'lumber-rack', 'push-sticks', 'featherboard'] },
     { id: 'spring', from: '03-01', to: '05-31', title: 'Spring garden builds', sub: 'Get them built before planting time', ids: ['raised-bed', 'planter-box', 'potting-bench', 'garden-bench', 'birdhouse', 'trellis-planter', 'tall-planter', 'elevated-planter', 'window-box', 'bird-feeder', 'bat-house', 'planter-bench'] },
     { id: 'fathers', from: '06-01', to: '06-21', title: "Father's Day builds", sub: 'Gifts for the dad who has everything (except this)', ids: ['valet-tray', 'tool-tote', 'mallet', 'watch-stand', 'bottle-opener', 'cribbage-board', 'wine-caddy', 'headphone-stand', 'knife-strip', 'chess-board', 'desk-organizer', 'cornhole-boards'] },
@@ -7268,7 +7926,12 @@ function route() { let h = location.hash.slice(1);
   if (v === 'calc') renderCalcRecipe();
   if (v === 'board') { if (!BD && window.GKBoard) BD = GKBoard.mount($('boardMount'), { load: () => S.board, save: x => { S.board = x; persist(); }, planLink: id => '#plan-' + id, hashAfter: '#board' }); else if (BD) BD.redraw(); }
   if (v === 'turning') { const tp = WP.PLANS.filter(p => p.rooms.includes('turning'));
-    $('turnPlans').innerHTML = `<div class="row-h"><h2>Turning plans</h2><a class="note" href="#room-turning">See all ${tp.length} →</a></div><div class="rowscroll">${tp.map(p => cardHTML(p, true)).join('')}</div>`; hookThumbs($('turnPlans'));
+    const TEMO = { vessels: '🥣', 'kitchen-turn': '🧂', pens: '🖋️', xmas: '🎄', 'shop-turn': '🔨', toys: '🪀' }, used = new Set();
+    $('turnPlans').innerHTML = `<div class="row-h"><h2>Turning plans</h2><a class="note" href="#room-turning">See all ${tp.length} →</a></div><div class="gtiles three">${(WP.SUBS.turning || []).map(([k, n, ids]) => {
+      const pick = { vessels: 'segmented-bowl', 'kitchen-turn': 'mortar-pestle', pens: 'ring-box', xmas: 'turned-trees', 'shop-turn': 'drawer-knobs', toys: 'stacking-toy' }[k], rep = planById(pick) || ids.map(planById).find(p => p && p.asm && !used.has(p.id)); if (rep) used.add(rep.id);
+      return `<a class="gtile" href="#room-turning" data-tsub="${k}"><div class="art"${rep ? ` data-thumb="${rep.id}"` : ''}>${TEMO[k] || '🪵'}</div><div class="gt"><b>${TEMO[k] || ''} ${esc(n)}</b><span class="note">${ids.length} plans</span></div></a>`; }).join('')}</div>`;
+    hookThumbs($('turnPlans'));
+    $('turnPlans').querySelectorAll('[data-tsub]').forEach(x => x.onclick = () => { S.cat = 'turning'; S.sub = x.dataset.tsub; persist(); });
     if (!TD && window.GKTurn) TD = GKTurn.mount($('turnMount'), { load: () => S.turn, save: x => { S.turn = x; persist(); }, hashAfter: '#turning', shareBase: 'https://grainandkerf.com/turning/' }); else if (TD) TD.redraw(); }
   const vv = h === 'build' ? 'build' : v;
   for (const a of $('nav').querySelectorAll('a')) { if (a.dataset.v.split(' ').includes(vv)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
