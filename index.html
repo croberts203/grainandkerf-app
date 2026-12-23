@@ -846,7 +846,8 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
     for (const s of sizes) { const name = `${s} Forstner bit`; if (!seen.has(name)) { seen.add(name); bits.push({ name, q: `${s.replace('"', '').replace(' ', '-')} inch forstner bit` }); } }
     const sup = [], sseen = new Set(), stext = [...(p.steps || []), ...(p.hardware || [])].join(' \n ');
     for (const [re, name, q] of SUPPLIES) if (re.test(stext) && !sseen.has(name)) { if (name.startsWith('Wood glue') && sseen.has('Titebond III wood glue')) continue; sseen.add(name); sup.push({ name, q }); }
-    return { tools: toolList, bits, supplies: sup.slice(0, 10) };
+    const no = p.noSuggest || [], ok = x => !no.includes(x.name); // words in a warning ("don't use magnets") are not a shopping list
+    return { tools: toolList, bits: bits.filter(ok), supplies: sup.filter(ok).slice(0, 10) };
   }
 
   root.GKTools = { TYPES, TYPE, partsFor, suggest, rockler, tasksFor, TASKS, safetyUrl, YT, SAFE };
@@ -2422,6 +2423,29 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     return { outline: [[0, 0], [cx - s, 0], [cx - s, cy - dy]].concat(arc(cx, cy, r, -120 * D, -300 * D), [[cx + s, cy - dy], [cx + s, 0], [L, 0], [L, W], [0, W]]),
       holes: [{ c: [1, W / 2], d: 1, label: '1" handle dowel × 1/2" deep (inside face)' }], notes: [{ at: [0.3, W - 0.3], s: 'top end' }, { at: [cx + 0.8, 0.45], s: 'stem slot' }] }; };
   S['clamping-cauls|Caul'] = (L, W) => ({ outline: [[0, 0], [L, 0], [L, W - 0.0625]].concat(quad([L, W - 0.0625], [L / 2, W + 0.0625], [0, W - 0.0625]).slice(1)), lines: [{ p: [[0, W], [L, W]], dash: true, label: 'straight reference' }], notes: [{ at: [L / 2 - 2.5, W / 2], s: 'plane to the curve: 1/16" low at each end' }] });
+
+  /* ---------- December 2026 shop and gift plans ---------- */
+  S['downdraft-table|Top'] = (L, W) => { const holes = []; for (let i = 0; i < 14; i++) for (let j = 0; j < 10; j++) holes.push({ c: [2.25 + i * 1.5, 2.25 + j * 1.5], d: 0.5, label: i + j ? '' : '1/2" through, 1 1/2" grid' }); return { holes }; };
+  S['downdraft-table|Port end'] = (L, W) => ({ holes: [{ c: [L / 2, W / 2], d: 2.5, label: '2 1/2": size to your port' }] });
+  S['hardware-cabinet|Side'] = (L, W) => ({ lines: [0, 1, 2, 3, 4].map(i => { const x = L - 1.5 - i * 3.5; return { p: [[x, 0], [x, W], [x + 0.25, W], [x + 0.25, 0], [x, 0]], dash: true, label: i ? '' : 'groove 1/4" wide, 1/4" deep' }; }), notes: [{ at: [0.4, W / 2], s: 'top end, inside face' }] });
+  S['chisel-rack|Shelf'] = (L, W) => { let out = [[0, 0]]; for (let i = 0; i < 8; i++) { const x = 3.25 + i * 2.5; out.push([x - 0.375, 0]); out = out.concat(arc(x, 1.25, 0.375, 180 * D, 0)); out.push([x + 0.375, 0]); } out.push([L, 0], [L, W], [0, W]); return { outline: out, notes: [{ at: [0.4, W - 0.3], s: 'back edge' }] }; };
+  S['rolling-stool|Seat'] = (L, W) => ({ outline: rrect(L, W, 1) });
+  S['rolling-stool|Base'] = (L, W) => ({ outline: rrect(L, W, 1) });
+  S['air-filter-box|Top'] = (L, W) => ({ cuts: [circle(L / 2, W / 2, 9)], notes: [{ at: [L / 2 - 3, 1.5], s: '18" fan opening: check your fan' }] });
+  const notched = (L, W, xs, w) => { const out = [[0, 0]]; for (const x of xs) out.push([x - w / 2, 0], [x - w / 2, W / 2], [x + w / 2, W / 2], [x + w / 2, 0]); out.push([L, 0], [L, W], [0, W]); return { outline: out, holes: [{ c: [1.75, W / 2], d: 0.5, label: 'hang hole' }], notes: [{ at: [6, W - 0.6], s: 'slots 1 3/4" deep, as wide as your plywood + 1/32"' }] }; };
+  S['cutting-grid|Long slat'] = (L, W) => notched(L, W, [0, 1, 2, 3, 4].map(i => 4.375 + i * 15.8125), 0.78125);
+  S['cutting-grid|Cross slat'] = (L, W) => notched(L, W, [4.375, 20, 35.625], 0.78125);
+  S['flight-paddle|Paddle'] = (L, W) => { const c = W / 2, h = 0.875, b = 12.5;
+    return { outline: [].concat(arc(1, 1, 1, 180 * D, 270 * D), quad([b, 0], [b + 1.5, 0], [b + 1.75, c - h]), arc(L - h, c, h, -90 * D, 90 * D), quad([b + 1.75, c + h], [b + 1.5, W], [b, W]), arc(1, W - 1, 1, 90 * D, 180 * D)),
+      holes: holesAlong(L, c, 2.5, [2, 5, 8, 11], '2 1/2" × 3/8" deep wells').concat([{ c: [L - 1, c], d: 0.5, label: 'hang hole' }]) }; };
+  S['pizza-peel|Peel blank'] = (L, W) => { const c = W / 2, h = 0.875, b = 12;
+    return { outline: [].concat(arc(2, 2, 2, 180 * D, 270 * D), quad([b, 0], [b + 1.5, 0], [b + 2, c - h]), arc(L - h, c, h, -90 * D, 90 * D), quad([b + 2, c + h], [b + 1.5, W], [b, W]), arc(2, W - 2, 2, 90 * D, 180 * D)),
+      holes: [{ c: [L - 1, c], d: 0.5, label: 'hang hole' }], lines: [{ p: [[3, 0.1], [3, W - 0.1]], dash: true, label: 'bevel starts: down to 1/8" at the front' }] }; };
+  S['toy-train|Wheel'] = (L, W) => circ(L, W, { holes: [{ c: [L / 2, W / 2], d: 0.25, label: '' }] });
+  S['toy-train|Boiler'] = (L, W) => ({ holes: [{ c: [2.5, W / 2], d: 1, label: '1" × 1/2" deep' }] });
+  S['propagation-station|Tube bar'] = (L, W) => ({ holes: holesAlong(L, W / 2, 1, [2.25, 5.25, 8.25], '1" through: size to your tubes') });
+  S['egg-holder|Top'] = (L, W) => { const holes = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) holes.push({ c: [1.5 + i * 2, 1.5 + j * 2], d: 1.5, label: i + j ? '' : '1 1/2" through' }); return { holes }; };
+  S['card-holders|Holder'] = (L, W) => ({ lines: [{ p: [[0, W / 2], [L, W / 2]], dash: true, label: 'saw slot 3/8" deep, blade tilted 15°' }] });
 
   const SH = {};
   SH.get = (planId, name, L, W) => { const f = S[planId + '|' + name]; if (!f) return null; try { const s = f(L, W); return s && (s.outline || s.holes || s.cuts || s.lines) ? s : null; } catch (e) { return null; } };
@@ -5958,6 +5982,298 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
       asm: [['Rattle blank', 0, 0, 0, 'lathe', SPIN([[0.3, 0], [0.8, 0.3], [0.95, 0.8], [0.6, 1.4], [0.35, 1.7], [0.35, 3.6], [0.55, 3.9], [0.85, 4.4], [0.7, 4.9], [0.2, 5.1]])],
         ['Rattle blank', 0, 0, 2, 'lathe', [[0.4, 0], [0.75, 0], [0.8, 0.25], [0.75, 0.5], [0.4, 0.5]]], ['Rattle blank', 0, 0, 2.8, 'lathe', [[0.4, 0], [0.75, 0], [0.8, 0.25], [0.75, 0.5], [0.4, 0.5]]]]
     },
+    // ---------- December 2026: 10 shop and 10 gift plans ----------
+    {
+      id: 'downdraft-table', noSuggest: ['Cabinet pulls'], cat: 'workbenches', name: 'Downdraft sanding table', size: '24" × 18" × 5 1/2" H', level: 'Beginner', time: '1 afternoon', wood: 'birchply',
+      blurb: 'A benchtop box with a perforated top that pulls sanding dust down and away. Hook up a shop vac or dust collector and sand right on top of it.',
+      tools: ['Table saw or track saw', 'Drill press or drill with a 1/2" brad-point bit', '2 1/2" hole saw', 'Brad nailer', 'Clamps', 'Shop vac or dust collector'],
+      parts: [P('Top', 1, 24, 18, 0.75, 'ply'), P('Front/back', 2, 24, 4.5, 0.75, 'ply'), P('End', 1, 16.5, 4.5, 0.75, 'ply'), P('Port end', 1, 16.5, 4.5, 0.75, 'ply'), P('Center rib', 1, 22.5, 3, 0.75, 'ply'), P('Bottom', 1, 24, 18, 0.25, 'hardboard')],
+      hardware: ['Dust port to match your hose (2 1/2" hose shown)', 'Wood glue, caulk and 1 1/4" brads', '3/4" screws for the bottom', '1 1/4" screws for the top', 'Self-stick rubber feet', 'Non-slip router mat'],
+      steps: ['Cut the parts. Measure your dust port before you drill: hoses called 2 1/2" vary, so size the hole to the port you bought.',
+        'Lay out the top in a 1 1/2" grid, starting 2 1/4" in from every edge: 14 holes by 10. Clamp a scrap backer under it and drill the 1/2" holes.',
+        'Cut the port hole in the center of the port end.',
+        'Glue and brad the front and back over the ends to make a 24" × 18" frame. Check that the diagonals match.',
+        'Glue and screw the center rib under the top, on edge and halfway back between two rows of holes. It stops 1 1/2" short of the bottom so air can pass under it.',
+        'Run a bead of caulk along the frame and screw on the hardboard bottom. Seal every inside corner too: a leak there costs you suction at the top.',
+        'Screw the top on, without glue so you can lift it off to clean. Fit the port and stick on the feet.',
+        'Set the work on the router mat with the holes around it open. Cover holes you are not using with a scrap to pull harder on the rest. Sand wood only: sparks from metal can light the dust inside.'],
+    },
+    {
+      id: 'clamp-cart', cat: 'workbenches', name: 'Rolling clamp cart', size: '36" × 24" × 59 3/4" H with casters', level: 'Beginner', time: '1 weekend', wood: 'birchply',
+      blurb: 'Hang bar, pipe and F-clamps on both sides and roll them all to the glue-up. The low shelf holds glue, cauls and spring clamps.',
+      tools: ['Table saw or track saw', 'Drill/driver', 'Pocket-hole jig', 'Clamps', 'Square'],
+      parts: [P('Base', 1, 36, 24, 0.75, 'ply'), P('Upright', 2, 55, 16, 0.75, 'ply', true), P('Rail', 4, 34.5, 3.5, 0.75, 'ply', true), P('Shelf', 1, 34.5, 16, 0.75, 'ply')],
+      hardware: ['4 locking swivel casters, about 4" tall overall (3" wheels)', '16 lag screws or bolts for the casters', '1 1/4" pocket screws', '2" screws and wood glue'],
+      steps: ['Cut the parts with the face grain running the long way on the uprights and rails.',
+        'Drill pocket holes in both ends of the rails and the shelf.',
+        'Lay one upright flat and mark the rails: the top pair flush with the top end, the lower pair with their bottom edges 25 1/4" up from the base. Set one rail flush with each long edge.',
+        'Glue and screw the four rails between the uprights, then the shelf 11 1/4" up from the base. Check for square: the rails are what stop it from racking.',
+        'Stand the frame on the base, centered front to back. Glue the joint and drive 2" screws up through the base into both uprights.',
+        'Bolt a locking caster at each corner of the base.',
+        'Hang the heaviest pipe clamps on the lower rails and split the load evenly front and back, so it can\'t tip. Lock the casters before you load it, and push it from low down.'],
+    },
+    {
+      id: 'hardware-cabinet', cat: 'workbenches', name: 'Hardware cabinet with slide-out trays', size: '20" W × 14 1/4" D × 20" H', level: 'Intermediate', time: '1 weekend', wood: 'birchply',
+      blurb: 'Five shallow trays for screws, bits and hinges. Each tray\'s bottom is its own drawer slide, so there is no hardware to buy or line up.',
+      tools: ['Table saw with a dado stack, or router with a 1/4" straight bit', 'Brad nailer', 'Drill/driver', 'Clamps', 'Jigsaw'],
+      parts: [P('Side', 2, 20, 14, 0.75, 'ply', true), P('Top/bottom', 2, 18.5, 14, 0.75, 'ply'), P('Back', 1, 20, 20, 0.25, 'ply'), P('Tray bottom', 5, 18.875, 13.5, 0.25, 'ply'), P('Tray front/back', 10, 18.25, 2.5, 0.5, 'ply', true), P('Tray side', 10, 12.5, 2.5, 0.5, 'ply', true)],
+      hardware: ['1 1/4" and 3/4" brads', '1 1/2" screws and wood glue', 'Paste wax for the grooves', 'Hanging cleat or L-brackets (optional)'],
+      steps: ['Cut the case parts. Clamp the two sides edge to edge and rout five grooves across both at once, 1/4" wide and 1/4" deep. Their bottom edges sit 1 1/4", 4 3/4", 8 1/4", 11 3/4" and 15 1/4" up from the bottom of the case.',
+        'Test a scrap of your 1/4" plywood in a groove. Most of it measures a little under 1/4", so it should slide. If it binds, widen the grooves by a hair.',
+        'Glue and screw the top and bottom between the sides, then brad the back on to square it up.',
+        'Cut a 4" × 3/4" finger notch in the top edge of five of the tray fronts.',
+        'Glue and brad each tray: front and back over the ends of the two sides, 18 1/4" × 13 1/2" overall.',
+        'Center each tray on its bottom so 5/16" sticks out on both sides. Those edges are the runners. Glue and brad it.',
+        'Sand and wax the runners and grooves, then slide the trays in.',
+        'Add dividers to suit your hardware. A full cabinet is heavy: set it on a bench, or screw it to wall studs.'],
+    },
+    {
+      id: 'drying-rack', cat: 'workbenches', name: 'Wall drying rack for finishing', size: '25 1/2" W × 18 1/2" D × 48" H', level: 'Beginner', time: '1 afternoon', wood: 'pine',
+      blurb: 'Six levels of dowel arms for doors, shelves and trim while the finish dries. It takes up two feet of wall instead of every flat surface in the shop.',
+      tools: ['Drill press or drill', '1" Forstner bit', 'Miter saw', 'Drill/driver', 'Level', 'Stud finder'],
+      parts: [P('Upright', 2, 48, 3.5, 1.5, '2x4', true), P('Arm', 12, 18, 1, 1, 'solid', true, 'maple')],
+      hardware: ['12 pieces of 1" hardwood dowel, 18" long (two from each 48" dowel, so buy six)', 'Wood glue', '8 structural screws, 1/4" × 5"', 'Foam pipe insulation or painter\'s pyramids'],
+      steps: ['Pick two straight 2×4s. On one narrow edge of each, mark arm centers at 5 1/2", 13", 20 1/2", 28", 35 1/2" and 43" from the bottom.',
+        'Tilt the drill press table 3° so the arms will point slightly up, and drill 1" holes 3" deep at every mark. Test the fit in a scrap first.',
+        'Counterbore four screw holes in each upright, 1" deep, between the arms.',
+        'Glue in the dowels and check that they line up from one upright to the other before the glue sets.',
+        'Find two wall studs, usually 16" or 24" apart. The plan shows 24": if yours are 16", just move the uprights closer together.',
+        'Level both uprights and drive the 5" screws into the center of the studs.',
+        'Slip foam over the arms, or set painter\'s pyramids on them. Keep it to light work, about 15 lb a level, and don\'t use it for lumber.',
+        'Keep air moving, and keep heaters and pilot lights well away while the finish dries.'],
+    },
+    {
+      id: 'chisel-rack', noSuggest: ['Cabinet pulls'], cat: 'workbenches', name: 'Wall rack for chisels', size: '24" W × 3 1/4" D × 9" H', level: 'Beginner', time: '1 afternoon', wood: 'whiteoak',
+      blurb: 'Eight chisels in open slots, handles up and edges against a backboard. You can see every size, and nothing rolls off the bench.',
+      tools: ['Table saw', 'Drill press', '3/4" Forstner bit', 'Bandsaw or jigsaw', 'Clamps', 'Drill/driver'],
+      parts: [P('Back', 1, 24, 9, 0.75, 'solid', true), P('Shelf', 1, 24, 2.5, 0.75, 'solid', true), P('Bracket', 2, 2.5, 2.25, 0.75, 'solid', true)],
+      hardware: ['Wood glue', '4 × #8 × 2" screws', '2 × 3" screws for the wall studs', 'Finishing oil'],
+      steps: ['Mill the parts and glue up the back if you don\'t have a board 9" wide.',
+        'Mark eight slot centers on the shelf, 2 1/2" apart, starting 3 1/4" from one end.',
+        'Drill a 3/4" hole on each mark, centered 1 1/4" back from the front edge. Then saw two straight cuts in from the edge to open each hole into a slot. Check your own chisels first: the shank has to drop in and the handle has to stop on top.',
+        'Ease the slots with a file and sandpaper.',
+        'Glue the shelf to the back 6" up from the bottom, with a bracket under each end. Screw through the back into both.',
+        'Finish with oil and let it cure before you hang tools in it.',
+        'Screw the back to two wall studs, over the back of the bench where nobody can brush against the edges. Hang it out of reach of children.'],
+    },
+    {
+      id: 'rolling-stool', cat: 'workbenches', name: 'Rolling shop stool with tool shelf', size: '16" × 14" × 18" H', level: 'Beginner', time: '1 afternoon', wood: 'birchply',
+      blurb: 'A low seat on casters for sanding, assembly and working under things, with a shelf for the tools that usually end up on the floor.',
+      tools: ['Table saw or track saw', 'Drill/driver', 'Clamps', 'Router with a roundover bit', 'Sander'],
+      parts: [P('Seat', 1, 16, 14, 0.75, 'ply'), P('Base', 1, 16, 14, 0.75, 'ply'), P('Side', 2, 13.5, 12, 0.75, 'ply', true), P('Shelf', 1, 12.5, 11.25, 0.75, 'ply'), P('Back', 1, 13.5, 12.5, 0.75, 'ply', true)],
+      hardware: ['4 × 3" tall swivel casters, rated 100 lb or more each, two with locks', '16 screws or bolts for the casters', '1 1/4" and 2" screws and wood glue', 'Foam and vinyl for a padded seat (optional)'],
+      steps: ['Cut the parts. Round the corners of the seat and base to a 1" radius and round over the edges.',
+        'Glue and screw the back between the two sides, flush at the rear edges. The 3/4" back is what keeps the stool from racking, so don\'t swap it for thin plywood.',
+        'Fit the shelf between the sides, 5 1/4" up from the base.',
+        'Center the frame on the base and glue and screw it from below. Add the seat the same way, from above, and plug or countersink the screws.',
+        'Mount the casters as close to the corners as they go. A wide stance is what keeps it from tipping.',
+        'Sand and finish. Sit on it, never stand on it, and lock the casters before you sit down.'],
+    },
+    {
+      id: 'lathe-stand', cat: 'workbenches', name: 'Midi lathe stand', size: '40" × 20" × 30" H', level: 'Beginner', time: '1 weekend', wood: 'pine',
+      blurb: 'A heavy 4×4 and 2×4 stand that keeps a benchtop lathe from walking. The shelf underneath is there to hold sandbags.',
+      tools: ['Miter saw', 'Drill/driver', 'Circular saw or table saw', 'Clamps', 'Square'],
+      parts: [P('Leg', 4, 28.5, 3.5, 3.5, '4x4', true), P('Long rail', 4, 29, 3.5, 1.5, '2x4', true), P('Short rail', 4, 13, 3.5, 1.5, '2x4', true), P('Shelf', 1, 29, 20, 0.75, 'ply'), P('Top layer', 2, 40, 20, 0.75, 'ply')],
+      hardware: ['2 1/2" pocket screws and wood glue', '1 1/4" and 3" screws', '4 bolts, washers and lock nuts to suit your lathe\'s feet', '4 leveling feet', '2 or 3 sandbags, 50 lb each'],
+      steps: ['Work out your height first. The lathe\'s centers should sit about level with your elbow, so measure from the floor to your elbow, subtract the lathe\'s center height and the 1 1/2" top, and cut the legs to what is left. The 28 1/2" legs shown suit a lathe whose centers are about 13" above its feet, for someone with a 43" elbow height.',
+        'Check that the 40" × 20" top fits your lathe\'s feet, and make it longer if it doesn\'t.',
+        'Drill two pocket holes in each end of every rail.',
+        'Glue and screw two end frames: two legs with a short rail flush at the top and another 6" off the floor.',
+        'Join the end frames with the long rails at the same two heights. Check for square.',
+        'Screw the shelf down on the lower rails.',
+        'Glue and screw the two top layers together, then screw the top to the upper rails.',
+        'Bolt the lathe through the top with washers and lock nuts. Level the feet so nothing rocks and load the shelf with sandbags.',
+        'Start every new blank at the lowest speed. If the stand moves, stop and balance the blank or add weight.'],
+    },
+    {
+      id: 'air-filter-box', noSuggest: ['Plug cutter'], cat: 'workbenches', name: 'Shop air filter box for a box fan', size: '22 5/8" × 22 5/8" × 21 1/8" H, plus the fan', level: 'Beginner', time: '1 afternoon', wood: 'pine',
+      blurb: 'Four furnace filters and a 20" box fan clear fine dust out of the air while you clean up. Filters slide out without taking anything apart.',
+      tools: ['Table saw or track saw', 'Jigsaw', 'Drill/driver', 'Brad nailer', 'Square'],
+      parts: [P('Top', 1, 22.625, 22.625, 0.75, 'ply'), P('Base', 1, 22.625, 22.625, 0.75, 'ply'), P('Post', 4, 19.625, 1.5, 1.5, '2x2', true), P('Stop strip', 8, 19.625, 0.75, 0.75, 'solid', true)],
+      hardware: ['20" box fan, 2012 or newer with a fused plug and a UL or ETL mark', '4 furnace filters, 20 × 20 × 1, MERV 13', 'Foam weatherstrip', '8 turn buttons', '4 casters (optional)', '1 1/4" brads and 2 1/2" screws'],
+      steps: ['Measure your filters before you cut. A 20 × 20 × 1 filter is usually 19 1/2" × 19 1/2" × 3/4", and the openings are 19 5/8" to suit.',
+        'Cut an 18" round hole in the center of the top. Check it against your fan so the frame covers the edge all round.',
+        'Screw a post at each corner of the base, flush with the edges, then screw the top on.',
+        'Glue and brad two stop strips in each opening, against the posts and flush with their inside faces, so the filters sit flush with the outside.',
+        'Stick weatherstrip on the faces of the strips.',
+        'Slide in the filters with the airflow arrows pointing into the box and hold each one with two turn buttons.',
+        'Set the fan over the hole blowing up, and tape or weatherstrip around its frame to seal it.',
+        'Plug it straight into a wall outlet, never an extension cord, and don\'t leave it running when you go. Use it for dust only, not while spraying or drying solvent finishes: a fan motor can light the fumes. It backs up your dust collection and your mask. It doesn\'t replace them.',
+        'Change the filters when they turn grey or the airflow drops.'],
+    },
+    {
+      id: 'cutting-grid', cat: 'workbenches', name: 'Knock-down grid for cutting sheet goods', size: '72" × 40" × 3 1/2"', level: 'Beginner', time: '1 afternoon', wood: 'birchply',
+      blurb: 'Eight slotted strips lock together into a flat grid that holds a full sheet of plywood, so neither side of the cut can drop. Lift it apart and it hangs on one hook.',
+      tools: ['Table saw or track saw', 'Jigsaw or bandsaw', 'Clamps', 'Drill/driver'],
+      parts: [P('Long slat', 3, 72, 3.5, 0.75, 'ply', true), P('Cross slat', 5, 40, 3.5, 0.75, 'ply', true)],
+      hardware: ['A pair of sawhorses or a floor to set it on', 'Paste wax for the slots', 'A 1/2" bolt or hook to hang the slats'],
+      steps: ['Rip eight strips 3 1/2" wide and cut them to length.',
+        'Clamp the three long slats together and mark five slots centered at 4 3/8", 20 3/16", 36", 51 13/16" and 67 5/8" from one end. Do the same on the cross slats at 4 3/8", 20" and 35 5/8".',
+        'Cut each slot 1 3/4" deep, exactly half the width. Make it as wide as your plywood really is, plus 1/32", so the grid goes together by hand.',
+        'Drill a 1/2" hanging hole near one end of every slat, clear of the slots.',
+        'Stand the long slats with their slots up and drop the cross slats over them, slots down. The top should be flush. Trim any slot that sits proud.',
+        'Lay it across two sawhorses or on the floor and set your sheet on top.',
+        'Set the saw 1/8" deeper than the sheet, so it only scores the grid. Keep screws and nails out of the slats and replace one when it gets chewed up. Support both halves of the cut so the blade can\'t pinch.'],
+    },
+    {
+      id: 'grinder-stand', noSuggest: ['Plug cutter'], cat: 'workbenches', name: 'Bench grinder pedestal', size: '20" × 18" × 38" H', level: 'Beginner', time: '1 afternoon', wood: 'birchply',
+      blurb: 'A box column filled with sand gets the grinder off the bench and up to a comfortable height, and soaks up the vibration.',
+      tools: ['Table saw or track saw', 'Drill/driver', 'Clamps', 'Square', 'Brad nailer'],
+      parts: [P('Base layer', 2, 20, 18, 0.75, 'ply'), P('Column front/back', 2, 35, 8, 0.75, 'ply', true), P('Column side', 2, 35, 6.5, 0.75, 'ply', true), P('Top layer', 2, 16, 12, 0.75, 'ply')],
+      hardware: ['Wood glue, caulk, 1 1/4" and 2 1/2" screws', '2 or 4 bolts with lock nuts to suit your grinder', 'About 80 lb of dry play sand', 'Rubber feet, or two lag bolts to fix it to the floor'],
+      steps: ['Cut the parts. Glue and screw the two base layers together, and the two top layers.',
+        'Glue and screw the column into a square tube, with the front and back covering the edges of the sides.',
+        'Run caulk down the inside corners so the sand can\'t leak out.',
+        'Center the column on the base and drive 2 1/2" screws up through the base into it. Seal that joint too.',
+        'Mark the grinder\'s mounting holes on the top, drill them, and put the bolts in from below now, while you can still reach. Then screw the top to the column.',
+        'If you want it dead heavy, fill the column with dry sand through a hole in the back before you fit the grinder, and plug the hole.',
+        'Bolt the grinder down with lock nuts. Set the tool rests 1/8" from the wheels and the spark guards 1/4" away.',
+        'Keep it well away from sawdust and finishes: grinding throws sparks. Wear a face shield.'],
+    },
+    {
+      id: 'flight-paddle', noSuggest: ['Cabinet pulls', 'Flush-trim / pattern bit'], cat: 'woodworking', name: 'Tasting flight paddle', size: '18" × 5" × 3/4"', level: 'Beginner', time: '1 afternoon', wood: 'walnut',
+      blurb: 'Four shallow wells hold tasting glasses for beer, whiskey or cold brew. Add a set of glasses and it is a finished gift.',
+      tools: ['Bandsaw or jigsaw', 'Drill press', '2 1/2" Forstner bit', 'Router with a 1/8" roundover bit', 'Sander'],
+      parts: [P('Paddle', 1, 18, 5, 0.75, 'solid', true)],
+      hardware: ['4 tasting glasses, 4 to 5 oz', 'Food-safe mineral oil and board butter', 'Leather cord for hanging (optional)'],
+      steps: ['Measure the bottoms of your glasses first, and pick a Forstner bit about 1/8" bigger. The template shows 2 1/2" wells.',
+        'Print the template, stick it to the board and mark the four well centers, 3" apart.',
+        'Drill the wells 3/8" deep on the drill press while the board is still square and easy to clamp.',
+        'Drill the 1/2" hanging hole through the handle, with a scrap backer under it.',
+        'Cut the outline and sand to the line.',
+        'Round over the edges and sand to 220 grit. Wipe with a damp cloth, let it dry and sand lightly again.',
+        'Oil it, let it soak overnight and finish with board butter. Hand wash only.'],
+    },
+    {
+      id: 'pizza-peel', noSuggest: ['Cabinet pulls'], cat: 'woodworking', name: 'Pizza peel', size: '22" × 12" × 1/2"', level: 'Beginner', time: '1 afternoon', wood: 'cherry',
+      blurb: 'A thin blade with a long bevel that slides under a pizza. It works as a serving board too.',
+      tools: ['Table saw', 'Planer or drum sander', 'Bandsaw or jigsaw', 'Block plane or belt sander', 'Clamps', 'Sander'],
+      parts: [P('Peel blank', 1, 22, 12, 0.5, 'solid', true)],
+      hardware: ['Titebond III (water resistant)', 'Food-safe mineral oil and board butter'],
+      steps: ['Glue up the blank from three or four boards, all with straight grain running the long way. Use Titebond III.',
+        'Take it down to 1/2" with light passes and trim it to 22" × 12".',
+        'Print the template and trace the outline. The blade is 14" long and the handle is 8" long and 1 3/4" wide.',
+        'Cut the outline, drill the 1/2" hanging hole and sand to the line.',
+        'Bevel the top of the front edge over the last 3", down to about 1/8" thick. A block plane does it quickly: work across the grain first, then clean it up with a sander.',
+        'Round over the handle until it feels good in your hand.',
+        'Sand to 220 grit, raise the grain with a damp cloth and sand again.',
+        'Oil it. Dust it with flour or cornmeal before use, and don\'t leave it in a hot oven.'],
+    },
+    {
+      id: 'sliding-lid-box', noSuggest: ['Plug cutter'], cat: 'woodworking', name: 'Sliding-lid box', size: '10" × 4" × 3"', level: 'Beginner', time: '1 afternoon', wood: 'cherry',
+      blurb: 'A small box with a lid that slides in grooves. No hinges, no hardware. Good for pencils, dominoes, chocolates or a bottle of something small.',
+      tools: ['Table saw or router table', '1/4" straight bit or a dado stack', 'Miter gauge or crosscut sled', 'Clamps', 'Sander'],
+      parts: [P('Side', 2, 10, 3, 0.5, 'solid', true), P('Back end', 1, 3, 3, 0.5, 'solid', true), P('Front end', 1, 3, 2.5, 0.5, 'solid', true), P('Bottom', 1, 9.5, 3.5, 0.25, 'ply'), P('Lid', 1, 9.75, 3.4375, 0.25, 'solid', true)],
+      hardware: ['Wood glue', 'Paste wax', 'Shellac or finishing oil'],
+      steps: ['Mill one board 1/2" × 3" and about 30" long for the sides and both ends, and mill the lid to just under 1/4". Cut the grooves while it is still one board: it is safer than running short pieces.',
+        'Cut two grooves 1/4" wide and 1/4" deep along the whole inside face: the lid groove 1/4" down from the top edge, and the bottom groove 1/4" up from the bottom edge.',
+        'Cut the sides and ends to length. Rip 1/2" off the top edge of the front end, which takes its lid groove with it, so the lid can slide over it.',
+        'The ends fit between the sides. The grooves run out the ends of the sides, so plug the little square holes with scraps, or stop the grooves short with a router.',
+        'Dry fit it with the bottom in its groove and the lid in place.',
+        'Glue the sides to the ends. Leave the bottom loose in its groove, and keep glue away from the lid.',
+        'Sand a thumb notch in the lid near the front edge. Sand the lid\'s edges until it slides with one finger.',
+        'Finish the outside and wax the lid and its groove. Don\'t put oil inside if it will hold food.'],
+    },
+    {
+      id: 'domino-set', noSuggest: ['Cabinet pulls'], cat: 'woodworking', name: 'Wooden domino set', size: '28 tiles, 2" × 1" × 3/8"', level: 'Beginner', time: '1 afternoon', wood: 'walnut',
+      blurb: 'A full double-six set from one small offcut. Drill the pips, or engrave them on the laser. The sliding-lid box plan makes a good case for it.',
+      tools: ['Table saw with a stop block', 'Drill press', '3/16" brad-point bit', 'Sander', 'Laser engraver (optional)'],
+      parts: [P('Tile', 28, 2, 1, 0.375, 'solid', true)],
+      hardware: ['Light acrylic paint for the pips', 'Beeswax or another toy-safe finish', 'Fine marker for the center lines'],
+      steps: ['Plane a strip to 3/8" × 1" and about 64" long in total. Two or three shorter strips are easier to handle.',
+        'Round the long edges slightly and sand the strips to 220 grit now, while they are easy to hold.',
+        'Cut 28 tiles 2" long on a crosscut sled with a stop block. Clamp the stop ahead of the blade so a tile can\'t get trapped, and hold the pieces with a scrap, not your fingers.',
+        'Make a drilling jig: a fence and stop that hold one tile, with the seven pip positions for each half marked on a paper template.',
+        'List the set before you drill: every pair from 0-0 to 6-6, once each. That makes 28 tiles.',
+        'Drill the pips 1/16" deep. Score or burn a line across the middle of each tile.',
+        'Dab paint in the pips, let it dry, and sand the face flush.',
+        'Wax the tiles and buff them. They are small, so keep them away from children under 3.'],
+    },
+    {
+      id: 'toy-train', noSuggest: ['Rare-earth magnets', 'Cabinet pulls'], cat: 'woodworking', name: 'Wooden toy train', size: '17 1/2" × 3 3/4" × 3 7/8" H', level: 'Beginner', time: '1 weekend', wood: 'maple',
+      blurb: 'An engine and two freight cars from scraps and store-bought wheels. Chunky enough for small hands and simple enough to build with a kid.',
+      tools: ['Bandsaw or miter saw', 'Drill press', 'Clamps', 'Sander', 'Router with a roundover bit'],
+      parts: [P('Engine base', 1, 6, 2.5, 0.75, 'solid', true), P('Boiler', 1, 3.5, 1.5, 1.5, 'solid', true, 'cherry'), P('Cab', 1, 2.5, 2.5, 1.5, 'solid', true, 'walnut'), P('Smokestack', 1, 1.75, 1, 1, 'solid', true, 'walnut'), P('Car base', 2, 5, 2.5, 0.75, 'solid', true), P('Cargo block', 2, 4, 2, 1, 'solid', true, 'cherry'), P('Wheel', 12, 1.5, 1.5, 0.5, 'solid', false, 'walnut'), P('Axle', 6, 3.75, 0.25, 0.25, 'solid', true)],
+      hardware: ['12 wooden toy wheels, 1 1/2" diameter with 1/4" holes (or cut your own)', '1/4" and 1" dowel', '2 leather straps, 1/2" × 2", for the couplings', '4 × #8 × 1/2" round-head screws', 'Wood glue', 'Toy-safe finish: beeswax and mineral oil'],
+      steps: ['Cut the blocks to size. The boiler and cab come from 1 1/2" stock, or glue up two layers of 3/4".',
+        'Drill two 5/16" axle holes across each base, 3/8" up from the bottom and 1 1/4" in from each end.',
+        'Drill a 1" hole 1/2" deep in the top of the boiler, 1" back from the front, for the smokestack.',
+        'Round over every edge and sand to 220 grit. Leave nothing sharp.',
+        'Glue the cab and boiler to the engine base, the smokestack in its hole, and a cargo block on each car. Clamp them well.',
+        'Slide in the axles and glue the wheels on the ends with about 1/8" of play each side, so they spin freely. Keep the glue out of the axle holes.',
+        'Join the cars with leather straps, screwed underneath. Don\'t use magnets: they are dangerous if a child swallows one.',
+        'When the glue has dried for a day, pull hard on every wheel and the smokestack. If anything comes loose, fix it before you hand it over.',
+        'Finish with beeswax and mineral oil. For ages 3 and up, because of the small parts.'],
+    },
+    {
+      id: 'propagation-station', cat: 'woodworking', name: 'Plant propagation station', size: '12" × 4" × 7 3/4" H', level: 'Beginner', time: '1 afternoon', wood: 'walnut',
+      blurb: 'Three glass test tubes in a small wood frame for rooting plant cuttings on a windowsill. One of the quickest gifts here, and it looks like it came from a shop.',
+      tools: ['Table saw or miter saw', 'Drill press', '1" Forstner bit', 'Clamps', 'Sander'],
+      parts: [P('Base', 1, 12, 4, 0.75, 'solid', true), P('End', 2, 7, 2, 0.75, 'solid', true), P('Tube bar', 1, 10.5, 2, 0.75, 'solid', true)],
+      hardware: ['3 glass test tubes with a rim, 25 × 150 mm', '4 × #8 × 1 1/2" screws', 'Wood glue', 'Water-resistant finish: wipe-on poly or spar varnish'],
+      steps: ['Cut the parts to size. Buy the tubes first and measure them: the hole should pass the tube but stop the rim.',
+        'Mark three hole centers on the bar at 2 1/4", 5 1/4" and 8 1/4", and drill 1" holes with a scrap backer underneath.',
+        'Sand everything to 220 grit and ease the edges.',
+        'Glue the bar between the two ends with its top 1/2" down from the top of the ends. Clamp and check for square.',
+        'Center the frame on the base and fix it with glue and two screws up into each end. Countersink them.',
+        'Give it three coats of finish, including inside the holes. It will get wet.',
+        'Drop in the tubes. A 150 mm tube hangs about 1/2" clear of the base.'],
+    },
+    {
+      id: 'egg-holder', cat: 'woodworking', name: 'Countertop egg tray', size: '9" × 7" × 2 1/4" H', level: 'Beginner', time: '1 hour', wood: 'maple',
+      blurb: 'Holds a dozen eggs on the counter. A good gift for anyone who keeps chickens.',
+      tools: ['Table saw or miter saw', 'Drill press', '1 1/2" Forstner bit', 'Router with a roundover bit', 'Sander'],
+      parts: [P('Top', 1, 9, 7, 0.75, 'solid', true), P('Foot', 2, 7, 1.5, 0.75, 'solid', true)],
+      hardware: ['Wood glue', '4 × #8 × 1 1/4" screws', 'Food-safe mineral oil and board butter'],
+      steps: ['Cut the top and feet. Mark the holes in a 2" grid, 1 1/2" in from each edge: four across and three deep.',
+        'Clamp a scrap backer under the top and drill twelve 1 1/2" holes.',
+        'Ease the top edge of every hole with a small roundover bit or sandpaper, so the eggs sit softly.',
+        'Sand to 220 grit.',
+        'Screw the feet under the ends from the top, one screw near each corner, with a dab of glue in the middle only. The top\'s grain runs across the feet, so it needs a little room to move.',
+        'Oil it. Wash it by hand with soap and hot water after it has held unwashed eggs, and let it dry.'],
+    },
+    {
+      id: 'game-stand', cat: 'woodworking', name: 'Game controller and headset stand', size: '8" × 6" × 12 1/2" H', level: 'Beginner', time: '1 afternoon', wood: 'walnut',
+      blurb: 'Two controllers and a headset off the couch and onto one stand. A gift for a teenager that they will really use.',
+      tools: ['Table saw or miter saw', 'Drill/driver', 'Router with a roundover bit', 'Clamps', 'Sander'],
+      parts: [P('Base', 1, 8, 6, 0.75, 'solid', true), P('Upright', 1, 11, 4, 0.75, 'solid', true), P('Controller shelf', 2, 5, 3, 0.5, 'solid', true, 'maple'), P('Shelf lip', 2, 5, 0.75, 0.25, 'solid', true), P('Headset cap', 1, 4, 3, 0.75, 'solid', true)],
+      hardware: ['Wood glue', '2 × #8 × 2" screws and 6 × #8 × 1 1/4" screws', 'Self-stick felt pads', 'Finishing oil'],
+      steps: ['Cut the parts to size. Round the top edges of the headset cap well, so it doesn\'t crease the headband.',
+        'Screw the upright to the base from below with glue and two 2" screws. It stands 3/4" in from the back edge.',
+        'Glue a lip along the front of each shelf, flush at the bottom, so controllers can\'t slide off.',
+        'Fix the shelves to the front of the upright at 2 1/4" and 6 1/4" above the base, with glue and two screws from behind. Drill pilot holes so the ends don\'t split.',
+        'Check the gap with your own controllers before you fix the second shelf.',
+        'Glue and screw the cap on top of the upright.',
+        'Sand, oil and stick felt under the base.'],
+    },
+    {
+      id: 'card-holders', cat: 'woodworking', name: 'Playing card holders (set of 4)', size: 'Each 12" × 2 1/2" × 3/4"', level: 'Beginner', time: '1 hour', wood: 'cherry',
+      blurb: 'A block with one angled slot that holds a hand of cards. Made for small kids and sore hands, and for anyone holding too many cards.',
+      tools: ['Table saw', 'Push stick and push block', 'Miter saw', 'Router with a roundover bit', 'Sander'],
+      parts: [P('Holder', 4, 12, 2.5, 0.75, 'solid', true)],
+      hardware: ['A deck of cards', 'Finishing oil or paste wax', 'Self-stick felt dots'],
+      steps: ['Start with one board 2 1/2" wide and about 50" long. Cut the slot before you cut the board up: one long piece is safer to hold than four short ones.',
+        'Tilt the blade 15° and set it to cut 3/8" deep. Never go past halfway through the board.',
+        'Set the fence so the slot runs down the middle of the face, and make the cut with a push block. Check it with a card: it should drop in and lean back a little.',
+        'If the cards are tight, move the fence a hair and make a second pass.',
+        'Cut the board into four 12" holders.',
+        'Round over the edges, fold a piece of sandpaper and clean out the slot, then sand to 220 grit.',
+        'Wax or oil them and stick felt dots underneath. Wrap them with a new deck of cards.'],
+    },
+    {
+      id: 'puzzle-board', cat: 'woodworking', name: 'Jigsaw puzzle board', size: '35" × 25" × 1"', level: 'Beginner', time: '1 afternoon', wood: 'maple',
+      blurb: 'A light board with a raised rim, so a 1,000-piece puzzle can move off the dining table at dinner time without losing a piece.',
+      tools: ['Table saw or track saw', 'Miter saw', 'Clamps', 'Brad nailer', 'Sander'],
+      parts: [P('Panel', 1, 34, 24, 0.5, 'ply', true), P('Long rim', 2, 35, 1, 0.5, 'solid', true), P('Short rim', 2, 24, 1, 0.5, 'solid', true)],
+      hardware: ['Wood glue and 1" brads', 'Felt or a thin puzzle mat, 34" × 24" (optional)', 'Spray adhesive for the felt (optional)', 'Water-based polyurethane'],
+      steps: ['Cut the panel. The 34" × 24" inside fits a standard 1,000-piece puzzle, about 27" × 20", with room for loose pieces.',
+        'Mill the rim to 1/2" × 1" and round the top edges.',
+        'Glue and brad the short rims to the ends of the panel, flush at the bottom, so 1/2" stands up above it.',
+        'Add the long rims, which cover the ends of the short ones.',
+        'Sand and give it two coats of water-based poly. It has to be smooth for the pieces to slide.',
+        'If you want a softer surface, glue felt to the panel. Spray adhesive is flammable: use it outside or with the doors open.',
+        'Store it flat under a couch or bed with the puzzle still on it.'],
+    },
   ];
 
   const CATS = [['all', 'All'], ['furniture', 'Furniture'], ['woodworking', 'Woodworking'], ['jigs', 'Jigs'], ['workbenches', 'Benches & shop furniture']];
@@ -6041,11 +6357,43 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     'cribbage-board': ['gifts', 'living'], 'wine-caddy': ['gifts', 'kitchen', 'outdoor'], 'tumbling-tower': ['gifts'], 'tic-tac-toe': ['gifts', 'living'], 'necklace-hanger': ['gifts', 'bedroom'], 'watch-stand': ['gifts', 'bedroom'], 'toy-truck': ['gifts'], 'photo-block': ['gifts', 'living'],
     'bird-feeder': ['outdoor', 'gifts'], 'porch-swing': ['outdoor'], 'compost-bin': ['outdoor'], 'patio-side-table': ['outdoor'], 'bat-house': ['outdoor', 'gifts'], 'garden-tool-rack': ['outdoor', 'shop'],
     'rolling-work-table': ['shop'], 'folding-wall-table': ['shop'], 'knockdown-table': ['shop'], 'torsion-box-table': ['shop'], 'storage-island': ['shop'], 'drill-press-stand': ['shop'],
-    'adirondack-chair': ['outdoor'], 'picnic-table': ['outdoor'], 'outdoor-work-table': ['outdoor', 'kitchen', 'shop'], 'planter-bench': ['outdoor', 'gifts'], 'trash-enclosure': ['outdoor'], 'garden-arbor': ['outdoor'] };
+    'adirondack-chair': ['outdoor'], 'picnic-table': ['outdoor'], 'outdoor-work-table': ['outdoor', 'kitchen', 'shop'], 'planter-bench': ['outdoor', 'gifts'], 'trash-enclosure': ['outdoor'], 'garden-arbor': ['outdoor'],
+    'flight-paddle': ['gifts', 'kitchen'], 'pizza-peel': ['kitchen', 'gifts'], 'sliding-lid-box': ['gifts', 'bedroom'], 'domino-set': ['gifts', 'living'], 'toy-train': ['gifts'], 'propagation-station': ['gifts', 'living'], 'egg-holder': ['kitchen', 'gifts'], 'game-stand': ['gifts', 'bedroom'], 'card-holders': ['gifts', 'living'], 'puzzle-board': ['gifts', 'living'], 'downdraft-table': ['shop'], 'clamp-cart': ['shop'], 'hardware-cabinet': ['shop'], 'drying-rack': ['shop'], 'chisel-rack': ['shop'], 'rolling-stool': ['shop'], 'lathe-stand': ['shop'], 'air-filter-box': ['shop'], 'cutting-grid': ['shop'], 'grinder-stand': ['shop'] };
   for (const p of PLANS) { p.rooms = (p.rooms && p.rooms[0] === 'turning' ? p.rooms : ROOM_OF[p.id] || ['shop']).slice(); if (p.cat === 'jigs') p.rooms = ['jigs'].concat(p.rooms.filter(r => r !== 'shop')); }
   /* ---------- 3D assemblies: [part name, x, y, z, dx, dy, dz] in inches; x = width, y = depth (front = 0), z = up ---------- */
   const B = (n, x, y, z, dx, dy, dz) => [n, x, y, z, dx, dy, dz];
   const ASM = {
+    /* ---- December 2026 shop and gift plans ---- */
+    'downdraft-table': () => [B('Bottom', 0, 0, 0, 24, 18, .25), B('Front/back', 0, 0, .25, 24, .75, 4.5), B('Front/back', 0, 17.25, .25, 24, .75, 4.5), B('End', 0, .75, .25, .75, 16.5, 4.5), B('Port end', 23.25, .75, .25, .75, 16.5, 4.5),
+      B('Center rib', .75, 8.625, 1.75, 22.5, .75, 3), B('Top', 0, 0, 4.75, 24, 18, .75)],
+    'clamp-cart': () => [B('Base', 0, 0, 4, 36, 24, .75), B('Upright', 0, 4, 4.75, .75, 16, 55), B('Upright', 35.25, 4, 4.75, .75, 16, 55), B('Rail', .75, 4, 56.25, 34.5, .75, 3.5), B('Rail', .75, 19.25, 56.25, 34.5, .75, 3.5),
+      B('Rail', .75, 4, 30, 34.5, .75, 3.5), B('Rail', .75, 19.25, 30, 34.5, .75, 3.5), B('Shelf', .75, 4, 16, 34.5, 16, .75)],
+    'hardware-cabinet': () => { const o = [B('Side', 0, 0, 0, .75, 14, 20), B('Side', 19.25, 0, 0, .75, 14, 20), B('Top/bottom', .75, 0, 0, 18.5, 14, .75), B('Top/bottom', .75, 0, 19.25, 18.5, 14, .75), B('Back', 0, 14, 0, 20, .25, 20)];
+      for (let i = 0; i < 5; i++) { const z = 1.25 + i * 3.5; o.push(B('Tray bottom', .5625, .25, z, 18.875, 13.5, .25), B('Tray front/back', .875, .25, z + .25, 18.25, .5, 2.5), B('Tray front/back', .875, 13.25, z + .25, 18.25, .5, 2.5),
+        B('Tray side', .875, .75, z + .25, .5, 12.5, 2.5), B('Tray side', 18.625, .75, z + .25, .5, 12.5, 2.5)); } return o; },
+    'drying-rack': () => { const o = []; for (const x of [0, 24]) { o.push(B('Upright', x, 15, 0, 1.5, 3.5, 48)); for (let i = 0; i < 6; i++) o.push(B('Arm', x + .25, 0, 5 + i * 7.5, 1, 18, 1)); } return o; },
+    'chisel-rack': () => [B('Back', 0, 2.5, 0, 24, .75, 9), B('Shelf', 0, 0, 6, 24, 2.5, .75), B('Bracket', 0, 0, 3.75, .75, 2.5, 2.25), B('Bracket', 23.25, 0, 3.75, .75, 2.5, 2.25)],
+    'rolling-stool': () => [B('Base', 0, 0, 3, 16, 14, .75), B('Side', 1, 1, 3.75, .75, 12, 13.5), B('Side', 14.25, 1, 3.75, .75, 12, 13.5), B('Back', 1.75, 12.25, 3.75, 12.5, .75, 13.5), B('Shelf', 1.75, 1, 9, 12.5, 11.25, .75), B('Seat', 0, 0, 17.25, 16, 14, .75)],
+    'lathe-stand': () => { const o = []; for (const x of [2, 34.5]) for (const y of [0, 16.5]) o.push(B('Leg', x, y, 0, 3.5, 3.5, 28.5));
+      for (const z of [6, 25]) o.push(B('Long rail', 5.5, 1, z, 29, 1.5, 3.5), B('Long rail', 5.5, 17.5, z, 29, 1.5, 3.5), B('Short rail', 3, 3.5, z, 1.5, 13, 3.5), B('Short rail', 35.5, 3.5, z, 1.5, 13, 3.5));
+      o.push(B('Shelf', 5.5, 0, 9.5, 29, 20, .75), B('Top layer', 0, 0, 28.5, 40, 20, .75), B('Top layer', 0, 0, 29.25, 40, 20, .75)); return o; },
+    'air-filter-box': () => { const w = 22.625, h = 19.625, o = [B('Base', 0, 0, 0, w, w, .75)]; for (const x of [0, w - 1.5]) for (const y of [0, w - 1.5]) o.push(B('Post', x, y, .75, 1.5, 1.5, h));
+      for (const a of [1.5, w - 2.25]) for (const b of [.75, w - 1.5]) o.push(B('Stop strip', a, b, .75, .75, .75, h), B('Stop strip', b, a, .75, .75, .75, h)); o.push(B('Top', 0, 0, .75 + h, w, w, .75)); return o; },
+    'cutting-grid': () => { const o = []; for (const y of [4, 19.625, 35.25]) o.push(B('Long slat', 0, y, 0, 72, .75, 3.5)); for (let i = 0; i < 5; i++) o.push(B('Cross slat', 4 + i * 15.8125, 0, 0, .75, 40, 3.5)); return o; },
+    'grinder-stand': () => [B('Base layer', 0, 0, 0, 20, 18, .75), B('Base layer', 0, 0, .75, 20, 18, .75), B('Column front/back', 6, 5, 1.5, 8, .75, 35), B('Column front/back', 6, 12.25, 1.5, 8, .75, 35), B('Column side', 6, 5.75, 1.5, .75, 6.5, 35), B('Column side', 13.25, 5.75, 1.5, .75, 6.5, 35),
+      B('Top layer', 2, 3, 36.5, 16, 12, .75), B('Top layer', 2, 3, 37.25, 16, 12, .75)],
+    'flight-paddle': () => [B('Paddle', 0, 0, 0, 13, 5, .75), B('Paddle', 13, 1.625, 0, 5, 1.75, .75)],
+    'pizza-peel': () => [B('Peel blank', 0, 0, 0, 14, 12, .5), B('Peel blank', 14, 5.125, 0, 8, 1.75, .5)],
+    'sliding-lid-box': () => [B('Side', 0, 0, 0, 10, .5, 3), B('Side', 0, 3.5, 0, 10, .5, 3), B('Front end', 0, .5, 0, .5, 3, 2.5), B('Back end', 9.5, .5, 0, .5, 3, 3), B('Bottom', .25, .25, .25, 9.5, 3.5, .25), B('Lid', 0, .28125, 2.5, 9.75, 3.4375, .25)],
+    'domino-set': () => { const o = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) o.push(B('Tile', i * 2.25, j * 1.25, 0, 2, 1, .375)); return o; },
+    'toy-train': () => { const o = [B('Engine base', 0, .625, .375, 6, 2.5, .75), B('Cab', 0, .625, 1.125, 1.5, 2.5, 2.5), B('Boiler', 1.5, 1.125, 1.125, 3.5, 1.5, 1.5), B('Smokestack', 3.5, 1.375, 2.125, 1, 1, 1.75)];
+      for (const x of [6.75, 12.5]) o.push(B('Car base', x, .625, .375, 5, 2.5, .75), B('Cargo block', x + .5, .875, 1.125, 4, 2, 1));
+      for (const x of [1.25, 4.75, 8, 10.5, 13.75, 16.25]) o.push(B('Axle', x - .125, 0, .625, .25, 3.75, .25), B('Wheel', x - .75, 0, 0, 1.5, .5, 1.5), B('Wheel', x - .75, 3.25, 0, 1.5, .5, 1.5)); return o; },
+    'propagation-station': () => [B('Base', 0, 0, 0, 12, 4, .75), B('End', 0, 1, .75, .75, 2, 7), B('End', 11.25, 1, .75, .75, 2, 7), B('Tube bar', .75, 1, 6.5, 10.5, 2, .75)],
+    'egg-holder': () => [B('Foot', 0, 0, 0, .75, 7, 1.5), B('Foot', 8.25, 0, 0, .75, 7, 1.5), B('Top', 0, 0, 1.5, 9, 7, .75)],
+    'game-stand': () => { const o = [B('Base', 0, 0, 0, 8, 6, .75), B('Upright', 2, 4.5, .75, 4, .75, 11), B('Headset cap', 2, 3, 11.75, 4, 3, .75)]; for (const z of [3, 7]) o.push(B('Controller shelf', 1.5, 1.5, z, 5, 3, .5), B('Shelf lip', 1.5, 1.25, z, 5, .25, .75)); return o; },
+    'card-holders': () => [0, 1, 2, 3].map(i => B('Holder', 0, i * 3.25, 0, 12, 2.5, .75)),
+    'puzzle-board': () => [B('Panel', .5, .5, 0, 34, 24, .5), B('Short rim', 0, .5, 0, .5, 24, 1), B('Short rim', 34.5, .5, 0, .5, 24, 1), B('Long rim', 0, 0, 0, 35, .5, 1), B('Long rim', 0, 24.5, 0, 35, .5, 1)],
     bookshelf: () => [B('Side', 0, 0, 0, .75, 11.25, 72), B('Side', 35.25, 0, 0, .75, 11.25, 72), B('Top/bottom', .75, 0, 71.25, 34.5, 11.25, .75), B('Top/bottom', .75, 0, 3, 34.5, 11.25, .75),
       B('Toe kick', .75, 0, 0, 34.5, .75, 3), B('Fixed shelf', .75, 0, 35.625, 34.5, 11.25, .75), B('Adjustable shelf', .8125, .25, 15, 34.375, 11, .75),
       B('Adjustable shelf', .8125, .25, 25, 34.375, 11, .75), B('Adjustable shelf', .8125, .25, 53.5, 34.375, 11, .75), B('Back', 0, 11.25, 0, 36, .25, 72)],
@@ -6487,11 +6835,11 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
   ];
 
   // Subcategories within each room: room -> [[id, name, [plan ids]]]
-  const SUBS = {"turning": [["vessels", "Bowls & vessels", ["turned-bowl", "segmented-bowl", "lidded-box", "natural-edge-bowl", "nesting-bowls", "footed-bowl", "turned-platter", "weed-pot", "bud-vase", "lidded-jar", "segmented-vase"]], ["kitchen-turn", "Kitchen", ["rolling-pin", "pepper-mill", "honey-dipper", "bottle-stopper", "salt-cellar", "spurtle-set", "mortar-pestle", "coffee-scoop", "egg-cups", "napkin-rings", "cake-stand", "citrus-reamer", "meat-tenderizer", "salt-pepper-shakers"]], ["pens", "Pens & small gifts", ["slimline-pen", "cigar-pen", "bolt-action-pen", "fountain-pen", "mechanical-pencil", "turned-keychain", "turned-bottle-opener", "letter-opener", "ring-box", "needle-case", "turned-pendant", "candlestick"]], ["xmas", "Christmas & decor", ["turned-ornament", "ball-ornament", "birdhouse-ornament", "finial-ornament", "turned-snowman", "turned-trees", "turned-angel", "turned-bell", "turned-candle-cups"]], ["shop-turn", "Shop & tools", ["turned-mallet", "tool-handle", "turning-tool-handle", "file-handle-set", "scratch-awl", "jam-chuck", "drawer-knobs", "turned-legs"]], ["toys", "Toys & games", ["spinning-top", "yo-yo", "ring-toss", "stacking-toy", "dreidel", "baby-rattle"]]], "living": [["tables", "Tables", ["shaker-table", "coffee-table", "tv-console", "dining-table", "sofa-table"]], ["seating", "Benches & seating", ["farmhouse-bench", "bed-bench", "entry-bench"]], ["shelves", "Shelves & storage", ["bookshelf", "floating-shelves", "wine-rack", "picture-ledge", "hanging-shelf", "blanket-ladder", "shoe-rack", "vinyl-stand", "coat-rack", "key-holder", "plant-stand", "succulent-box"]], ["wall", "Frames & wall decor", ["picture-frame", "mirror-frame", "wall-clock", "word-sign", "shadow-box", "photo-block"]], ["accents", "Candles & accents", ["lantern", "candle-box", "tealight-holder", "bookends", "coaster-set"]], ["games", "Games", ["chess-board", "cribbage-board", "tic-tac-toe"]], ["hobby", "Desks & hobby", ["fly-tying-desk", "writing-desk", "monitor-stand"]]], "bedroom": [["beds", "Beds & headboards", ["platform-bed", "headboard", "bed-bench"]], ["dressers", "Dressers & nightstands", ["nightstand", "dresser", "underbed-drawer", "shaker-table", "writing-desk"]], ["storage", "Shelves & storage", ["bookshelf", "floating-shelves", "coat-rack", "hanging-shelf", "blanket-ladder", "shoe-rack", "toy-box", "step-stool"]], ["jewelry", "Jewelry & valet", ["keepsake-box", "valet-tray", "jewelry-box", "necklace-hanger", "watch-stand", "headphone-stand"]], ["decor", "Mirrors & decor", ["mirror-frame", "growth-chart"]]], "kitchen": [["boards", "Cutting & serving boards", ["edge-grain-board", "end-grain-board", "serving-tray", "charcuterie-board", "lazy-susan", "trivet"]], ["racks", "Racks & holders", ["spice-rack", "wine-rack", "knife-strip", "pot-rack", "plate-rack", "paper-towel-holder", "knife-block", "utensil-holder", "cookbook-stand", "bottle-opener", "wine-caddy"]], ["organizers", "Boxes & organizers", ["bread-box", "recipe-box", "cutlery-tray", "baking-sheet-divider", "coffee-bar-shelf", "floating-shelves", "candle-box"]], ["furniture", "Islands, tables & stools", ["farmhouse-bench", "kitchen-island", "rolling-pantry", "step-stool", "butcher-block-table", "counter-stool", "dining-table", "outdoor-work-table"]], ["extras", "Herbs, pets & extras", ["tiered-planter", "wall-clock", "pet-feeder"]]], "gifts": [["kitchen-gifts", "Cutting boards & kitchen gifts", ["edge-grain-board", "end-grain-board", "serving-tray", "charcuterie-board", "spice-rack", "wine-rack", "knife-strip", "bread-box", "coffee-bar-shelf", "plate-rack", "paper-towel-holder", "bottle-opener", "recipe-box", "knife-block", "cookbook-stand", "utensil-holder", "lazy-susan", "trivet", "wine-caddy"]], ["boxes", "Boxes & keepsakes", ["keepsake-box", "jewelry-box", "valet-tray", "desk-organizer", "candle-box", "bath-tray", "tool-tote"]], ["laser-cnc", "Laser & CNC gifts", ["coaster-set", "house-sign", "word-sign", "ornament-set", "tealight-holder", "photo-block", "dice-tower"]], ["games", "Games & toys", ["chess-board", "cribbage-board", "tic-tac-toe", "tumbling-tower", "toy-truck", "toy-box", "cornhole-boards"]], ["decor", "Home decor", ["picture-frame", "mirror-frame", "wall-clock", "lantern", "bookends", "shadow-box", "picture-ledge", "hanging-shelf", "key-holder", "phone-stand", "headphone-stand", "necklace-hanger", "watch-stand", "growth-chart", "blanket-ladder"]], ["garden", "Garden & birds", ["planter-box", "birdhouse", "trellis-planter", "tall-planter", "succulent-box", "plant-stand", "bird-feeder", "bat-house", "planter-bench", "pet-feeder"]], ["fly-tier", "For fly tiers", ["fly-tying-station", "fly-tying-desk", "fly-tool-caddy", "thread-rack", "fly-travel-box"]]], "jigs": [["table-saw", "Table saw jigs", ["crosscut-sled", "tapering-jig", "spline-jig", "table-saw-safety", "box-joint-jig", "straight-line-sled", "tenon-jig", "dado-jig", "thin-rip-jig", "panel-sled", "zero-clearance-insert", "push-sticks", "featherboard"]], ["router", "Router jigs", ["router-sled", "circle-jig", "mortise-jig", "hinge-jig", "router-edge-guide", "juice-groove-jig", "slab-leveling-jig"]], ["drilling", "Drilling jigs", ["drill-press-table", "dowel-jig", "hardware-jig", "shelf-pin-jig", "drawer-front-jig", "pocket-hole-station", "angle-drill-guide"]], ["other-saws", "Bandsaw, miter saw & planer", ["bandsaw-circle-jig", "resaw-fence", "flip-stop", "planer-sled", "saw-guide"]], ["hand", "Hand tools & clamping", ["shooting-board", "clamping-squares", "bench-hook", "clamping-cauls", "sanding-blocks", "marking-gauge", "mallet"]]], "shop": [["benches", "Workbenches & work tables", ["2x4-bench", "assembly-table", "laminated-bench", "rolling-work-table", "folding-wall-table", "knockdown-table", "torsion-box-table", "storage-island", "outdoor-work-table"]], ["stations", "Tool stations", ["router-table", "miter-saw-station", "outfeed-table", "sharpening-station", "planer-stand", "drill-press-stand", "sawhorses"]], ["carts", "Carts", ["tool-cart", "plywood-cart", "shop-vac-cart"]], ["storage", "Shop storage & walls", ["wall-cabinet", "lumber-rack", "clamp-rack", "router-bit-tray", "french-cleat-wall", "scrap-bin", "pegboard-wall", "sandpaper-organizer", "charging-station", "garden-tool-rack", "tool-tote"]]], "outdoor": [["seating", "Seating & tables", ["garden-bench", "patio-table", "outdoor-coffee-table", "porch-swing", "patio-side-table", "adirondack-chair", "picnic-table", "planter-bench"]], ["planters", "Planters & garden", ["planter-box", "raised-bed", "trellis-planter", "window-box", "tall-planter", "tiered-planter", "elevated-planter", "garden-arbor"]], ["birds", "Birds & wildlife", ["birdhouse", "bird-feeder", "bat-house"]], ["yard", "Yard storage", ["firewood-rack", "deck-box", "compost-bin", "garden-tool-rack", "trash-enclosure"]], ["work", "Work & potting", ["sawhorses", "potting-bench", "outdoor-work-table"]], ["games", "Games & signs", ["cornhole-boards", "house-sign", "lantern", "wine-caddy"]]]};
+  const SUBS = {"turning": [["vessels", "Bowls & vessels", ["turned-bowl", "segmented-bowl", "lidded-box", "natural-edge-bowl", "nesting-bowls", "footed-bowl", "turned-platter", "weed-pot", "bud-vase", "lidded-jar", "segmented-vase"]], ["kitchen-turn", "Kitchen", ["rolling-pin", "pepper-mill", "honey-dipper", "bottle-stopper", "salt-cellar", "spurtle-set", "mortar-pestle", "coffee-scoop", "egg-cups", "napkin-rings", "cake-stand", "citrus-reamer", "meat-tenderizer", "salt-pepper-shakers"]], ["pens", "Pens & small gifts", ["slimline-pen", "cigar-pen", "bolt-action-pen", "fountain-pen", "mechanical-pencil", "turned-keychain", "turned-bottle-opener", "letter-opener", "ring-box", "needle-case", "turned-pendant", "candlestick"]], ["xmas", "Christmas & decor", ["turned-ornament", "ball-ornament", "birdhouse-ornament", "finial-ornament", "turned-snowman", "turned-trees", "turned-angel", "turned-bell", "turned-candle-cups"]], ["shop-turn", "Shop & tools", ["turned-mallet", "tool-handle", "turning-tool-handle", "file-handle-set", "scratch-awl", "jam-chuck", "drawer-knobs", "turned-legs"]], ["toys", "Toys & games", ["spinning-top", "yo-yo", "ring-toss", "stacking-toy", "dreidel", "baby-rattle"]]], "living": [["tables", "Tables", ["shaker-table", "coffee-table", "tv-console", "dining-table", "sofa-table"]], ["seating", "Benches & seating", ["farmhouse-bench", "bed-bench", "entry-bench"]], ["shelves", "Shelves & storage", ["bookshelf", "floating-shelves", "wine-rack", "picture-ledge", "hanging-shelf", "blanket-ladder", "shoe-rack", "vinyl-stand", "coat-rack", "key-holder", "plant-stand", "succulent-box"]], ["wall", "Frames & wall decor", ["picture-frame", "mirror-frame", "wall-clock", "word-sign", "shadow-box", "photo-block"]], ["accents", "Candles & accents", ["lantern", "candle-box", "tealight-holder", "bookends", "coaster-set", "propagation-station"]], ["games", "Games", ["chess-board", "cribbage-board", "tic-tac-toe", "domino-set", "card-holders", "puzzle-board"]], ["hobby", "Desks & hobby", ["fly-tying-desk", "writing-desk", "monitor-stand"]]], "bedroom": [["beds", "Beds & headboards", ["platform-bed", "headboard", "bed-bench"]], ["dressers", "Dressers & nightstands", ["nightstand", "dresser", "underbed-drawer", "shaker-table", "writing-desk"]], ["storage", "Shelves & storage", ["bookshelf", "floating-shelves", "coat-rack", "hanging-shelf", "blanket-ladder", "shoe-rack", "toy-box", "step-stool", "game-stand"]], ["jewelry", "Jewelry & valet", ["keepsake-box", "valet-tray", "jewelry-box", "necklace-hanger", "watch-stand", "headphone-stand", "sliding-lid-box"]], ["decor", "Mirrors & decor", ["mirror-frame", "growth-chart"]]], "kitchen": [["boards", "Cutting & serving boards", ["edge-grain-board", "end-grain-board", "serving-tray", "charcuterie-board", "lazy-susan", "trivet", "flight-paddle", "pizza-peel"]], ["racks", "Racks & holders", ["spice-rack", "wine-rack", "knife-strip", "pot-rack", "plate-rack", "paper-towel-holder", "knife-block", "utensil-holder", "cookbook-stand", "bottle-opener", "wine-caddy"]], ["organizers", "Boxes & organizers", ["bread-box", "recipe-box", "cutlery-tray", "baking-sheet-divider", "coffee-bar-shelf", "floating-shelves", "candle-box", "egg-holder"]], ["furniture", "Islands, tables & stools", ["farmhouse-bench", "kitchen-island", "rolling-pantry", "step-stool", "butcher-block-table", "counter-stool", "dining-table", "outdoor-work-table"]], ["extras", "Herbs, pets & extras", ["tiered-planter", "wall-clock", "pet-feeder"]]], "gifts": [["kitchen-gifts", "Cutting boards & kitchen gifts", ["edge-grain-board", "end-grain-board", "serving-tray", "charcuterie-board", "spice-rack", "wine-rack", "knife-strip", "bread-box", "coffee-bar-shelf", "plate-rack", "paper-towel-holder", "bottle-opener", "recipe-box", "knife-block", "cookbook-stand", "utensil-holder", "lazy-susan", "trivet", "wine-caddy", "flight-paddle", "pizza-peel", "egg-holder"]], ["boxes", "Boxes & keepsakes", ["keepsake-box", "jewelry-box", "valet-tray", "desk-organizer", "candle-box", "bath-tray", "tool-tote", "sliding-lid-box"]], ["laser-cnc", "Laser & CNC gifts", ["coaster-set", "house-sign", "word-sign", "ornament-set", "tealight-holder", "photo-block", "dice-tower"]], ["games", "Games & toys", ["chess-board", "cribbage-board", "tic-tac-toe", "tumbling-tower", "toy-truck", "toy-box", "cornhole-boards", "domino-set", "toy-train", "card-holders", "puzzle-board"]], ["decor", "Home decor", ["picture-frame", "mirror-frame", "wall-clock", "lantern", "bookends", "shadow-box", "picture-ledge", "hanging-shelf", "key-holder", "phone-stand", "headphone-stand", "necklace-hanger", "watch-stand", "growth-chart", "blanket-ladder", "game-stand"]], ["garden", "Garden & birds", ["planter-box", "birdhouse", "trellis-planter", "tall-planter", "succulent-box", "plant-stand", "bird-feeder", "bat-house", "planter-bench", "pet-feeder", "propagation-station"]], ["fly-tier", "For fly tiers", ["fly-tying-station", "fly-tying-desk", "fly-tool-caddy", "thread-rack", "fly-travel-box"]]], "jigs": [["table-saw", "Table saw jigs", ["crosscut-sled", "tapering-jig", "spline-jig", "table-saw-safety", "box-joint-jig", "straight-line-sled", "tenon-jig", "dado-jig", "thin-rip-jig", "panel-sled", "zero-clearance-insert", "push-sticks", "featherboard"]], ["router", "Router jigs", ["router-sled", "circle-jig", "mortise-jig", "hinge-jig", "router-edge-guide", "juice-groove-jig", "slab-leveling-jig"]], ["drilling", "Drilling jigs", ["drill-press-table", "dowel-jig", "hardware-jig", "shelf-pin-jig", "drawer-front-jig", "pocket-hole-station", "angle-drill-guide"]], ["other-saws", "Bandsaw, miter saw & planer", ["bandsaw-circle-jig", "resaw-fence", "flip-stop", "planer-sled", "saw-guide"]], ["hand", "Hand tools & clamping", ["shooting-board", "clamping-squares", "bench-hook", "clamping-cauls", "sanding-blocks", "marking-gauge", "mallet"]]], "shop": [["benches", "Workbenches & work tables", ["2x4-bench", "assembly-table", "laminated-bench", "rolling-work-table", "folding-wall-table", "knockdown-table", "torsion-box-table", "storage-island", "outdoor-work-table", "cutting-grid", "downdraft-table"]], ["stations", "Tool stations", ["router-table", "miter-saw-station", "outfeed-table", "sharpening-station", "planer-stand", "drill-press-stand", "sawhorses", "lathe-stand", "grinder-stand", "air-filter-box"]], ["carts", "Carts", ["tool-cart", "plywood-cart", "shop-vac-cart", "clamp-cart", "rolling-stool"]], ["storage", "Shop storage & walls", ["wall-cabinet", "lumber-rack", "clamp-rack", "router-bit-tray", "french-cleat-wall", "scrap-bin", "pegboard-wall", "sandpaper-organizer", "charging-station", "garden-tool-rack", "tool-tote", "hardware-cabinet", "drying-rack", "chisel-rack"]]], "outdoor": [["seating", "Seating & tables", ["garden-bench", "patio-table", "outdoor-coffee-table", "porch-swing", "patio-side-table", "adirondack-chair", "picnic-table", "planter-bench"]], ["planters", "Planters & garden", ["planter-box", "raised-bed", "trellis-planter", "window-box", "tall-planter", "tiered-planter", "elevated-planter", "garden-arbor"]], ["birds", "Birds & wildlife", ["birdhouse", "bird-feeder", "bat-house"]], ["yard", "Yard storage", ["firewood-rack", "deck-box", "compost-bin", "garden-tool-rack", "trash-enclosure"]], ["work", "Work & potting", ["sawhorses", "potting-bench", "outdoor-work-table"]], ["games", "Games & signs", ["cornhole-boards", "house-sign", "lantern", "wine-caddy"]]]};
 
   // Finish recipes, and which one suits each plan
   const FINISHES = [{"id": "food-safe-oil", "name": "Food-safe oil and board butter", "for": "Cutting boards, serving boards and butcher block", "look": "Natural, low sheen, deepens the colour a little", "need": ["Food-grade mineral oil", "Board butter (mineral oil and beeswax)", "Clean lint-free rags", "220-grit sandpaper"], "steps": ["Sand to 220 grit and blow or vacuum off the dust.", "Wipe the board with a damp cloth to raise the grain, let it dry, then sand lightly with 220 again.", "Flood the surface with mineral oil, end grain too, and let it soak for about 20 minutes.", "Wipe off everything that has not soaked in.", "Repeat once a day until the wood stops drinking it: usually 3 or 4 days for end grain.", "Rub in a coat of board butter and buff it off. Re-oil whenever the board looks dry."], "time": "Usable the next day; re-oil about once a month", "safety": "Use food-grade mineral oil, not vegetable oil, which can go rancid. Hand-wash boards; never soak them or put them in the dishwasher."}, {"id": "walnut-oil-wax", "name": "Walnut with oil and wax", "for": "Walnut furniture, boxes and decor", "look": "Deep, warm brown with a soft satin sheen", "need": ["Danish oil or a tung-oil finish", "Paste wax", "Lint-free rags", "0000 steel wool or a white abrasive pad"], "steps": ["Sand to 180, then 220. Walnut darkens with the first coat, so check for scratches under a raking light first.", "Wipe on a generous coat of oil and keep the surface wet for about 15 minutes.", "Wipe off all the excess so nothing sits on top.", "Let it dry overnight, rub lightly with 0000 steel wool or a white pad, and add a second coat. A third coat on tops.", "After the last coat has dried a few days, apply paste wax and buff it to a sheen."], "time": "Dry to the touch overnight; full cure takes a couple of weeks", "safety": "Rags soaked in oil finishes can catch fire on their own as they dry. Lay them flat outside to dry, or seal them in a metal can full of water."}, {"id": "maple-clear", "name": "Maple kept pale", "for": "Maple furniture, desks and shelves", "look": "Clear and light: keeps maple from turning yellow", "need": ["Water-based polyurethane (satin)", "A synthetic-bristle brush or foam pad", "320-grit sandpaper", "Tack cloth"], "steps": ["Sand to 220. Maple shows swirl marks, so hand-sand the last grit with the grain.", "Remove all dust with a vacuum and a tack cloth.", "Brush on a thin coat of water-based poly with long strokes. Do not over-brush.", "When dry (about 2 hours), sand lightly with 320 and remove the dust.", "Apply two more thin coats the same way. Use four on a desk or table top."], "time": "Recoat in about 2 hours; gentle use after a day, full cure in about a week", "safety": "Work with good airflow and follow the can for dry and cure times."}, {"id": "cherry-natural", "name": "Cherry, no stain", "for": "Cherry furniture and boxes", "look": "Rich colour that darkens naturally to a deep red-brown in sunlight", "need": ["Boiled linseed oil (or Danish oil)", "Wipe-on polyurethane (satin)", "Lint-free rags", "320-grit sandpaper"], "steps": ["Sand to 220. Skip stain: cherry blotches, and it darkens beautifully on its own.", "Wipe on a thin coat of boiled linseed oil to bring out the figure, then wipe it all off.", "Let it dry for a full day.", "Wipe on three thin coats of wipe-on poly, sanding lightly with 320 between coats.", "Put the piece in indirect sunlight for a few days to speed up the darkening evenly."], "time": "Oil dries overnight; poly recoats in a few hours", "safety": "Linseed-oil rags can self-heat and catch fire. Dry them flat outside or seal them in a metal can of water."}, {"id": "white-oak-hardwax", "name": "White oak with hardwax oil", "for": "White oak tables, benches and shelves", "look": "Natural, matte, close to raw wood", "need": ["A hardwax oil made for furniture", "A white abrasive pad or applicator", "Lint-free rags"], "steps": ["Sand to 150 or 180 (hardwax oils soak in better than on very fine sanding; check your product).", "Vacuum all the dust out of the open grain.", "Apply a thin coat with the pad, working it into the grain.", "Wipe off every bit of excess within the time on the can.", "Add a second coat on table tops and anything that gets wet."], "time": "Light use after a day or two; full cure in about one to three weeks, depending on the product", "safety": "Treat the rags like any oil finish: dry them flat outside or keep them in a sealed metal can with water."}, {"id": "pine-no-blotch", "name": "Stained pine without blotches", "for": "Pine furniture, benches and shelves", "look": "Even colour with no dark patches", "need": ["Pre-stain wood conditioner or a 1-lb cut of dewaxed shellac", "Gel stain", "Oil-based or water-based polyurethane", "Rags and a brush"], "steps": ["Sand to 180. Going finer makes pine take stain unevenly.", "Apply the conditioner (or a thin shellac washcoat) and let it dry as the can says.", "Wipe on gel stain, wait a few minutes, and wipe off the excess with the grain.", "Test the stain on a scrap from the same board first.", "Let it dry, then apply two or three coats of polyurethane, sanding lightly between coats."], "time": "About a day for conditioner and stain; follow the can for poly recoat times", "safety": "Work with good airflow, and treat stain-soaked rags as a fire risk."}, {"id": "plywood-shop", "name": "Tough shop finish for plywood", "for": "Baltic birch shop furniture, cabinets and carts", "look": "Clear satin that wipes clean and resists glue drips", "need": ["Wipe-on or water-based polyurethane", "Foam brush or rag", "220-grit sandpaper"], "steps": ["Ease all edges and sand faces to 180 or 220. Do not sand through the thin face veneer.", "Seal the plywood edges with an extra coat; they soak up more finish.", "Apply two coats of poly, sanding lightly between them.", "Add a third coat to work surfaces; glue pops off a finished top."], "time": "Ready for light shop use the next day", "safety": "Wear a dust mask when sanding plywood."}, {"id": "cedar-outdoor", "name": "Cedar outdoors", "for": "Cedar planters, benches, birdhouses and outdoor furniture", "look": "Warm cedar colour, or leave it to weather silver-grey", "need": ["Penetrating exterior oil or semi-transparent stain (UV protection)", "A brush or pump sprayer", "Rags"], "steps": ["Build with exterior screws and glue rated for outdoor use.", "Make sure the wood is clean and dry, then apply the exterior oil generously.", "Back-brush to work it in, and wipe off any puddles after 15 to 20 minutes.", "Leave the inside of planters and the inside of bird and bat houses bare.", "Re-coat every one to two years, or when water stops beading.", "Or skip the finish entirely: cedar weathers to a silver grey and still lasts outdoors."], "time": "Dry in about a day; avoid rain for 24 to 48 hours", "safety": "Do not put finish inside birdhouses, bat houses or edible-plant planters. Oil-soaked rags can self-heat: dry them flat outside."}, {"id": "outdoor-spar", "name": "Outdoor furniture with spar urethane", "for": "Outdoor tables and seating in pine or hardwood", "look": "Clear gloss or satin with strong weather protection", "need": ["Spar (marine) urethane with UV blockers", "A natural-bristle brush", "220-grit sandpaper"], "steps": ["Sand to 180 and remove all dust.", "Thin the first coat about 10% (check the can) so it soaks in.", "Apply at least three more full coats, sanding lightly between them.", "Pay extra attention to end grain and the feet, where water soaks in.", "Inspect every spring and add a fresh coat where it looks dull."], "time": "Recoat time per the can (often overnight); a few days before outdoor use", "safety": "Use in a ventilated space and keep away from flames. Treat rags as a fire risk."}, {"id": "mdf-paint", "name": "Painted MDF", "for": "MDF jigs, signs and painted projects", "look": "Smooth painted finish with no fuzzy edges", "need": ["Shellac-based primer (or thinned wood glue for the edges)", "Paint", "220 and 320-grit sandpaper", "Dust mask"], "steps": ["Seal the cut edges first: they soak up paint and go fuzzy. Two coats of shellac-based primer on the edges.", "Sand the edges smooth with 220.", "Prime the whole piece and sand lightly with 320 when dry.", "Paint two thin coats.", "Add a clear topcoat on anything that gets handled a lot."], "time": "Primer dries in about an hour; paint per the can", "safety": "Always wear a dust mask when sanding or cutting MDF."}, {"id": "shellac-quick", "name": "Quick shellac finish for small gifts", "for": "Boxes, frames, ornaments and small indoor gifts", "look": "Warm glow with a hand-rubbed sheen", "need": ["Dewaxed shellac (about a 2-lb cut)", "A pad made from cotton cloth", "Paste wax", "0000 steel wool"], "steps": ["Sand to 220.", "Wipe or pad on a thin coat. Shellac dries in minutes.", "Add four to six thin coats, scuffing lightly with 0000 steel wool every couple of coats.", "Let it dry for a day, then rub on paste wax and buff."], "time": "Dries in minutes; handle the next day", "safety": "Not for cutting boards, coasters or anything that sees water, alcohol or heat: those spot shellac."}, {"id": "laser-engraved", "name": "Laser-engraved pieces", "for": "Coasters, signs, ornaments and engraved gifts", "look": "Crisp engraving with no smoke stains", "need": ["Masking tape or transfer tape (optional, applied before engraving)", "A soft brush and a damp cloth", "Wipe-on polyurethane, or spray lacquer for signs and ornaments"], "steps": ["Run a test engrave on a scrap of the same wood first.", "Mask the surface before engraving if your wood scorches easily, then peel the mask off afterwards.", "Clean smoke residue with a soft brush and a barely damp cloth, or sand lightly with 320.", "Coasters: three coats of wipe-on poly for ring resistance. Signs and ornaments: two or three light coats of spray lacquer.", "Let coasters cure for a week before using them with hot drinks."], "time": "Usable the next day; full cure in about a week", "safety": "Keep the laser's exhaust running while engraving and while the smoke clears. Never leave a laser running unattended."}, {"id": "toy-safe", "name": "Finish for toys and games", "for": "Toy trucks, game pieces, blocks and toy boxes", "look": "Natural and smooth", "need": ["Food-grade mineral oil and beeswax, or a finish labelled safe for toys once cured", "Lint-free rags"], "steps": ["Round every edge and sand to 220 so there are no splinters.", "Wipe on mineral oil, let it soak in, and wipe off the excess.", "Buff in a thin coat of beeswax.", "If you use any other finish, let it cure fully (often a few weeks) before the toy is played with."], "time": "Ready the next day with oil and wax", "safety": "Check that small parts are too big to be a choking hazard for young children, and avoid finishes not meant for toys."}];
-  const FIN_FOOD = ["salt-cellar", "spurtle-set", "mortar-pestle", "coffee-scoop", "egg-cups", "cake-stand", "citrus-reamer", "meat-tenderizer", "salt-pepper-shakers", "nesting-bowls", "footed-bowl", "turned-platter", "lidded-jar", "baby-rattle", "turned-bowl", "segmented-bowl", "rolling-pin", "honey-dipper", "pepper-mill", "butcher-block-table", "charcuterie-board", "edge-grain-board", "end-grain-board", "knife-block", "lazy-susan", "serving-tray", "trivet"], FIN_TOYS = ["yo-yo", "ring-toss", "stacking-toy", "dreidel", "spinning-top", "chess-board", "cribbage-board", "dice-tower", "tic-tac-toe", "toy-box", "toy-truck", "tumbling-tower"], FIN_LASER = ["coaster-set", "ornament-set", "word-sign", "house-sign", "photo-block", "tealight-holder"];
+  const FIN_FOOD = ["flight-paddle", "pizza-peel", "egg-holder", "salt-cellar", "spurtle-set", "mortar-pestle", "coffee-scoop", "egg-cups", "cake-stand", "citrus-reamer", "meat-tenderizer", "salt-pepper-shakers", "nesting-bowls", "footed-bowl", "turned-platter", "lidded-jar", "baby-rattle", "turned-bowl", "segmented-bowl", "rolling-pin", "honey-dipper", "pepper-mill", "butcher-block-table", "charcuterie-board", "edge-grain-board", "end-grain-board", "knife-block", "lazy-susan", "serving-tray", "trivet"], FIN_TOYS = ["domino-set", "toy-train", "yo-yo", "ring-toss", "stacking-toy", "dreidel", "spinning-top", "chess-board", "cribbage-board", "dice-tower", "tic-tac-toe", "toy-box", "toy-truck", "tumbling-tower"], FIN_LASER = ["coaster-set", "ornament-set", "word-sign", "house-sign", "photo-block", "tealight-holder"];
   const finishFor = p => { const id = FIN_FOOD.includes(p.id) ? 'food-safe-oil' : FIN_TOYS.includes(p.id) ? 'toy-safe' : FIN_LASER.includes(p.id) ? 'laser-engraved'
     : p.wood === 'cedar' ? 'cedar-outdoor' : p.rooms.includes('outdoor') ? 'outdoor-spar' : p.wood === 'mdf' ? 'mdf-paint' : p.wood === 'birchply' ? 'plywood-shop'
     : ({ walnut: 'walnut-oil-wax', maple: 'maple-clear', cherry: 'cherry-natural', whiteoak: 'white-oak-hardwax', pine: 'pine-no-blotch' })[p.wood] || 'shellac-quick';
@@ -6500,8 +6848,8 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
 
   // Seasonal collections, shown first on the app home and the website. from/to are MM-DD, inclusive; the first match wins.
   const SEASONS = [
-    { id: 'gifts', from: '11-15', to: '12-24', title: 'Last-minute gift builds', sub: 'Handmade gifts you can finish in a weekend or less', ids: ['charcuterie-board', 'edge-grain-board', 'turned-ornament', 'ball-ornament', 'birdhouse-ornament', 'turned-snowman', 'slimline-pen', 'coaster-set', 'valet-tray', 'cribbage-board', 'dice-tower', 'knife-strip', 'serving-tray', 'keepsake-box', 'tumbling-tower', 'toy-truck', 'phone-stand', 'ornament-set', 'photo-block', 'watch-stand', 'bottle-opener'] },
-    { id: 'winter', from: '12-25', to: '02-28', title: 'Winter shop projects', sub: 'Too cold to build outside? Make the shop better', ids: ['crosscut-sled', 'router-sled', 'french-cleat-wall', 'clamp-rack', 'tool-cart', 'assembly-table', 'miter-saw-station', 'router-table', 'outfeed-table', 'lumber-rack', 'push-sticks', 'featherboard'] },
+    { id: 'gifts', from: '11-15', to: '12-24', title: 'Last-minute gift builds', sub: 'Handmade gifts you can finish in a weekend or less', ids: ['charcuterie-board', 'edge-grain-board', 'turned-ornament', 'ball-ornament', 'birdhouse-ornament', 'turned-snowman', 'slimline-pen', 'coaster-set', 'valet-tray', 'cribbage-board', 'dice-tower', 'knife-strip', 'serving-tray', 'keepsake-box', 'tumbling-tower', 'toy-truck', 'phone-stand', 'ornament-set', 'photo-block', 'watch-stand', 'bottle-opener', 'card-holders', 'flight-paddle', 'sliding-lid-box', 'propagation-station'] },
+    { id: 'winter', from: '12-25', to: '02-28', title: 'Winter shop projects', sub: 'Too cold to build outside? Make the shop better', ids: ['crosscut-sled', 'router-sled', 'french-cleat-wall', 'clamp-rack', 'tool-cart', 'assembly-table', 'miter-saw-station', 'router-table', 'outfeed-table', 'lumber-rack', 'push-sticks', 'featherboard', 'downdraft-table', 'clamp-cart', 'hardware-cabinet', 'cutting-grid'] },
     { id: 'spring', from: '03-01', to: '05-31', title: 'Spring garden builds', sub: 'Get them built before planting time', ids: ['raised-bed', 'planter-box', 'potting-bench', 'garden-bench', 'birdhouse', 'trellis-planter', 'tall-planter', 'elevated-planter', 'window-box', 'bird-feeder', 'bat-house', 'planter-bench'] },
     { id: 'fathers', from: '06-01', to: '06-21', title: "Father's Day builds", sub: 'Gifts for the dad who has everything (except this)', ids: ['valet-tray', 'tool-tote', 'mallet', 'watch-stand', 'bottle-opener', 'cribbage-board', 'wine-caddy', 'headphone-stand', 'knife-strip', 'chess-board', 'desk-organizer', 'cornhole-boards'] },
     { id: 'summer', from: '06-22', to: '08-31', title: 'Summer outdoor builds', sub: 'Furniture and games for the deck, patio and yard', ids: ['adirondack-chair', 'picnic-table', 'cornhole-boards', 'patio-table', 'outdoor-coffee-table', 'porch-swing', 'deck-box', 'garden-arbor', 'planter-bench', 'tumbling-tower', 'tic-tac-toe', 'birdhouse'] },
