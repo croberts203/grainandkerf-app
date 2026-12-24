@@ -1887,12 +1887,12 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
   [].forEach.call(forms, function (f) {
     var n = document.createElement('p'); n.className = 'gk-founding';
     n.style.cssText = 'margin:8px 0 0;font-size:14px;font-weight:600;color:#b3261e';
-    n.textContent = FOUNDING; f.appendChild(n);
+    n.textContent = FOUNDING + ' '; var lk = document.createElement('a'); lk.href = 'https://grainandkerf.com/founding/'; lk.textContent = 'How it works'; lk.style.color = 'inherit'; n.appendChild(lk); f.appendChild(n);
   });
   if (forms.length) fetch(URL + '?config=1').then(function (r) { return r.json(); }).then(function (c) {
     [].forEach.call(document.querySelectorAll('.gk-founding'), function (n) {
       if (c.founding_open === false) { n.remove(); return; }
-      if (c.founding_until) n.textContent = FOUNDING + ' Open until ' + new Date(c.founding_until).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + '.';
+      if (c.founding_until) n.firstChild.textContent = FOUNDING + ' Open until ' + new Date(c.founding_until).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + '. ';
     });
   }).catch(function () {});
   [].forEach.call(forms, function (f) {
