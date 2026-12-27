@@ -845,7 +845,8 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
     const sizes = [...new Set((text.match(/\d+(?: \d\/\d+)?(?:\/\d+)?"? Forstner/gi) || []).map(s => s.replace(/"? Forstner/i, '"')))];
     for (const s of sizes) { const name = `${s} Forstner bit`; if (!seen.has(name)) { seen.add(name); bits.push({ name, q: `${s.replace('"', '').replace(' ', '-')} inch forstner bit` }); } }
     const sup = [], sseen = new Set(), stext = [...(p.steps || []), ...(p.hardware || [])].join(' \n ');
-    for (const [re, name, q] of SUPPLIES) if (re.test(stext) && !sseen.has(name)) { if (name.startsWith('Wood glue') && sseen.has('Titebond III wood glue')) continue; sseen.add(name); sup.push({ name, q }); }
+    const htext = (p.hardware || []).join(' \n '), HW = ['Cabinet pulls', 'Knobs (star or pull)', 'Hinges', 'Rare-earth magnets']; // only when the plan's own shopping list names them
+    for (const [re, name, q] of SUPPLIES) if (re.test(HW.includes(name) ? htext : stext) && !sseen.has(name)) { if (name.startsWith('Wood glue') && sseen.has('Titebond III wood glue')) continue; sseen.add(name); sup.push({ name, q }); }
     const no = p.noSuggest || [], ok = x => !no.includes(x.name); // words in a warning ("don't use magnets") are not a shopping list
     return { tools: toolList, bits: bits.filter(ok), supplies: sup.filter(ok).slice(0, 10) };
   }
@@ -5195,7 +5196,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'slimline-pen', cat: 'woodworking', name: 'Slimline pen', size: '5 1/4" long', level: 'Beginner', time: '1 hour', wood: 'padauk',
       blurb: 'The classic first lathe project: drill a blank, glue in brass tubes, turn it to the bushings and press in the kit parts. A pen a night, and they make great gifts.',
-      tools: ['Wood lathe (a mini lathe is fine)', 'Pen mandrel and slimline bushings', 'Drill press with a 7 mm bit and a pen vise', 'Barrel trimmer (pen mill)', 'Spindle gouge or a carbide turning tool', 'Pen press or a clamp', 'Safety glasses'],
+      tools: ['Wood lathe (a mini lathe is fine)', 'Pen mandrel and slimline bushings', 'Drill press with a 7 mm bit and a pen vise', 'Barrel trimmer (pen mill)', 'Spindle gouge or a carbide turning tool', 'Pen press or a clamp', 'Safety glasses with side shields, or a full face shield'],
       parts: [P('Pen blank', 1, 5, 0.75, 0.75, 'solid', true)],
       hardware: ['Slimline pen kit with 7 mm tubes', 'Thin or medium CA glue', 'CA finish or friction polish', 'Abrasives 150 to 600 and micro-mesh'],
       steps: ['Cut the blank into two pieces to match the kit\'s tube lengths, plus 1/16". Mark a line across them so the grain lines up later.',
@@ -5210,7 +5211,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'bottle-stopper', cat: 'woodworking', name: 'Turned bottle stopper', size: '1 1/2" dia × 2" H (plus stopper)', level: 'Beginner', time: '1 hour', wood: 'cherry',
       blurb: 'A turned wooden top on a stainless steel stopper. A great use for small offcuts and fancy burls, and a quick gift with a bottle of something good.',
-      tools: ['Wood lathe', 'Stopper chuck or a 3/8"-16 mandrel', 'Drill with a 3/8" bit (or the size your kit says)', 'Spindle gouge or a carbide tool', 'Safety glasses'],
+      tools: ['Wood lathe', 'Stopper chuck or a 3/8"-16 mandrel', 'Drill with a 3/8" bit (or the size your kit says)', 'Spindle gouge or a carbide tool', 'Full face shield'],
       parts: [P('Stopper blank', 1, 2.25, 1.75, 1.75, 'solid', true)],
       hardware: ['Stainless steel bottle stopper kit', 'Epoxy or CA glue (if the kit is glue-in)', 'Friction polish or wipe-on poly'],
       steps: ['Square the blank and drill the hole your stopper kit asks for in one end, straight and centred.',
@@ -5224,7 +5225,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'rolling-pin', cat: 'woodworking', name: 'French rolling pin', size: '20" long × 2" dia', level: 'Beginner', time: '1 afternoon', wood: 'maple',
       blurb: 'A tapered, handle-free French pin in hard maple. One square blank, a gouge and a long sanding block, and it will outlast every rolling pin in the drawer.',
-      tools: ['Wood lathe with 21" between centres', 'Roughing gouge and a skew chisel or spindle gouge', 'Calipers', 'A long, flat sanding block', 'Safety glasses'],
+      tools: ['Wood lathe with 21" between centres', 'Roughing gouge and a skew chisel or spindle gouge', 'Calipers', 'A long, flat sanding block', 'Safety glasses with side shields, or a full face shield'],
       parts: [P('Pin blank', 1, 21, 2.25, 2.25, 'solid', true)],
       hardware: ['Food-safe mineral oil and beeswax'],
       steps: ['Mark the centres on both ends and knock the corners off on the table saw or a jointer, so it starts nearly round.',
@@ -5238,7 +5239,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'turned-mallet', cat: 'woodworking', name: "Turned carver's mallet", size: '11" long, 3 1/2" head', level: 'Beginner', time: '1 afternoon', wood: 'maple',
       blurb: 'A round mallet for carving and chisel work: a dense maple head on an ash handle, joined with a wedged through-tenon. Every turner should make their own.',
-      tools: ['Wood lathe', 'Roughing gouge and a spindle gouge', 'Parting tool and calipers', 'Drill press with a 1" Forstner bit', 'Saw for the wedge kerf', 'Safety glasses'],
+      tools: ['Wood lathe', 'Roughing gouge and a spindle gouge', 'Parting tool and calipers', 'Drill press with a 1" Forstner bit', 'Saw for the wedge kerf', 'Safety glasses with side shields, or a full face shield'],
       parts: [P('Head', 1, 5, 3.75, 3.75, 'solid', true), P('Handle', 1, 8, 1.5, 1.5, 'solid', true, 'ash')],
       hardware: ['Epoxy or glue', 'A hardwood wedge', 'Boiled linseed oil'],
       steps: ['Turn the head blank to a 3 1/2" cylinder between centres, then shape it with a slight barrel and rounded ends.',
@@ -5252,7 +5253,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'spinning-top', cat: 'woodworking', name: 'Spinning top', size: '2 1/4" dia × 2 1/2" H', level: 'Beginner', time: '1 hour', wood: 'maple',
       blurb: 'A twirl-the-stem top from a scrap of maple. Ten minutes of turning, a burned-in line or two for colour, and kids will spin it for hours.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a parting tool', 'A wire or a scrap of hardwood for burn lines', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a parting tool', 'A wire or a scrap of hardwood for burn lines', 'Full face shield'],
       parts: [P('Top blank', 1, 3, 2.5, 2.5, 'solid', true)],
       hardware: ['Toy-safe finish: beeswax or food-safe oil'],
       steps: ['Hold the blank in the chuck and turn it round.',
@@ -5266,7 +5267,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'candlestick', cat: 'woodworking', name: 'Turned candlestick', size: '4" base × 10" H', level: 'Intermediate', time: '1 afternoon', wood: 'cherry',
       blurb: 'A spindle candlestick with beads, coves and a brass cup insert. Good practice for every spindle cut, and they look best made in pairs.',
-      tools: ['Wood lathe with 12" between centres', 'Spindle gouge, skew chisel and parting tool', 'Calipers and a story stick', 'Drill with a Forstner bit to fit the cup insert', 'Safety glasses'],
+      tools: ['Wood lathe with 12" between centres', 'Spindle gouge, skew chisel and parting tool', 'Calipers and a story stick', 'Drill with a Forstner bit to fit the cup insert', 'Full face shield'],
       parts: [P('Candlestick blank', 1, 11, 4.25, 4.25, 'solid', true)],
       hardware: ['Brass candle cup insert', 'Felt pad for the base', 'Wipe-on oil or friction polish'],
       steps: ['Make a story stick: a strip of wood with the height of each bead, cove and the base marked on it. Make one, then copy it for the second.',
@@ -5281,7 +5282,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'pepper-mill', cat: 'woodworking', name: 'Pepper mill', size: '2 1/2" dia × 8" H', level: 'Intermediate', time: '1 afternoon', wood: 'walnut',
       blurb: 'A walnut pepper mill built around a ceramic grinder kit. Two blanks, some careful drilling and a shape you choose, and it will grind for decades.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Forstner bits for the kit (usually 1 3/4", 1 1/16" and 1")', 'Drill chuck for the tailstock', 'Spindle gouge and parting tool', 'Calipers', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Forstner bits for the kit (usually 1 3/4", 1 1/16" and 1")', 'Drill chuck for the tailstock', 'Spindle gouge and parting tool', 'Calipers', 'Full face shield'],
       parts: [P('Mill blank', 1, 9, 2.75, 2.75, 'solid', true)],
       hardware: ['8" pepper mill kit (CrushGrind or similar)', 'Food-safe oil and wax'],
       steps: ['Rough the blank round and cut off a 2" piece for the top. Keep the grain lined up.',
@@ -5295,7 +5296,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'tool-handle', cat: 'woodworking', name: 'Turned tool handle', size: '1 1/4" dia × 5 1/2" long', level: 'Beginner', time: '1 hour', wood: 'ash',
       blurb: 'A comfortable handle for a file, an awl or an unhandled chisel, with a copper ferrule. Turn one to fit your hand and you will want to rehandle everything.',
-      tools: ['Wood lathe and a drill chuck', 'Spindle gouge and parting tool', 'Calipers', 'Drill bit to suit the tool tang', 'Safety glasses'],
+      tools: ['Wood lathe and a drill chuck', 'Spindle gouge and parting tool', 'Calipers', 'Drill bit to suit the tool tang', 'Full face shield'],
       parts: [P('Handle blank', 1, 6, 1.5, 1.5, 'solid', true)],
       hardware: ['A short length of 3/4" copper pipe (ferrule)', 'Epoxy', 'Boiled linseed oil'],
       steps: ['Drill the tang hole in one end first, with the blank in the chuck and a drill in the tailstock.',
@@ -5308,7 +5309,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'turned-ornament', cat: 'woodworking', name: 'Icicle Christmas ornament', size: '2 1/2" dia × 8 1/2" H', level: 'Intermediate', time: '1 afternoon', wood: 'maple',
       blurb: 'A light maple globe with long walnut finials above and below. A satisfying finesse project for the lathe, and a few of them make a striking tree.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a skew', 'Small drill for the hanging eye', 'Calipers', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a skew', 'Small drill for the hanging eye', 'Calipers', 'Full face shield'],
       parts: [P('Globe', 1, 3.25, 2.75, 2.75, 'solid', true), P('Finial', 2, 4, 1, 1, 'solid', true, 'walnut')],
       hardware: ['Small brass screw eye', 'Thread or ribbon', 'Glue', 'Friction polish'],
       steps: ['Turn the globe between centres to a smooth ball 2 1/2" across, and drill a 1/4" hole in each end for the finials.',
@@ -5323,7 +5324,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'honey-dipper', cat: 'woodworking', name: 'Honey dipper', size: '1 1/4" dia × 6" long', level: 'Beginner', time: '1 hour', wood: 'cherry',
       blurb: 'A grooved head on a slim handle that holds honey and lets it drizzle. A ten-minute turning once you have the knack, and a perfect stocking stuffer.',
-      tools: ['Wood lathe', 'Spindle gouge and a skew or detail gouge', 'Parting tool', 'Safety glasses'],
+      tools: ['Wood lathe', 'Spindle gouge and a skew or detail gouge', 'Parting tool', 'Safety glasses with side shields, or a full face shield'],
       parts: [P('Dipper blank', 1, 7, 1.5, 1.5, 'solid', true)],
       hardware: ['Food-safe oil or beeswax'],
       steps: ['Rough the blank round between centres.',
@@ -5336,7 +5337,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'lidded-box', cat: 'woodworking', name: 'Turned lidded box', size: '3 1/4" dia × 3" H', level: 'Intermediate', time: '1 afternoon', wood: 'walnut',
       blurb: 'A small end-grain box with a snug lid and a finial knob. Getting the lid to fit with a gentle pop is the whole fun of it.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge, parting tool and a small scraper', 'Calipers (inside and outside)', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge, parting tool and a small scraper', 'Calipers (inside and outside)', 'Full face shield'],
       parts: [P('Box blank', 1, 4.5, 3.5, 3.5, 'solid', true)],
       hardware: ['Friction polish or wipe-on oil', 'Paste wax'],
       steps: ['Turn the blank round with a tenon on each end, then part it into a lid (about 1 1/4") and a body, keeping the grain lined up.',
@@ -5411,7 +5412,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'weed-pot', cat: 'woodworking', name: 'Weed pot', size: '2 1/2" dia × 6" H', level: 'Beginner', time: '1 hour', wood: 'walnut',
       blurb: 'A small closed vase with a tiny opening for a few dried stems. Turned between centres from a branch or offcut, it is the easiest hollow form there is: you only drill the hole.',
-      tools: ['Wood lathe', 'Spindle roughing gouge and a spindle gouge', 'Parting tool', 'Drill chuck and a 3/8" bit', 'Safety glasses'],
+      tools: ['Wood lathe', 'Spindle roughing gouge and a spindle gouge', 'Parting tool', 'Drill chuck and a 3/8" bit', 'Full face shield'],
       parts: [P('Pot blank', 1, 7, 3, 3, 'solid', true)],
       hardware: ['Wax or oil finish'],
       steps: ['Mount the blank between centres and rough it round.',
@@ -5424,7 +5425,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'bud-vase', cat: 'woodworking', name: 'Bud vase', size: '2" dia × 8" H', level: 'Beginner', time: '1 hour', wood: 'cherry',
       blurb: 'A slim vase with a glass test-tube insert, so it can hold real water and a single stem. Spindle work with a drilled hole and a lot of elegance.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Drill chuck and a Forstner or long bit to suit the tube', 'Calipers', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Drill chuck and a Forstner or long bit to suit the tube', 'Calipers', 'Full face shield'],
       parts: [P('Vase blank', 1, 9, 2.25, 2.25, 'solid', true)],
       hardware: ['Glass test tube, about 3/4" × 6"', 'Wipe-on oil or friction polish'],
       steps: ['Hold the blank in the chuck and support it with the tailstock while you rough it round.',
@@ -5437,7 +5438,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'lidded-jar', cat: 'woodworking', name: 'Turned lidded jar', size: '4" dia × 6" H', level: 'Intermediate', time: '1 afternoon', wood: 'maple',
       blurb: 'A taller lidded container for tea, coffee beans or keepsakes, with a contrasting walnut lid and knob. The same skills as a small box, scaled up.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge, bowl gouge and a parting tool', 'Inside and outside calipers', 'Small round-nose scraper', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge, bowl gouge and a parting tool', 'Inside and outside calipers', 'Small round-nose scraper', 'Full face shield'],
       parts: [P('Jar body', 1, 5.5, 4.25, 4.25, 'solid', true), P('Lid', 1, 2, 4.25, 4.25, 'solid', true, 'walnut')],
       hardware: ['Friction polish or wipe-on oil', 'Food-safe oil if it will hold food'],
       steps: ['Rough both blanks round and turn a tenon on each.',
@@ -5473,7 +5474,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'salt-cellar', cat: 'woodworking', name: 'Salt cellar with lid', size: '3 1/2" dia × 3" H', level: 'Intermediate', time: '1 afternoon', wood: 'cherry',
       blurb: 'A pinch-pot for salt by the stove, with a lid that swings or lifts off. Small, quick and useful every day.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a small bowl gouge', 'Parting tool and calipers', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a small bowl gouge', 'Parting tool and calipers', 'Full face shield'],
       parts: [P('Cellar blank', 1, 4.5, 3.75, 3.75, 'solid', true)],
       hardware: ['Food-safe oil or beeswax'],
       steps: ['Rough the blank round with a tenon on each end and part it into a body (about 2 1/4") and a lid.',
@@ -5487,7 +5488,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'spurtle-set', cat: 'woodworking', name: 'Spurtle and spatula set', size: '12" long', level: 'Beginner', time: '1 afternoon', wood: 'cherry',
       blurb: 'The Scottish porridge stirrer and its flat-bladed cousin. Turn the handles round on the lathe, then shape the blades on the bandsaw and sander.',
-      tools: ['Wood lathe', 'Spindle roughing gouge and spindle gouge', 'Bandsaw', 'Belt or spindle sander', 'Safety glasses'],
+      tools: ['Wood lathe', 'Spindle roughing gouge and spindle gouge', 'Bandsaw', 'Belt or spindle sander', 'Safety glasses with side shields, or a full face shield'],
       parts: [P('Spurtle blank', 2, 13, 1.5, 1.25, 'solid', true)],
       hardware: ['Food-safe oil'],
       steps: ['Mount each blank between centres and turn the handle end round with a thistle-shaped knob or a simple bead.',
@@ -5501,7 +5502,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'mortar-pestle', cat: 'woodworking', name: 'Mortar and pestle', size: '5" dia mortar, 7" pestle', level: 'Intermediate', time: '1 afternoon', wood: 'maple',
       blurb: 'A heavy end-grain maple mortar and a matching pestle for crushing spices and garlic. Dense wood and thick walls make it last.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Bowl gouge and spindle gouge', 'Round-nose scraper', 'Calipers', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Bowl gouge and spindle gouge', 'Round-nose scraper', 'Calipers', 'Full face shield'],
       parts: [P('Mortar blank', 1, 4.5, 5.25, 5.25, 'solid', true), P('Pestle blank', 1, 7.5, 2, 2, 'solid', true)],
       hardware: ['Food-safe mineral oil'],
       steps: ['Use end grain for the mortar: it wears far better under the pestle. Rough it round and turn a tenon.',
@@ -5515,7 +5516,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'coffee-scoop', cat: 'woodworking', name: 'Coffee scoop', size: '2" scoop, 6" long', level: 'Beginner', time: '1 hour', wood: 'walnut',
       blurb: 'A one-tablespoon coffee scoop turned from a single block: hollow the cup in the chuck, then shape the handle. Makes a great small gift with a bag of beans.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a small round scraper', 'Forstner bit and drill chuck', 'Sander', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a small round scraper', 'Forstner bit and drill chuck', 'Sander', 'Full face shield'],
       parts: [P('Scoop blank', 1, 6.5, 2, 2, 'solid', true)],
       hardware: ['Food-safe oil'],
       steps: ['Hold the blank in the chuck by one end and turn the cup end round, about 1 3/4" across.',
@@ -5528,7 +5529,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'egg-cups', cat: 'woodworking', name: 'Egg cups', size: '2" dia × 2 1/2" H, pair', level: 'Beginner', time: '1 hour', wood: 'cherry',
       blurb: 'A pair of footed egg cups for a soft-boiled breakfast. Fast, repeatable spindle work, and good practice at turning a matching pair.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Calipers', 'Round scraper', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Calipers', 'Round scraper', 'Full face shield'],
       parts: [P('Egg cup blank', 2, 3, 2.25, 2.25, 'solid', true)],
       hardware: ['Food-safe oil'],
       steps: ['Hold the blank in the chuck and turn it round.',
@@ -5542,7 +5543,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'napkin-rings', cat: 'woodworking', name: 'Napkin rings', size: '2" dia × 1 1/2" wide, set of 4', level: 'Beginner', time: '1 afternoon', wood: 'walnut',
       blurb: 'A set of four napkin rings turned from one long blank on a jam chuck. Add a bead or a burned line for decoration and you have a table set in an afternoon.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Forstner bit (1 1/2") and drill chuck', 'Spindle gouge and parting tool', 'A scrap jam chuck turned to fit the hole', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Forstner bit (1 1/2") and drill chuck', 'Spindle gouge and parting tool', 'A scrap jam chuck turned to fit the hole', 'Full face shield'],
       parts: [P('Ring blank', 1, 7, 2.25, 2.25, 'solid', true)],
       hardware: ['Wipe-on oil or friction polish'],
       steps: ['Hold the blank in the chuck and drill a 1 1/2" hole through it with the Forstner bit, backing out often to clear chips.',
@@ -5569,7 +5570,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'citrus-reamer', cat: 'woodworking', name: 'Citrus reamer', size: '1 1/2" dia × 6" long', level: 'Beginner', time: '1 hour', wood: 'maple',
       blurb: 'A ribbed, pointed reamer for lemons and limes. Turn the cone and handle, then carve the flutes with a file or a V-tool.',
-      tools: ['Wood lathe', 'Spindle gouge and parting tool', 'Triangular file or V-gouge for the ribs', 'Safety glasses'],
+      tools: ['Wood lathe', 'Spindle gouge and parting tool', 'Triangular file or V-gouge for the ribs', 'Safety glasses with side shields, or a full face shield'],
       parts: [P('Reamer blank', 1, 7, 1.75, 1.75, 'solid', true)],
       hardware: ['Food-safe oil'],
       steps: ['Turn the blank round between centres.',
@@ -5582,7 +5583,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'meat-tenderizer', cat: 'woodworking', name: 'Meat tenderizer mallet', size: '3" head, 10" long', level: 'Beginner', time: '1 afternoon', wood: 'maple',
       blurb: 'A round-headed kitchen mallet in hard maple. The flat face flattens chicken breasts; add cross-cut grooves on the other end to tenderize.',
-      tools: ['Wood lathe', 'Spindle roughing gouge and spindle gouge', 'Drill press with a 1" Forstner bit', 'Tablesaw (for the grooves)', 'Safety glasses'],
+      tools: ['Wood lathe', 'Spindle roughing gouge and spindle gouge', 'Drill press with a 1" Forstner bit', 'Tablesaw (for the grooves)', 'Safety glasses with side shields, or a full face shield'],
       parts: [P('Head', 1, 4, 3.25, 3.25, 'solid', true), P('Handle', 1, 7.5, 1.25, 1.25, 'solid', true)],
       hardware: ['Waterproof glue (Titebond III)', 'Food-safe oil'],
       steps: ['Turn the head to a 3" cylinder with softly rounded edges and drill a 1" hole across its middle.',
@@ -5595,7 +5596,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'salt-pepper-shakers', cat: 'woodworking', name: 'Salt and pepper shakers', size: '2" dia × 4" H, pair', level: 'Intermediate', time: '1 afternoon', wood: 'walnut',
       blurb: 'A matching pair of shakers with rubber stoppers in the base: walnut for pepper, maple for salt, or the same wood with a different number of holes.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Forstner bits (1 1/8" and the stopper size) and drill chuck', 'Spindle gouge and parting tool', 'Small drill bit (1/16") for the holes', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Forstner bits (1 1/8" and the stopper size) and drill chuck', 'Spindle gouge and parting tool', 'Small drill bit (1/16") for the holes', 'Full face shield'],
       parts: [P('Shaker blank', 2, 4.5, 2.25, 2.25, 'solid', true)],
       hardware: ['Two rubber stoppers (usually 1 1/8")', 'Food-safe oil'],
       steps: ['Hold each blank in the chuck and drill the cavity from the bottom with a 1" bit, 3" deep, then open the mouth to fit the stopper.',
@@ -5610,7 +5611,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'cigar-pen', cat: 'woodworking', name: 'Cigar pen', size: '5 1/2" long, chunky', level: 'Beginner', time: '1 hour', wood: 'walnut',
       blurb: 'A fat, comfortable twist pen that shows off a nice blank much more than a slimline. Same process, bigger tubes and a weightier kit.',
-      tools: ['Wood lathe (a mini lathe is fine)', 'Pen mandrel and cigar bushings', 'Drill press, pen vise and the kit\'s drill bit (usually 27/64")', 'Barrel trimmer for the kit', 'Spindle gouge or carbide tool', 'Pen press or clamp', 'Safety glasses'],
+      tools: ['Wood lathe (a mini lathe is fine)', 'Pen mandrel and cigar bushings', 'Drill press, pen vise and the kit\'s drill bit (usually 27/64")', 'Barrel trimmer for the kit', 'Spindle gouge or carbide tool', 'Pen press or clamp', 'Safety glasses with side shields, or a full face shield'],
       parts: [P('Pen blank', 1, 5, 0.875, 0.875, 'solid', true)],
       hardware: ['Cigar pen kit', 'Medium CA glue', 'CA finish or friction polish', 'Abrasives 150 to 600'],
       steps: ['Cut the blank to the two tube lengths plus 1/16" each and mark across them to keep the grain matched.',
@@ -5624,7 +5625,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'bolt-action-pen', cat: 'woodworking', name: 'Bolt-action pen', size: '5 3/4" long', level: 'Beginner', time: '1 hour', wood: 'hickory',
       blurb: 'The pen with a rifle bolt for a clicker, a favourite with hunters. One long tube and a forgiving shape make it a good second pen.',
-      tools: ['Wood lathe', 'Pen mandrel and the kit\'s bushings', 'Drill press, pen vise and the kit\'s bit', 'Barrel trimmer', 'Spindle gouge or carbide tool', 'Pen press', 'Safety glasses'],
+      tools: ['Wood lathe', 'Pen mandrel and the kit\'s bushings', 'Drill press, pen vise and the kit\'s bit', 'Barrel trimmer', 'Spindle gouge or carbide tool', 'Pen press', 'Safety glasses with side shields, or a full face shield'],
       parts: [P('Pen blank', 1, 5, 0.75, 0.75, 'solid', true)],
       hardware: ['Bolt-action pen kit', 'CA glue', 'CA finish'],
       steps: ['Cut the blank to the tube length plus 1/16" and drill it in a pen vise.',
@@ -5637,7 +5638,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'fountain-pen', cat: 'woodworking', name: 'Fountain pen', size: '5 1/2" capped', level: 'Intermediate', time: '1 afternoon', wood: 'padauk',
       blurb: 'A capped fountain pen in a striking hardwood. The kit supplies the nib and converter; you turn a cap and barrel that fit precisely.',
-      tools: ['Wood lathe', 'Pen mandrel and the kit\'s bushings', 'Drill press, pen vise and the kit\'s two drill bits', 'Barrel trimmer', 'Spindle gouge or carbide tool', 'Pen press', 'Calipers', 'Safety glasses'],
+      tools: ['Wood lathe', 'Pen mandrel and the kit\'s bushings', 'Drill press, pen vise and the kit\'s two drill bits', 'Barrel trimmer', 'Spindle gouge or carbide tool', 'Pen press', 'Calipers', 'Safety glasses with side shields, or a full face shield'],
       parts: [P('Pen blank', 1, 5, 0.875, 0.875, 'solid', true)],
       hardware: ['Fountain pen kit (Jr. Gentleman or similar)', 'CA glue', 'CA finish and micro-mesh', 'Bottle of ink'],
       steps: ['Cut the cap and barrel pieces to their tube lengths and drill each with the bit the kit gives for it.',
@@ -5650,7 +5651,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'mechanical-pencil', cat: 'woodworking', name: 'Mechanical pencil', size: '5 1/2" long', level: 'Beginner', time: '1 hour', wood: 'cherry',
       blurb: 'A click pencil for 0.7 mm leads, from a slimline-style kit. Make it with a matching pen for a desk set.',
-      tools: ['Wood lathe', 'Pen mandrel and pencil bushings', 'Drill press, pen vise and the kit\'s bit', 'Barrel trimmer', 'Spindle gouge or carbide tool', 'Pen press', 'Safety glasses'],
+      tools: ['Wood lathe', 'Pen mandrel and pencil bushings', 'Drill press, pen vise and the kit\'s bit', 'Barrel trimmer', 'Spindle gouge or carbide tool', 'Pen press', 'Safety glasses with side shields, or a full face shield'],
       parts: [P('Pencil blank', 1, 5, 0.75, 0.75, 'solid', true)],
       hardware: ['0.7 mm mechanical pencil kit', 'CA glue', 'Friction polish or CA', 'Spare leads and eraser'],
       steps: ['Cut and drill the blank pieces for the kit\'s tubes.',
@@ -5663,7 +5664,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'turned-keychain', cat: 'woodworking', name: 'Turned key chain', size: '3/4" dia × 2 1/2"', level: 'Beginner', time: '1 hour', wood: 'purpleheart',
       blurb: 'A tiny turned fob on a split ring. Ten minutes each from pen-blank offcuts, so you can make a batch for stocking stuffers.',
-      tools: ['Wood lathe and a small chuck or pin jaws', 'Spindle gouge or a detail gouge', 'Parting tool', 'Drill for the screw eye', 'Safety glasses'],
+      tools: ['Wood lathe and a small chuck or pin jaws', 'Spindle gouge or a detail gouge', 'Parting tool', 'Drill for the screw eye', 'Full face shield'],
       parts: [P('Fob blank', 1, 3, 1, 1, 'solid', true)],
       hardware: ['Key ring with a screw eye (key chain kit)', 'CA glue', 'Friction polish'],
       steps: ['Hold the blank in the chuck and turn it round.',
@@ -5676,7 +5677,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'turned-bottle-opener', cat: 'woodworking', name: 'Bottle opener with turned handle', size: '6" long', level: 'Beginner', time: '1 hour', wood: 'walnut',
       blurb: 'A stainless opener insert in a turned hardwood handle. A fast pen-style kit, and the gift that actually gets used.',
-      tools: ['Wood lathe', 'Mandrel and the kit\'s bushings', 'Drill press, pen vise and the kit\'s bit', 'Barrel trimmer', 'Spindle gouge or carbide tool', 'Pen press', 'Safety glasses'],
+      tools: ['Wood lathe', 'Mandrel and the kit\'s bushings', 'Drill press, pen vise and the kit\'s bit', 'Barrel trimmer', 'Spindle gouge or carbide tool', 'Pen press', 'Safety glasses with side shields, or a full face shield'],
       parts: [P('Handle blank', 1, 4.5, 1, 1, 'solid', true)],
       hardware: ['Bottle opener kit', 'Epoxy or CA glue', 'Wipe-on poly (it sees wet hands)'],
       steps: ['Drill the blank for the kit\'s tube and glue the tube in.',
@@ -5689,7 +5690,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'letter-opener', cat: 'woodworking', name: 'Letter opener', size: '9" long', level: 'Beginner', time: '1 hour', wood: 'cherry',
       blurb: 'Turn a round handle with beads, then saw and sand the blade from the same piece. A classic desk gift.',
-      tools: ['Wood lathe', 'Spindle gouge and skew', 'Bandsaw', 'Belt sander', 'Safety glasses'],
+      tools: ['Wood lathe', 'Spindle gouge and skew', 'Bandsaw', 'Belt sander', 'Safety glasses with side shields, or a full face shield'],
       parts: [P('Opener blank', 1, 10, 1.25, 1, 'solid', true)],
       hardware: ['Wipe-on oil or wax'],
       steps: ['Mount the blank between centres and turn the handle end (about 4") round, with a bead at each end of the grip.',
@@ -5702,7 +5703,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'ring-box', cat: 'woodworking', name: 'Turned ring box', size: '2 1/2" dia × 2" H', level: 'Intermediate', time: '1 afternoon', wood: 'walnut',
       blurb: 'A small lidded box with a slotted cushion to hold a ring. Make it for a proposal, an anniversary or a keepsake.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Small scraper', 'Calipers', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Small scraper', 'Calipers', 'Full face shield'],
       parts: [P('Box blank', 1, 3, 2.75, 2.75, 'solid', true)],
       hardware: ['Ring cushion insert, or a strip of felt-covered foam', 'Friction polish'],
       steps: ['Rough the blank round and part it into a body and a lid, grain lined up.',
@@ -5716,7 +5717,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'needle-case', cat: 'woodworking', name: 'Needle case', size: '3/4" dia × 4" long', level: 'Beginner', time: '1 hour', wood: 'cherry',
       blurb: 'A slim case with a push-on cap to keep sewing or embroidery needles safe. Good practice at fitting a tight cap.',
-      tools: ['Wood lathe and a small chuck', 'Drill chuck and a 1/4" bit', 'Spindle gouge and parting tool', 'Calipers', 'Safety glasses'],
+      tools: ['Wood lathe and a small chuck', 'Drill chuck and a 1/4" bit', 'Spindle gouge and parting tool', 'Calipers', 'Full face shield'],
       parts: [P('Case blank', 1, 5, 1, 1, 'solid', true)],
       hardware: ['Wax'],
       steps: ['Hold the blank in the chuck, drill a 1/4" hole about 3" deep and turn the outside round.',
@@ -5729,7 +5730,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'turned-pendant', cat: 'woodworking', name: 'Turned pendant and earrings', size: '1 1/2" pendant, 3/4" earrings', level: 'Intermediate', time: '1 afternoon', wood: 'padauk',
       blurb: 'Small discs and drops turned in the chuck, with a contrasting inlay ring if you like. Light, colourful jewellery from offcuts.',
-      tools: ['Wood lathe and a 4-jaw chuck with small jaws', 'Detail gouge and a small skew', 'Parting tool', 'Pin vise or tiny drill bit', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck with small jaws', 'Detail gouge and a small skew', 'Parting tool', 'Pin vise or tiny drill bit', 'Full face shield'],
       parts: [P('Jewellery blank', 1, 3, 1.75, 1.75, 'solid', true)],
       hardware: ['Jewellery findings: bails, ear wires, jump rings', 'CA glue', 'CA finish or friction polish'],
       steps: ['Hold the blank in the chuck and turn it round. Face the end and turn a shallow domed disc or a teardrop on the end.',
@@ -5744,7 +5745,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'ball-ornament', cat: 'woodworking', name: 'Turned ball ornament', size: '2 1/2" ball with finials', level: 'Intermediate', time: '1 afternoon', wood: 'maple',
       blurb: 'A light, round Christmas ornament with short finials top and bottom. Turn the ball between centres and the finials in the chuck.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and skew', 'Parting tool', 'Drill chuck and a 1/4" bit', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and skew', 'Parting tool', 'Drill chuck and a 1/4" bit', 'Full face shield'],
       parts: [P('Ball', 1, 3, 2.75, 2.75, 'solid', true), P('Finial', 2, 2.5, 0.75, 0.75, 'solid', true, 'walnut')],
       hardware: ['Small brass screw eye', 'Ribbon', 'Glue', 'Friction polish'],
       steps: ['Turn the blank between centres into a cylinder, mark the centre line, and shape a sphere, working from the centre line out to each end.',
@@ -5759,7 +5760,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'birdhouse-ornament', cat: 'woodworking', name: 'Birdhouse ornament', size: '1 3/4" dia × 3 1/2" H', level: 'Intermediate', time: '1 afternoon', wood: 'cherry',
       blurb: 'A tiny turned birdhouse with a contrasting roof and a perch. A favourite tree ornament and a charming small-turning project.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Forstner bit (1/2") for the entrance', 'Pin vise for the perch', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Forstner bit (1/2") for the entrance', 'Pin vise for the perch', 'Full face shield'],
       parts: [P('House', 1, 2.5, 1.75, 1.75, 'solid', true), P('Roof', 1, 1.5, 2, 2, 'solid', true, 'walnut')],
       hardware: ['A short piece of 1/16" brass or wood for the perch', 'Small screw eye', 'Glue', 'Friction polish'],
       steps: ['Turn the house round with a small rounded bottom finial and a tenon at the top for the roof.',
@@ -5773,7 +5774,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'turned-snowman', cat: 'woodworking', name: 'Turned snowman', size: '2 1/2" dia × 6" H', level: 'Beginner', time: '1 hour', wood: 'maple',
       blurb: 'Three stacked balls and a walnut top hat, all from one blank. Add a painted carrot nose and a scrap of fabric for a scarf.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Calipers', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Calipers', 'Full face shield'],
       parts: [P('Snowman blank', 1, 6, 2.75, 2.75, 'solid', true), P('Hat', 1, 2, 1.5, 1.5, 'solid', true, 'walnut')],
       hardware: ['Orange paint or a dowel tip for the nose', 'Black paint pen for eyes and buttons', 'Fabric scrap', 'Glue'],
       steps: ['Turn the blank round and mark three balls getting smaller toward the top: about 2 1/2", 2" and 1 1/2".',
@@ -5787,7 +5788,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'turned-trees', cat: 'woodworking', name: 'Turned Christmas tree set', size: '4", 6" and 8" tall', level: 'Beginner', time: '1 afternoon', wood: 'pine',
       blurb: 'A trio of stylised trees with stepped cones and turned trunks. Quick, forgiving, and they look great on a mantel or in a window.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle roughing gouge and spindle gouge', 'Parting tool', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle roughing gouge and spindle gouge', 'Parting tool', 'Full face shield'],
       parts: [P('Tree blank', 3, 8.5, 3, 3, 'solid', true)],
       hardware: ['Wax, or white paint for a frosted look'],
       steps: ['Rough each blank round and hold it in the chuck with the tailstock up.',
@@ -5802,7 +5803,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'turned-candle-cups', cat: 'woodworking', name: 'Tea light holders', size: '3" dia × 2" H, set of 3', level: 'Beginner', time: '1 afternoon', wood: 'walnut',
       blurb: 'Chunky turned holders sized for metal-cup tea lights. A great use for short, thick offcuts, and a set of three makes a nice gift.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Forstner bit (1 9/16") and drill chuck', 'Spindle gouge and parting tool', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Forstner bit (1 9/16") and drill chuck', 'Spindle gouge and parting tool', 'Full face shield'],
       parts: [P('Holder blank', 3, 2.25, 3.25, 3.25, 'solid', true)],
       hardware: ['Tea lights in metal cups', 'Felt pads', 'Wipe-on oil'],
       steps: ['Hold each blank in the chuck and drill a 1 9/16" recess, 5/8" deep, for the tea light.',
@@ -5815,7 +5816,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'finial-ornament', cat: 'woodworking', name: 'Hollow globe ornament', size: '2 3/4" globe, 7" overall', level: 'Advanced', time: '1 weekend', wood: 'maple',
       blurb: 'The classic turner\'s ornament: a thin, hollowed globe that weighs almost nothing, with delicate walnut finials. The ultimate finesse project.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a small skew', 'Small bent hollowing tool or a dental pick-style hook', 'Drill chuck and a 3/8" bit', 'Calipers', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a small skew', 'Small bent hollowing tool or a dental pick-style hook', 'Drill chuck and a 3/8" bit', 'Calipers', 'Full face shield'],
       parts: [P('Globe', 1, 3.25, 3, 3, 'solid', true), P('Finial', 2, 4.5, 0.75, 0.75, 'solid', true, 'walnut')],
       hardware: ['Small brass screw eye', 'Glue', 'Friction polish'],
       steps: ['Turn the globe between centres to a sphere about 2 3/4" across, and drill a 3/8" hole through the poles.',
@@ -5830,7 +5831,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'turned-angel', cat: 'woodworking', name: 'Turned angel', size: '2" dia × 4 1/2" H', level: 'Intermediate', time: '1 afternoon', wood: 'maple',
       blurb: 'A turned bell-shaped gown with a round head, finished with laser-cut or bandsawn wings. A tree-topper or a shelf decoration.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Bandsaw, scroll saw or laser for the wings', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Bandsaw, scroll saw or laser for the wings', 'Full face shield'],
       parts: [P('Angel body', 1, 4.5, 2.25, 2.25, 'solid', true), P('Head', 1, 1.25, 1, 1, 'solid', true, 'cherry'), P('Wings', 1, 3, 2, 0.125, 'solid', true)],
       hardware: ['Gold wire for a halo', 'Glue', 'Friction polish or white paint'],
       steps: ['Turn the body as a flared bell: wide at the hem, narrowing to a small neck with a tenon on top. Hollow the hem slightly so it stands.',
@@ -5845,7 +5846,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'turned-bell', cat: 'woodworking', name: 'Turned bell ornament', size: '2" dia × 3" H', level: 'Intermediate', time: '1 afternoon', wood: 'cherry',
       blurb: 'A hollow wooden bell with a contrasting clapper that actually rings (softly). Hollowing a bell shape teaches thin-wall control.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a small round scraper', 'Parting tool', 'Drill and a small bit', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and a small round scraper', 'Parting tool', 'Drill and a small bit', 'Full face shield'],
       parts: [P('Bell blank', 1, 3, 2.25, 2.25, 'solid', true), P('Clapper', 1, 1.5, 0.5, 0.5, 'solid', true, 'walnut')],
       hardware: ['Thin cord', 'Small screw eye', 'Friction polish'],
       steps: ['Hold the blank in the chuck and hollow the inside of the bell first, to a wall about 3/16", flaring out at the mouth.',
@@ -5860,7 +5861,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'turning-tool-handle', cat: 'woodworking', name: 'Long turning tool handle', size: '1 3/8" dia × 14" long', level: 'Beginner', time: '1 afternoon', wood: 'ash',
       blurb: 'A long, heavy handle for an unhandled bowl gouge or scraper, with a ferrule and a drilled socket. Length and weight behind the tool make turning calmer and safer.',
-      tools: ['Wood lathe and a drill chuck', 'Spindle roughing gouge and spindle gouge', 'Drill bit to fit the tool shank', 'Calipers', 'Safety glasses'],
+      tools: ['Wood lathe and a drill chuck', 'Spindle roughing gouge and spindle gouge', 'Drill bit to fit the tool shank', 'Calipers', 'Full face shield'],
       parts: [P('Handle blank', 1, 15, 1.75, 1.75, 'solid', true)],
       hardware: ['Copper or brass ferrule (a 1" pipe coupling works)', 'Epoxy', 'Boiled linseed oil'],
       steps: ['Drill the socket for the tool shank in one end, about 2" deep, with the blank in the chuck.',
@@ -5873,7 +5874,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'file-handle-set', cat: 'woodworking', name: 'File handle set', size: '4 1/2" handles, set of 3', level: 'Beginner', time: '1 afternoon', wood: 'cherry',
       blurb: 'Three matching handles for your files and rasps, each with a ferrule so the tang cannot split the wood. A bare file tang is a hand injury waiting to happen.',
-      tools: ['Wood lathe and a drill chuck', 'Spindle gouge and parting tool', 'Drill bits sized to each tang', 'Calipers', 'Safety glasses'],
+      tools: ['Wood lathe and a drill chuck', 'Spindle gouge and parting tool', 'Drill bits sized to each tang', 'Calipers', 'Full face shield'],
       parts: [P('Handle blank', 3, 5, 1.25, 1.25, 'solid', true)],
       hardware: ['Three ferrules (copper pipe or brass)', 'Boiled linseed oil'],
       steps: ['Drill a stepped hole in each blank for its file tang: a bigger bit shallow, a smaller one deeper, so the tapered tang seats tightly.',
@@ -5886,7 +5887,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'scratch-awl', cat: 'woodworking', name: 'Scratch awl', size: '6" overall', level: 'Beginner', time: '1 hour', wood: 'walnut',
       blurb: 'A marking awl with a turned handle and a hardened steel point you grind from a nail or a drill rod. You will reach for it every day.',
-      tools: ['Wood lathe and a drill chuck', 'Spindle gouge and parting tool', 'Bench grinder for the point', 'Safety glasses'],
+      tools: ['Wood lathe and a drill chuck', 'Spindle gouge and parting tool', 'Bench grinder for the point', 'Full face shield'],
       parts: [P('Handle blank', 1, 4.5, 1.25, 1.25, 'solid', true)],
       hardware: ['3" of 1/8" drill rod or a large nail', 'Small ferrule', 'Epoxy', 'Oil'],
       steps: ['Drill a 1/8" hole 1 1/4" deep in one end of the blank.',
@@ -5899,7 +5900,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'jam-chuck', cat: 'woodworking', name: 'Jam chuck set', size: '3", 5" and 7" chucks', level: 'Beginner', time: '1 afternoon', wood: 'poplar',
       blurb: 'Turned wooden chucks that hold a bowl or box by friction so you can finish its bottom. Cheap, quick, and every turner needs a few.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Bowl gouge and parting tool', 'Calipers', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Bowl gouge and parting tool', 'Calipers', 'Full face shield'],
       parts: [P('Jam chuck blank', 3, 8, 8, 2.5, 'solid', false)],
       hardware: ['Paper towel (for a gentler grip)', 'Tailstock with a live centre'],
       steps: ['Turn a tenon on each blank so it can be held in your scroll chuck.',
@@ -5913,7 +5914,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'drawer-knobs', cat: 'woodworking', name: 'Turned drawer knobs', size: '1 1/4" dia, set of 8', level: 'Beginner', time: '1 afternoon', wood: 'cherry',
       blurb: 'Matching mushroom knobs for a dresser or cabinet, each with a tenon for a glued hole or a threaded insert for a screw.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Calipers and a story stick', 'Drill for the mounting hole', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Calipers and a story stick', 'Drill for the mounting hole', 'Full face shield'],
       parts: [P('Knob blank', 1, 12, 1.5, 1.5, 'solid', true)],
       hardware: ['8 threaded inserts and machine screws, or glue', 'Wipe-on oil'],
       steps: ['Turn the long blank round and size a 3/8" tenon for the first knob at the tailstock end.',
@@ -5926,7 +5927,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'turned-legs', cat: 'woodworking', name: 'Turned table legs', size: '2 1/4" square top, 28" long, set of 4', level: 'Intermediate', time: '1 weekend', wood: 'maple',
       blurb: 'Four matching legs with square pommels at the top for the aprons and a turned taper below. Use them for a side table, bench or bed.',
-      tools: ['Wood lathe with at least 30" between centres', 'Spindle roughing gouge, spindle gouge, skew and parting tool', 'Calipers and a story stick', 'Steady rest for long, thin legs', 'Safety glasses'],
+      tools: ['Wood lathe with at least 30" between centres', 'Spindle roughing gouge, spindle gouge, skew and parting tool', 'Calipers and a story stick', 'Steady rest for long, thin legs', 'Safety glasses with side shields, or a full face shield'],
       parts: [P('Leg blank', 4, 29, 2.25, 2.25, 'solid', true)],
       hardware: ['Pencil, square and a story stick', 'Finish to match the table'],
       steps: ['Mill the four blanks dead square and mark the pommel (square part) length, usually 5" to cover the apron.',
@@ -5940,7 +5941,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'yo-yo', cat: 'woodworking', name: 'Wooden yo-yo', size: '2 1/4" dia', level: 'Beginner', time: '1 hour', wood: 'maple',
       blurb: 'Two turned halves on a dowel axle, with a gap just right for the string. Balanced halves make it sleep; a wobbly one only goes up and down.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Drill chuck and a 1/4" bit', 'Calipers', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Drill chuck and a 1/4" bit', 'Calipers', 'Full face shield'],
       parts: [P('Yo-yo half', 2, 1.25, 2.5, 2.5, 'solid', true), P('Axle', 1, 1, 0.25, 0.25, 'solid', true)],
       hardware: ['1/4" hardwood dowel', 'Cotton yo-yo string', 'Glue', 'Toy-safe finish: beeswax'],
       steps: ['Hold one blank in the chuck, face it flat and drill a 1/4" hole 3/8" deep in the centre.',
@@ -5954,7 +5955,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'ring-toss', cat: 'woodworking', name: 'Ring toss game', size: '10" base, 12" peg', level: 'Beginner', time: '1 afternoon', wood: 'pine',
       blurb: 'A turned peg on a round base with five rope or wooden rings. A backyard and party game that small kids can actually win.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle roughing gouge and spindle gouge', 'Bowl gouge for the base', 'Forstner bit for the peg socket', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle roughing gouge and spindle gouge', 'Bowl gouge for the base', 'Forstner bit for the peg socket', 'Full face shield'],
       parts: [P('Base', 1, 10.5, 10.5, 1.5, 'solid', false), P('Peg', 1, 13, 1.75, 1.75, 'solid', true, 'maple'), P('Ring', 5, 6, 6, 0.75, 'solid', false, 'walnut')],
       hardware: ['Glue', 'Toy-safe finish or paint', 'Rope for rings, if not wooden'],
       steps: ['Turn the base round with a rounded edge and a centred socket for the peg.',
@@ -5968,7 +5969,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'stacking-toy', cat: 'woodworking', name: 'Stacking ring toy', size: '5" base, 8" tall', level: 'Beginner', time: '1 afternoon', wood: 'maple',
       blurb: 'The classic baby toy: graduated rings on a peg, getting smaller toward the top. Big, rounded parts with nothing small enough to swallow.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and bowl gouge', 'Forstner bits for the ring holes', 'Parting tool', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and bowl gouge', 'Forstner bits for the ring holes', 'Parting tool', 'Full face shield'],
       parts: [P('Base', 1, 5.5, 5.5, 1.25, 'solid', false), P('Peg', 1, 7.5, 1.25, 1.25, 'solid', true), P('Ring', 5, 4.5, 4.5, 1, 'solid', false, 'cherry')],
       hardware: ['Glue', 'Toy-safe finish: beeswax or food-safe oil, or toy-safe paint'],
       steps: ['Turn the base as a thick, rounded disc with a socket for the peg.',
@@ -5982,7 +5983,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'dreidel', cat: 'woodworking', name: 'Dreidel', size: '1 1/2" across, 2 1/2" tall', level: 'Beginner', time: '1 hour', wood: 'maple',
       blurb: 'A turned dreidel with a square body, a pointed base and a spinning stem. Turn the round parts, then flatten four sides and burn or paint the letters.',
-      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Disc sander or sanding block', 'Wood burner or paint pen', 'Safety glasses'],
+      tools: ['Wood lathe and a 4-jaw chuck', 'Spindle gouge and parting tool', 'Disc sander or sanding block', 'Wood burner or paint pen', 'Full face shield'],
       parts: [P('Dreidel blank', 1, 3.5, 1.75, 1.75, 'solid', true)],
       hardware: ['Toy-safe finish', 'Paint pen or wood burner'],
       steps: ['Turn the blank round, then shape the stem on top and a pointed bottom, leaving a cylinder in the middle as the body.',
@@ -5995,7 +5996,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     {
       id: 'baby-rattle', cat: 'woodworking', name: 'Captive ring rattle', size: '5" long', level: 'Intermediate', time: '1 afternoon', wood: 'maple',
       blurb: 'A one-piece rattle with two free-spinning rings turned from the handle itself. Hard maple and a toy-safe oil, with nothing that can come apart.',
-      tools: ['Wood lathe', 'Spindle gouge and skew', 'Captive ring tools (a left and right pair)', 'Parting tool', 'Safety glasses'],
+      tools: ['Wood lathe', 'Spindle gouge and skew', 'Captive ring tools (a left and right pair)', 'Parting tool', 'Safety glasses with side shields, or a full face shield'],
       parts: [P('Rattle blank', 1, 6, 2, 2, 'solid', true)],
       hardware: ['Food-safe oil or beeswax only'],
       steps: ['Use a close-grained hardwood like maple, cherry or beech: never a wood that splinters or a toxic exotic.',
@@ -7185,9 +7186,9 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
       never: ['Never point it at anyone', 'Never carry it with a finger on the trigger'] },
     { id: 'lathe', name: 'Wood lathe', match: /lathe/i, risk: 'Blanks flying off and catches throwing the tool.',
       ppe: ['Full face shield', 'Dust mask'],
-      before: ['Blank secure between centres or in the chuck', 'Tool rest close and locked; spin the blank by hand to check clearance', 'Start at the lowest speed'],
-      during: ['Stand out of the line of fire when starting', 'Keep the tool on the rest before it touches the wood'],
-      never: ['Never wear gloves, loose sleeves or long untied hair at the lathe', 'Never adjust the tool rest with the lathe running'] },
+      before: ['Blank checked for cracks, splits and loose knots; throw out any you doubt', 'Blank secure between centres or in the chuck, and the chuck key out', 'Tool rest close and locked; spin the blank by hand to check clearance', 'Start at the lowest speed and only speed up once it runs without shaking'],
+      during: ['Stand out of the line of fire when starting', 'Keep the tool on the rest before it touches the wood', 'Stop the lathe and take the tool rest away before you sand or polish'],
+      never: ['Never wear gloves, loose sleeves or long untied hair at the lathe', 'Never wrap sandpaper or cloth around your fingers, and use paper towel, not rag, to apply finish', 'Never adjust the tool rest with the lathe running'] },
     { id: 'cnc', name: 'CNC router', match: /\bcnc\b/i, risk: 'Bit contact, cutting into the machine table, and fire from dull bits or slow feeds.',
       ppe: ['Safety glasses', 'Hearing protection', 'Dust collection'],
       before: ['Run the app\'s table-safe depth check', 'Sacrificial backer board under every through-cut', 'Clamps and screws clear of every toolpath (preview the paths)', 'Z zero set and checked', 'Know where the emergency stop is'],
