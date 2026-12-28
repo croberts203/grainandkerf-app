@@ -194,7 +194,7 @@ dialog{border:0;border-radius:14px;padding:20px;max-width:min(94vw,560px);backgr
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
 .tcard{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.tcard .th{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}.tcard .tact{display:flex;gap:8px;align-items:center}
 ul.tparts{list-style:none;padding:0;margin:0}ul.tparts li{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line);font-size:15px}ul.tparts li:first-child{border-top:0}
-ul.tparts label{display:flex;gap:9px;align-items:flex-start;margin:0;font-weight:400;color:inherit;cursor:pointer;font-size:15px}ul.tparts input{width:18px;height:18px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--walnut)}
+ul.tparts li{flex-wrap:wrap}ul.tparts label,ul.tparts li>span:first-child{flex:1 1 170px}ul.tparts label{display:flex;gap:9px;align-items:flex-start;margin:0;font-weight:400;color:inherit;cursor:pointer;font-size:15px}ul.tparts input{width:18px;height:18px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--walnut)}
 .tquick{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}.tquick label.tbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;background:var(--panel);margin:0;color:inherit;font-size:15px}.tquick input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .tid{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 16px}.tid .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.tid .row:first-of-type{border-top:0}.tid label{display:flex;gap:8px;align-items:center;margin:0;color:inherit;font-size:16px;font-weight:400}.tid input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--walnut)}.tid select,.tid input:not([type]){flex:1 1 140px;width:auto;min-height:40px}.ttask .why{background:none!important;padding:0!important}.tid img,.tid canvas{width:120px;height:90px;object-fit:cover;border-radius:8px;background:#fff}
 .ttask{margin:10px 0 0;padding:10px 12px;background:var(--panel);border-radius:10px}.ttask select{width:100%;margin:4px 0 8px}.ttask .why{font-size:13.5px;color:var(--mute);display:block}.ttask .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -861,7 +861,13 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
   'use strict';
   const T = () => window.GKTools;
   const e = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const buy = (q, label) => `<a class="rk" href="${e(T().rockler(q))}" target="_blank" rel="noopener">${label || 'Buy at Rockler'} ↗</a>`;
+  // App-store builds open Amazon without the ID: Amazon only credits apps it has approved.
+  const STORE_APP = (()=>{const n=!!window.ReactNativeWebView;try{if(/^(android-app:\/\/(org\.flytyingrecipes|com\.grainandkerf)\.|app-info:)/.test(document.referrer))sessionStorage.setItem('store_app','1');return n||sessionStorage.getItem('store_app')==='1'}catch(e){return n}})();
+  // Short tool names get 'woodworking' added so Amazon doesn't show, say, wifi routers.
+  const amzQ = q => String(q).trim().split(/\s+/).length <= 2 && !/saw|wood|sand|drill|forstner|feet|bolt|hinge|caster|pads|finder|measure|glue|gun|magnet|slide|pull|tape|oil|finish|screw|clock|handle|glasses|shield/i.test(q) ? q + ' woodworking' : q;
+  const amazon = q => 'https://www.amazon.com/s?k=' + encodeURIComponent(amzQ(q)).replace(/%20/g, '+') + (STORE_APP ? '' : '&tag=cdrstudios-20');
+  const buy = (q, label) => `<span style="display:inline-flex;gap:6px;flex:none"><a class="rk" href="${e(T().rockler(q))}" target="_blank" rel="noopener">${String(label || 'Rockler').replace('Buy at ', '')} ↗</a><a class="rk" href="${e(amazon(q))}" target="_blank" rel="noopener sponsored nofollow">Amazon ↗</a></span>`;
+  const PAID = STORE_APP ? '' : ' Amazon links are paid links. As an Amazon Associate I earn from qualifying purchases.';
   const A = () => window.GKAPP;
   const myTools = () => (A() && A().S.tools) || [];
   const ownsType = id => myTools().some(t => t.type === id);
@@ -883,13 +889,13 @@ a.rk{white-space:nowrap;font-size:14px;font-weight:600;color:inherit;text-decora
     }).join('');
     const need = list.flatMap(t => G.partsFor(t).filter(p => !(t.have || {})[p.id]).map(p => ({ p, t })));
     return `<div class="tools-wrap"><h2 style="font-size:30px;margin:0 0 4px">My tools</h2>
-      <p class="hint" style="margin:0 0 14px">Add the tools in your shop. Each one adds the blades, bits, sanding pads and other parts that fit it, with links to buy more at Rockler. Plans then show which suggested tools you already own.</p>
+      <p class="hint" style="margin:0 0 14px">Add the tools in your shop. Each one adds the blades, bits, sanding pads and other parts that fit it, with links to buy more at Rockler or Amazon. Plans then show which suggested tools you already own.</p>
       <div class="tquick"><label class="tbtn">📷 Add from a photo<input type="file" id="tPhoto" accept="image/*" capture="environment" multiple></label><label class="tbtn">🧊 Add from a 3D scan<input type="file" id="tScan" accept=".glb,.obj,.stl,.ply,.usdz,model/*"></label></div>
       <div id="tIdOut">${idHTML()}</div>
       <form class="tadd" id="toolAdd"><label>Tool<select id="tType">${opts}</select></label><label id="tOptL">Size<select id="tOpt"></select></label><label id="tModL" hidden>Brand and model (optional)<input id="tModel" placeholder="e.g. DeWalt DW735"></label><button class="pri" type="submit">Add tool</button></form>
       ${list.length ? `<div class="tgrid">${cards}</div>` : '<p class="note">No tools added yet. Start with the ones you use most, like a table saw, router and sander.</p>'}
       ${need.length ? `<details class="tneed"><summary><b>Restock list</b> <span class="note">${need.length} parts you haven't ticked</span></summary><ul class="tparts">${need.map(x => `<li><span>${e(x.p.name)} <span class="note">for your ${e(G.TYPE[x.t.type].name.toLowerCase())}</span></span>${buy(x.p.q)}</li>`).join('')}</ul></details>` : ''}
-      <p class="note" style="margin-top:10px">Links open a search on rockler.com. Check sizes against your tool's manual before you buy.</p></div>`;
+      <p class="note" style="margin-top:10px">Links open a search on rockler.com or amazon.com. Check sizes against your tool's manual before you buy.${PAID}</p></div>`;
   }
 
 
@@ -1065,7 +1071,7 @@ Reply with JSON only: {"tools":[{"type":"<id>","opt":"<one allowed value>","mode
     const sl = s.supplies.map(x => `<li><span>${e(x.name)}</span>${buy(x.q)}</li>`).join('');
     return `<div class="sugg"><div class="step" style="margin-bottom:6px">Suggested tools, bits &amp; supplies</div>
       ${tl ? `<h4>Tools</h4><ul class="tparts">${tl}</ul>` : ''}${bl ? `<h4>Router bits &amp; drill bits</h4><ul class="tparts">${bl}</ul>` : ''}${sl ? `<h4>Supplies</h4><ul class="tparts">${sl}</ul>` : ''}
-      <p class="note" style="margin:6px 0 0">${myTools().length ? '' : '<a href="#inv">Add your tools</a> to see what you already own. '}Links search rockler.com.</p></div>`;
+      <p class="note" style="margin:6px 0 0">${myTools().length ? '' : '<a href="#inv">Add your tools</a> to see what you already own. '}Links search rockler.com and amazon.com.${PAID}</p></div>`;
   };
 })();
 </script>
